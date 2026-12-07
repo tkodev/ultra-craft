@@ -1,0 +1,2 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {resolve} from 'node:path';import {readConfig} from './config.mjs';
+test('relative and absolute project paths select the same persisted workspace',()=>{assert.equal(readConfig({NATIVE_PROJECT_FILE:'artifacts/example.umpf'}).nativeProjectFile,readConfig({NATIVE_PROJECT_FILE:resolve('artifacts/example.umpf')}).nativeProjectFile);assert.equal(readConfig({}).nativeProjectFile,'');});

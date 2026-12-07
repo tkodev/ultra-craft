@@ -1,0 +1,13 @@
+{
+  "date": "2026-11-09",
+  "app": "com.ultrabar.sonos",
+  "version": "1.0.1",
+  "initiallyAbsent": true,
+  "installVerifiedAfterReconnect": true,
+  "launcherVisibleAndOpenedOwnerConfirmed": true,
+  "temporaryProfileRemoved": true,
+  "uninstallVerifiedAfterReconnect": true,
+  "originalAppInventoryRestored": true,
+  "fourWidgetProjectRestored": true,
+  "configurable": false
+}

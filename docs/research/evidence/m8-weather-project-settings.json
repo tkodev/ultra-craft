@@ -1,0 +1,54 @@
+{
+  "date": "2026-11-11",
+  "status": "local-authoring-implemented-device-apply-unavailable",
+  "reference": "docs/research/native-widget-contracts.md#weather-integration",
+  "implementation": {
+    "native": "src/server/native-weather-config.mjs",
+    "ui": "public/weather-settings.mjs",
+    "route": "POST /api/workspace/configure-weather",
+    "scope": "Working project integration and exported .umpf only",
+    "fields": [
+      "API key",
+      "isUnitFahrenheit",
+      "Explicit clear local key"
+    ],
+    "preservation": [
+      "Omitted apiKey keeps the saved value",
+      "Existing integration identity and unknown fields",
+      "Unrelated integrations"
+    ],
+    "redaction": [
+      "Review exposes configured boolean only",
+      "Password field never hydrated from saved key",
+      "HTTP failures use generic redacted errors"
+    ]
+  },
+  "verification": {
+    "tests": [
+      "src/server/native-weather-config.test.mjs",
+      "src/server/weather-http.test.mjs",
+      "public/weather-settings.test.mjs",
+      "src/server/native-workspace.test.mjs",
+      "public/settings.test.mjs"
+    ],
+    "cases": [
+      "Desktop-compatible native row",
+      "Unit-only edit, local clear, opaque-field preservation",
+      "Malformed/duplicate/mismatched records unchanged",
+      "Revision checks and export/restart roundtrip",
+      "No device requests for local edits",
+      "Profile deploy does not send1010",
+      "Origin and error redaction",
+      "Recovery lock and no stored key in DOM"
+    ],
+    "targetedPassCount": 43,
+    "finalKeyClearRegressionPassCount": 7
+  },
+  "limitations": [
+    "No authenticated protocol GET or clear route is recovered",
+    "Imported project key cannot verify actual current device state",
+    "No hardware writes or live forecasts tested",
+    "Local clear does not clear CoreBAR",
+    "Exported project files retain credentials, as explicitly disclosed"
+  ]
+}

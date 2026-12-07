@@ -1,0 +1,31 @@
+{
+  "date": "2026-11-09",
+  "reference": "UltraWorkspace macOS 1.0.1.0; LineOS 1.0.9(9)",
+  "method": "Public HTTP authoring and deployment; PROFILE rule with three consecutive bounded printf commands; Logitech camera verification; no physical touch required.",
+  "results": {
+    "sequence": "Exactly ABC with UltraWorkspace quit.",
+    "profile": "Temporary Clock and Multi-Action tile appeared; rule returned to the four-widget baseline.",
+    "removal": "After empty-rule deployment, re-entering the temporary profile left it visible beyond the original return interval.",
+    "restore": "Temporary rule and profile removed; project/modules equal saved baseline; camera shows original four widgets; Mac runtime stopped."
+  },
+  "initialFailure": {
+    "output": "AABCBC",
+    "causeEvidence": "UltraWorkspace had an established connection to CoreBAR. Quitting it and repeating produced ABC.",
+    "fix": "Local peer check before runtime startup and each host action; ordered bounded queue with exact applied-payload checks."
+  },
+  "tests": 332,
+  "limits": [
+    "Physical tile taps and module gestures were not exercised by this test.",
+    "Multi-Action tile rendering was verified; its touch execution remains unverified.",
+    "Local peer detection does not identify listeners on other computers.",
+    "The host queue does not delay CoreBAR action completion."
+  ],
+  "privateArtifacts": [
+    "artifacts/m11/manual-host-sequences.mjs",
+    "artifacts/m11/host-sequences-journal.json",
+    "artifacts/m11/host-sequence-start.jpg",
+    "artifacts/m11/host-sequence-returned.jpg",
+    "artifacts/m11/host-sequence-removed.jpg",
+    "artifacts/m11/host-sequence-restored.jpg"
+  ]
+}

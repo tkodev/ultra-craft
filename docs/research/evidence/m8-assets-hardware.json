@@ -1,0 +1,16 @@
+{
+  "recordedAt": "2026-11-09T15:58:45.962Z",
+  "ownerConfirmedZoomAndObsIconsFit": true,
+  "ownerConfirmedWhiteNoisePlaysAndStops": true,
+  "nonemptyImageUploadAccepted": true,
+  "originalProjectRestored": true,
+  "profileNamesVerifiedAfterReconnect": true,
+  "remainingTestProfiles": 0,
+  "remainingAutomationRules": 0,
+  "pendingEdits": false,
+  "limitations": [
+    "USB hotkey execution was not tested",
+    "Only the selected White Noise sound was checked",
+    "Incremental uploads retain unused device image files"
+  ]
+}

@@ -30,7 +30,12 @@ export function truenasMetrics(fields, sensor = '') {
 export function beszelMetrics(stats, sensor = '') {
   if (!stats || typeof stats !== 'object' || Array.isArray(stats)) throw new Error('Invalid Beszel stats');
   const sensors = Object.fromEntries(Object.entries(stats.t ?? {}).filter(([, value]) => finite(value) !== null));
-  return { cpu: percent(stats.cpu), ram: percent(stats.mp), temperature: sensor ? (sensors[sensor] ?? null) : null, sensors };
+  const pools=stats.z&&typeof stats.z==='object'&&!Array.isArray(stats.z)?stats.z:{};
+  const zfsPools=Object.fromEntries(Object.entries(pools).slice(0,64).filter(([name])=>name.length<=128).map(([name,pool])=>{
+    const total=finite(pool?.d),used=finite(pool?.du);
+    return [name,total!==null&&total>0&&used!==null&&used>=0&&used<=total?percent(used/total*100):null];
+  }));
+  return { cpu: percent(stats.cpu), ram: percent(stats.mp), disk: percent(stats.dp), zfsPools, temperature: sensor && Object.hasOwn(sensors, sensor) ? sensors[sensor] : null, sensors };
 }
 
 export function pocketbaseTimestamp(value) {

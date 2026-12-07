@@ -1,0 +1,33 @@
+{
+  "date": "2026-11-06",
+  "method": "Local native SQLite backup/edit/restore, adapter export comparison, and CUA observation of UltraWorkspace 1.0.1.0",
+  "currentProject": {
+    "sha256": "8ecf85ad07274fdfafc2b6c862001d426cde5b49852e035c39aac076e9a4e566",
+    "bytes": 229376,
+    "profiles": 1,
+    "widgets": 3,
+    "modules": 2,
+    "plugins": 2,
+    "attachments": 4,
+    "sourceUnchanged": true,
+    "disposableEditThenRestoreByteIdentical": true,
+    "renamedCleanExportAttachmentsUnchanged": true,
+    "privateProof": "artifacts/m1/current-project-roundtrip/recovery-proof.json"
+  },
+  "officialAppObservation": {
+    "opened": "unchanged-export.umpf from the earlier research baseline",
+    "profile": "Default Profile",
+    "visibleWidgets": ["Clock", "Sense Cube Temp & Humidity Sensor", "Sense Cube Presence Sensor"],
+    "temperatureWidgetBindingResolved": true,
+    "desktopPairingAcceptedByOwner": true,
+    "ultraCraftExistingTokenAuthenticatedAfterward": true,
+    "renamedExportReopened": true,
+    "renamedReopenQualification": "Host connection alone redirected to a loopback simulator; see m1-desktop-capture.json"
+  },
+  "limitations": [
+    "File recovery does not demonstrate physical device restoration.",
+    "The current desktop project is not proven identical to current device state.",
+    "Attachment bytes were preserved in SQLite; plugin groups and icons appeared after reopening the renamed export's loopback copy.",
+    "Desktop profile/gateway requests matched in the loopback capture; simulated acknowledgements do not establish physical restoration."
+  ]
+}

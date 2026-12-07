@@ -1,0 +1,69 @@
+{
+  "date": "2026-11-11",
+  "diagnostic": {
+    "readOnly": true,
+    "device": {
+      "state": "not attached",
+      "speed": "UNKNOWN",
+      "vendorId": "0x1f3a",
+      "productId": "0x2000",
+      "reportBytes": 9
+    },
+    "mac": {
+      "corebarNamedDevicePresent": false,
+      "wchBridgePresent": true
+    },
+    "interpretation": "CoreBAR native USB interface is not attached. A WCH bridge alone does not establish this keyboard path.",
+    "limits": "Specific to the inspected CoreBAR firmware layout. Does not change USB mode, test key output, or establish which cable/port is connected."
+  },
+  "staticPath": "BusinessProcessor keyboard event calls keyboardOut().tapKeys; HidKeyboardOut writes /dev/hidg0. Current gadget is CB01 1F3A:2000 with nine-byte HID reports.",
+  "sources": [
+    {
+      "path": "vendor/sanytron/v1.0.1.0/bridge.1.0.4.4.apk",
+      "sha256": "a6394bcad5938275fdcaf0774f68f87ee83c6a19ee831e704321f784704a77f2"
+    },
+    {
+      "path": "artifacts/usb-20261111/callers/com/ultrabar/hub/server/tcp/processor/BusinessProcessor.java",
+      "sha256": "1ccfbbd3be06d83a18df92b3b747a0fd090a274f3e5d8314611df60e69babccd"
+    },
+    {
+      "path": "artifacts/usb-20261111/decompiled/quantum/link/local/HidKeyboardOut.java",
+      "sha256": "62cbbe89e9f22ef920fa904b627736485c44f00742a90ada24de768ece1c9edb"
+    }
+  ],
+  "runtime": {
+    "tap": "ADB tap on native Type a tile, key4; focused blank TextEdit remained empty",
+    "profile": 107,
+    "restoration": "Removed107; project/modules equal saved baseline, workspace clean, only profile2, both modules online, four widgets visible with readings",
+    "changesToUsbConfiguration": false
+  },
+  "limits": [
+    "Static call path plus runtime enumeration establish a disconnected native interface, not the exact physical cable/port fault.",
+    "WCH presence does not prove the native CB01 interface is attached.",
+    "No claim that switching Android USB mode fixes the cable path."
+  ],
+  "next": "Native attachment remains blocked after the requested cable/adapter connection and one soft reconnect. Obtain the vendor procedure for exposing CB01 1F3A:2000 on this hardware/firmware, or isolate enumeration on a second host. Do not repeat key tests until the native interface attaches.",
+  "adapterRecheck": {
+    "date": "2026-11-11",
+    "ownerConnection": "USB-OTG through USB-A-to-C data cable and Mac adapter, separate power retained",
+    "before": "Native controller not attached; macOS sees WCH but no CB01",
+    "role": "usb_device; UFP, sink power, device data role; gadget bound to 5100000.udc-controller",
+    "recoveryAttempt": "One soft_connect disconnect/connect cycle; both writes returned exit 0. Controller stayed not attached and speed UNKNOWN.",
+    "configuration": "No role, descriptors, functions, profiles or persistent USB properties changed. Final soft command was connect.",
+    "health": {
+      "apiResponds": true,
+      "bothModulesOnline": true,
+      "projectMatchesBaseline": true,
+      "modulesMatchBaseline": true,
+      "workspaceClean": true,
+      "fourWidgetsVisible": true
+    },
+    "artifacts": [
+      "artifacts/input-20261111/usb-soft-reconnect.json",
+      "artifacts/input-20261111/usb-recheck-health.json",
+      "artifacts/input-20261111/usb-recheck-baseline.png"
+    ],
+    "kernelReference": "https://raw.githubusercontent.com/torvalds/linux/v4.9/drivers/usb/gadget/udc/core.c",
+    "subsequentOwnerConfirmation": "Owner confirmed OTG connection again; fresh diagnostic still reports not attached, UNKNOWN speed, WCH present and CB01 absent."
+  }
+}

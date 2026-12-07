@@ -1,0 +1,22 @@
+{
+  "date": "2026-11-09",
+  "source": "LineOS PcVolumeController and GetSupportKnobMessage; UltraWorkspace native Knob serializer",
+  "implementation": "Native pc:volume / PC_VOLUME rotation target and separately opted-in authenticated Mac GET_VOLUME/SET_VOLUME listener",
+  "verification": {
+    "fixtures": [
+      "Native applied-binding permission and removal",
+      "Strict integer percentages and request envelopes",
+      "Serial replies, duplicate pending requests, cancellation and failure handling",
+      "Settings selection and Marketplace opt-in"
+    ],
+    "macReadback": "Valid percentage returned through the production adapter",
+    "macVolumeWriteAttempted": false,
+    "knobHardwareAvailable": false,
+    "hardwareRotationVerified": false
+  },
+  "limits": [
+    "No physical Knob rotation or device dialog acceptance",
+    "A long-running action in the shared queue may exceed CoreBAR\u2019s one-second volume-read timeout"
+  ],
+  "baseline": "Original four-widget profile; no automation rules; Mac listener disabled"
+}

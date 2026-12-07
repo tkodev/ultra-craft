@@ -15,7 +15,7 @@ export function renderWidget(widget, source) {
   let temperature = null;
   if (widget.sensor) temperature = source?.sensors?.[widget.sensor] ?? null;
   else temperature = source?.temperature ?? null;
-  for (const [key, value, suffix] of [['cpu', source?.cpu, '%'], ['ram', source?.ram, '%'], ['temperature', temperature, '°C']]) {
+  for (const [key, value, suffix] of [['cpu', source?.cpu, '%'], ['ram', source?.ram, '%'], ...(widget.kind==='beszel'?[['disk',source?.disk,'%']]:[]), ['temperature', temperature, '°C']]) {
     const group = element('div', 'metric');
     group.append(element('dt', '', copy[key]), element('dd', '', metricValue(value, suffix)));
     if (key !== 'temperature') {

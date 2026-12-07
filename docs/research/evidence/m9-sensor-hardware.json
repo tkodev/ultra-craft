@@ -1,0 +1,34 @@
+{
+  "date": "2026-11-09",
+  "module": "Sense Cube",
+  "property": "alsAlarm",
+  "liveMetadataConfirmed": true,
+  "triggers": [
+    {
+      "from": "SOFT",
+      "to": "DIM"
+    },
+    {
+      "from": "BRIGHT",
+      "to": "DIM"
+    }
+  ],
+  "sequence": [
+    "Clock-only profile",
+    "Delay 5 seconds",
+    "Original four-widget profile"
+  ],
+  "state": "execution and removal control checks passed; baseline restored",
+  "hardwareExecutionVerified": true,
+  "baselineRestored": true,
+  "ownerConfirmedClockThenOriginalWidgets": true,
+  "exactTimingMeasured": false,
+  "specificStartingLightCategoryObserved": false,
+  "emptyRuleListDeployed": true,
+  "emptyRuleListPhysicallyVerified": true,
+  "ownerConfirmedNoSwitchAfterSensorChange": true,
+  "temporaryProfileRemoved": true,
+  "baselineProjectAndPublicModulesRestored": true,
+  "profileRecoveryPhase": "ready",
+  "automationRecoveryPhase": "ready"
+}

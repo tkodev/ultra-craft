@@ -1,8 +1,11 @@
+import {isNativeShortcutWidget} from './native-shortcuts.mjs';
+import {nativeProfileLayout} from './native-widget-catalog.mjs';
+import {validAppPackage} from './app-configuration.mjs';
 import { DatabaseSync } from 'node:sqlite';
-import { copyFile, mkdir, chmod, stat, readFile, unlink } from 'node:fs/promises';
-import { constants } from 'node:fs';
+import { mkdir, chmod, stat, readFile, writeFile, unlink, link } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { randomUUID } from 'node:crypto';
+import { readClosedNativeFile } from './native-file.mjs';
 
 function openProject(path, readOnly = true) {
   const db = new DatabaseSync(path, { readOnly });
@@ -38,15 +41,120 @@ export function summarizeNativeProject(path) {
     const rows = db.prepare('SELECT id,type,k1,"columns",data,sort_id FROM json_store ORDER BY sort_id,id').all();
     const profiles = rows.filter(row => row.type === 'profile').map(row => {
       const attributes = object(row.columns);
-      return { id: row.id, name: String(attributes.name ?? '').slice(0, 100), preferred: attributes.preferred === true,
+      return { id: row.id, name: String(attributes.name ?? '').slice(0, 100), preferred: attributes.preferred === true, showName:typeof attributes.showName==='boolean'?attributes.showName:null, hasIcon:typeof attributes.icon==='string'&&attributes.icon.length>0,
         widgets: rows.filter(widget => widget.type === 'profileCbWidget' && widget.k1 === String(row.id)).map(widget => {
           const attributes = object(widget.columns), config = object(widget.data);
-          return { id: widget.id, name: String(attributes.name ?? '').slice(0, 100), kind: String(attributes.widgetType ?? ''), nativeType: String(config.deploymentData?.type ?? ''), order: widget.sort_id };
+          return { id: widget.id, name: String(attributes.name || config.name || '').slice(0, 100), kind: String(attributes.widgetType ?? ''), nativeType: String(config.deploymentData?.type ?? ''), order: widget.sort_id,
+            application:config.deploymentData?.type==='APPS'?config.deploymentData.id:undefined,
+            params:config.deploymentData?.type==='WEATHER'?{lat:config.deploymentData.param?.lat,lon:config.deploymentData.param?.lon}:config.deploymentData?.type==='SOUNDSCAPE'?{id:config.deploymentData.param?.id}:config.deploymentData?.type==='WORLD_TIME'?{offset:config.deploymentData.param?.offset,timeZone:config.timeZone}:config.deploymentData?.type==='TIMER'?{time:config.deploymentData.param?.time}:(config.deploymentData?.type?.startsWith('SENSE_CUBE')||config.deploymentData?.type==='PC_BOOT')?{uid:config.deploymentData.param?.uid}:undefined,
+            iconScale: (config.pluginUuid && ['PC_CONTROL','HOT_KEY_GROUP'].includes(config.deploymentData?.type) || isNativeShortcutWidget(attributes,config)) ? config.deploymentData?.iconScale : undefined, removable: true, editableName: config.deploymentData?.type !== 'APPS' };
         }) };
     });
     return { format: 'umpf-sqlite', profiles, moduleCount: rows.filter(row => row.type === 'module').length };
   } finally { db.close(); }
 }
+
+export function nativeProjectIdentity(path) {
+  const db = openProject(path);
+  try {
+    const rows = db.prepare("SELECT \"columns\" FROM json_store WHERE type='host'").all();
+    if (rows.length !== 1) throw new Error('Expected one native host');
+    const host = object(rows[0].columns);
+    if (typeof host.sn !== 'string' || !host.sn) throw new Error('Missing native host identity');
+    return host.sn;
+  } finally { db.close(); }
+}
+
+export function removeNativeWidget(path, profileId, id) {
+  if (!Number.isSafeInteger(profileId) || !Number.isSafeInteger(id)) throw new Error('Invalid widget');
+  const db = openProject(path, false);
+  try {
+    const row = db.prepare("SELECT data FROM json_store WHERE id=? AND type='profileCbWidget' AND k1=?").get(id, String(profileId));
+    if (!row) throw new Error('Unknown widget');
+    // Keep module bindings and attachments for recovery; remove only this placement.
+    db.prepare("DELETE FROM json_store WHERE id=? AND type='profileCbWidget' AND k1=?").run(id, String(profileId));
+  } finally { db.close(); }
+}
+
+export function addNativeAppWidget(path, profileId, app) {
+  if (!Number.isSafeInteger(profileId) || !validAppPackage(app?.application)
+      || app.allowProfile !== true || typeof app.appName !== 'string' || !app.appName || app.appName.length > 200
+      || typeof app.icon !== 'string' || app.icon.length > 2048) throw new Error('Unsupported installed app');
+  const db = openProject(path, false);
+  try {
+    if (!db.prepare("SELECT id FROM json_store WHERE type='profile' AND id=?").get(profileId)) throw new Error('Unknown profile');
+    const widgets = db.prepare("SELECT data,sort_id FROM json_store WHERE type='profileCbWidget' AND k1=?").all(String(profileId));
+    if (widgets.some(w => object(w.data).deploymentData?.id === app.application)) throw new Error('This app is already on the profile');
+    const layout=nativeProfileLayout(path).find(p=>p.profileId===profileId);
+    if(layout.unknownSize)throw new Error('Cannot add a widget while the profile contains a widget of unknown size');
+    if(!layout.canAdd)throw new Error('The CoreBAR homescreen supports five widget slots; Clock uses two');
+    const order = widgets.length ? Math.max(...widgets.map(w => w.sort_id)) + 1 : 0;
+    if (!Number.isSafeInteger(order)) throw new Error('Invalid widget order');
+    db.prepare('INSERT INTO json_store(type,k1,"columns",data,sort_id) VALUES(?,?,?,?,?)').run('profileCbWidget', String(profileId),
+      JSON.stringify({name:'',icon:'',widgetType:'app',uid:randomUUID().replaceAll('-','').slice(0,16)}),
+      JSON.stringify({name:app.appName,iconUrl:app.icon,package:app.application,type:'APPS',deploymentData:{id:app.application,type:'APPS'},ultraCraft:{created:true}}),order);
+  } finally { db.close(); }
+}
+// Static desktop-serializer reconstruction. This is not a deployment or restore API.
+export function previewNativeProfiles(path) {
+  const db = openProject(path);
+  try {
+    const rows = db.prepare('SELECT id,type,k1,"columns",data,sort_id FROM json_store ORDER BY sort_id ASC').all();
+    const profiles = rows.filter(row => row.type === 'profile');
+    const widgets = rows.filter(row => row.type === 'profileCbWidget');
+    const modules = rows.filter(row => row.type === 'module');
+    const profileIds = new Set(profiles.map(row => String(row.id)));
+    if (!profiles.length || widgets.some(row => !profileIds.has(row.k1))) throw new Error('Incomplete native profile relationships');
+    const warnings = [];
+    const ordered = list => {
+      const positions = new Set();
+      for (const row of list) {
+        if (!Number.isSafeInteger(row.id) || row.id <= 0 || !Number.isSafeInteger(row.sort_id)) throw new Error('Invalid native record order or ID');
+        if (positions.has(row.sort_id) && !warnings.includes('Equal sort_id values have unspecified ordering in the official query.')) {
+          warnings.push('Equal sort_id values have unspecified ordering in the official query.');
+        }
+        positions.add(row.sort_id);
+      }
+      return list;
+    };
+    const data = ordered(profiles).map(row => {
+      const attributes = object(row.columns);
+      if (typeof attributes.name !== 'string' || typeof attributes.icon !== 'string'
+          || typeof attributes.preferred !== 'boolean' || typeof attributes.showName !== 'boolean') {
+        throw new Error('Unsupported native profile attributes');
+      }
+      const id = `profile_${row.id}`;
+      return {
+        id, name: attributes.name, showName: attributes.showName, icon: attributes.icon,
+        iconScale: 100, default: attributes.preferred,
+        widget: ordered(widgets.filter(widget => widget.k1 === String(row.id))).map(widget => {
+          const deployment = object(widget.data).deploymentData;
+          if (!deployment || typeof deployment !== 'object' || Array.isArray(deployment)) throw new Error('Missing native widget deployment data');
+          return deployment;
+        }),
+        module: ordered(modules).flatMap(module => {
+          const config = object(module.data).profiles?.[id]?.deployConfig;
+          if (config == null) return [];
+          if (typeof config !== 'object') throw new Error('Unsupported native module configuration');
+          if (!Object.keys(config).length) return [];
+          const attributes = object(module.columns);
+          if (!Number.isSafeInteger(attributes.productId) || typeof attributes.sn !== 'string' || !attributes.sn) {
+            throw new Error('Unsupported native module identity');
+          }
+          return [{ productId: attributes.productId, serialNo: attributes.sn, config }];
+        }),
+      };
+    });
+    return {
+      format: 'ultra-craft-profile-preview', version: 1, deploymentReady: false, restorableBackup: false, warnings,
+      limitations: ['Matched one desktop-generated baseline payload; other project schemas remain unverified.',
+        'Gateway configuration, integrations, automation, and file uploads are excluded.',
+        'Device readback, external changes, and physical restore are not verified.'],
+      request: { act: 1108, data },
+    };
+  } finally { db.close(); }
+}
+
 export function renameNativeProfile(path, id, name) {
   if (!Number.isSafeInteger(id) || typeof name !== 'string' || !name.trim() || name.length > 100) throw new Error('Invalid profile name');
   const db = openProject(path, false);
@@ -79,6 +187,7 @@ export function renameNativeWidget(path, id, name) {
     const row = db.prepare('SELECT "columns",data FROM json_store WHERE id=? AND type=?').get(id, 'profileCbWidget');
     if (!row) throw new Error('Unknown native widget');
     const attributes = object(row.columns), data = object(row.data);
+    if (data.deploymentData?.type === 'APPS') throw new Error('App labels are provided by the installed app');
     attributes.name = name.trim(); data.name = name.trim();
     if (data.deploymentData && typeof data.deploymentData === 'object') data.deploymentData.name = name.trim();
     db.prepare('UPDATE json_store SET "columns"=?,data=? WHERE id=? AND type=?').run(JSON.stringify(attributes), JSON.stringify(data), id, 'profileCbWidget');
@@ -119,27 +228,39 @@ export function createNativeProject(source, workingCopy) {
   const ensure = async () => {
     if (!source) throw new Error('Configure NATIVE_PROJECT_FILE first');
     if (!initializing) initializing = (async () => {
-      if ((await stat(source)).size > 20 * 1024 * 1024) throw new Error('Native project exceeds 20 MB');
       await mkdir(dirname(workingCopy), { recursive: true, mode: 0o700 });
-      try { await copyFile(source, workingCopy, constants.COPYFILE_EXCL); }
-      catch (error) { if (error.code !== 'EEXIST') throw error; }
+      const exists = await stat(workingCopy).catch(error => { if (error.code !== 'ENOENT') throw error; });
+      if (!exists) {
+        const bytes = await readClosedNativeFile(source);
+        const temporary = `${workingCopy}.${randomUUID()}.import`;
+        try {
+          await writeFile(temporary, bytes, { flag: 'wx', mode: 0o600 });
+          summarizeNativeProject(temporary);
+          // Publish only a complete, validated copy, without replacing an existing editor.
+          try { await link(temporary, workingCopy); }
+          catch (error) { if (error.code !== 'EEXIST') throw error; }
+        } finally { await unlink(temporary).catch(() => {}); }
+      }
       await chmod(workingCopy, 0o600);
       summarizeNativeProject(workingCopy);
     })().catch(error => { initializing = null; throw error; });
     return initializing;
   };
   return {
+    async path() { await ensure(); return workingCopy; },
     async summary() { await ensure(); return summarizeNativeProject(workingCopy); },
     async create(name) { await ensure(); createNativeProfile(workingCopy, name); return summarizeNativeProject(workingCopy); },
     async setDefault(id) { await ensure(); setNativeDefaultProfile(workingCopy, id); return summarizeNativeProject(workingCopy); },
     async rename(id, name) { await ensure(); renameNativeProfile(workingCopy, id, name); return summarizeNativeProject(workingCopy); },
     async reorder(profileId, ids) { await ensure(); reorderNativeWidgets(workingCopy, profileId, ids); return summarizeNativeProject(workingCopy); },
     async renameWidget(id, name) { await ensure(); renameNativeWidget(workingCopy, id, name); return summarizeNativeProject(workingCopy); },
+    async removeWidget(profileId, id) { await ensure(); removeNativeWidget(workingCopy, profileId, id); return summarizeNativeProject(workingCopy); },
+    async addApp(profileId, app) { await ensure(); addNativeAppWidget(workingCopy, profileId, app); return summarizeNativeProject(workingCopy); },
     async export() {
       await ensure();
       const temporary = `${workingCopy}.${randomUUID()}.export`;
       try {
-        await copyFile(workingCopy, temporary, constants.COPYFILE_EXCL); await chmod(temporary, 0o600);
+        await writeFile(temporary, await readClosedNativeFile(workingCopy), { flag: 'wx', mode: 0o600 });
         const db = openProject(temporary, false);
         try {
           for (const row of db.prepare('SELECT id,"columns" FROM json_store WHERE type=?').all('host')) {
@@ -153,4 +274,19 @@ export function createNativeProject(source, workingCopy) {
       } finally { await unlink(temporary).catch(() => {}); }
     },
   };
+}
+
+// Conservative reference scan: unknown references block removal rather than being discarded.
+export function nativeAppReferences(path,packageName){
+ if(!validAppPackage(packageName))throw new Error('Invalid app package');const db=openProject(path);
+ function soundReference(value,depth=0){
+  if(depth>100)throw new Error('Native action nesting is too deep');
+  if(!value||typeof value!=='object')return false;
+  if(['SOUND_SCAPE','SOUNDSCAPE'].includes(value.type))return true;
+  return Object.values(value).some(child=>soundReference(child,depth+1));
+ }
+ try{return db.prepare('SELECT type,columns,data FROM json_store').all().filter(row=>
+  [row.columns,row.data].some(value=>typeof value==='string'&&value.includes(packageName))
+  ||packageName==='com.ultrabar.whitenoise'&&soundReference(JSON.parse(row.data))
+ ).map(row=>row.type);}finally{db.close();}
 }

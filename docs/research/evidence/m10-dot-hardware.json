@@ -1,0 +1,17 @@
+{
+  "recordedAt": "2026-11-09T17:05:15.074Z",
+  "ownerConfirmedFreshButton2DoubleClick": true,
+  "ownerConfirmedFreshButton1SingleClickReturn": true,
+  "ownerConfirmedDisabledBindingNoLongerSwitches": true,
+  "initialAttemptFailed": true,
+  "passedAfterForcedProfileTransition": true,
+  "originalProjectAndPublicModuleSettingsRestored": true,
+  "profileLabelsVerifiedAfterReconnect": true,
+  "remainingTestProfiles": 0,
+  "remainingAutomationRules": 0,
+  "pendingEdits": false,
+  "limitations": [
+    "Fresh double-click and single-click were tested; other gesture combinations have automated coverage only",
+    "The initial failure and successful retry suggest a profile-reload requirement; root cause is not yet confirmed"
+  ]
+}

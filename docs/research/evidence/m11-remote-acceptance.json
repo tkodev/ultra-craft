@@ -1,0 +1,62 @@
+{
+  "date": "2026-11-10",
+  "recovery": {
+    "lineosRestartAlone": "profile read still timed out",
+    "coreBridgeRestart": "profile read recovered",
+    "preservation": "quiescent private snapshots before restarts; no data reset",
+    "baseline": "temporary95 removed; saved project/modules equal; only profile2 on readback; four widgets visible"
+  },
+  "remoteTouchChecks": {
+    "file": "tap opened disposable RTF; TextEdit returned exact expected document content",
+    "app": "tap launched Mac Calculator; absent before, running after",
+    "command": "tap wrote exact touch-ok marker",
+    "timer": "five-second Timer entered running state then Done; alarm dismissed",
+    "profilePresentation": "upward swipe opens picker; uploaded icon and Remote touch check name visible; baseline selected with tap",
+    "restoration": "temporary97 removed; project/modules equal saved baseline; host runtime disabled"
+  },
+  "limits": [
+    "Mac Accessibility text permission still unavailable (helper exit77)",
+    "USB keystrokes remain unresolved; cable last connected to USB-OTG",
+    "No claim of physical Dot/Sense gestures from touchscreen injection"
+  ],
+  "privateArtifacts": [
+    "artifacts/recovery-20261110/touch-journal.json",
+    "artifacts/recovery-20261110/readback.json",
+    "artifacts/recovery-20261110/baseline-restored.png",
+    "artifacts/recovery-20261110/touch-tiles.png",
+    "artifacts/recovery-20261110/timer-start.png",
+    "artifacts/recovery-20261110/timer-end.png",
+    "artifacts/recovery-20261110/profile-picker.png"
+  ],
+  "finalRecovery": {
+    "beforeRestart": "Both modules reported offline; Sense temperature/humidity tiles displayed zero after service-only recovery.",
+    "normalApiRestart": "Acknowledged once through Ultra Craft Settings, with a clean project, empty rules and no active app operation.",
+    "afterRestart": "Both modules report online, only profile2 remains, sensitivity reads50, screensaver featureEnabled false.",
+    "remoteAccess": "2026-11-11: ADB reconnected on192.168.1.173:5555 and advertised _adb._tcp after the owner toggled Wi-Fi ADB off/on. Earlier immediate retries refused connections; the exact recovery delay/cause was not established.",
+    "volume": "Media1/15 confirmed after reboot on2026-11-11. Alarm/system were set1/7 before reboot; no playback started.",
+    "visualCheck": {
+      "date": "2026-11-11",
+      "image": "artifacts/recovery-20261110/post-reboot-home.png",
+      "widgets": [
+        "Clock",
+        "Temperature/humidity",
+        "Sound sensor",
+        "Presence sensor"
+      ],
+      "displayed": {
+        "temperatureC": 29,
+        "humidityPercent": 25,
+        "decibels": 43,
+        "presence": "Occupied"
+      },
+      "modulesOnline": [
+        true,
+        true
+      ],
+      "profileReadback": [
+        "profile_2"
+      ],
+      "limits": "Confirms restored layout and populated readings, not independent sensor calibration or physical Dot Key gesture acceptance."
+    }
+  }
+}

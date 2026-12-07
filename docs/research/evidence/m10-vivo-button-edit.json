@@ -1,0 +1,50 @@
+{
+  "date": "2026-11-11",
+  "scope": "Vivo button-image authoring in disposable candidates; active project and hardware unchanged",
+  "source": {
+    "desktopVersion": "1.0.1.0",
+    "desktopSha256": "ea6b297b39b3c627e3a6aa8100b60a0f657eb5bed65d1d2bd54812541bc6babd",
+    "method": "Retained ordinary x86-64 disassembly plus direct Mach-O constant reads, not new REA output",
+    "symbol": "VivoCubeWidgetButton::updateWidgetInfoFromUI at 0x100111c40",
+    "retained": "docs/research/evidence/desktop-vivo/button-scale-x86_64.txt",
+    "sha256": "d4ca71f6774573185c6edcea7bee3091bcc6ef7d0c32be7110b526a78affa40f",
+    "sourceLines": [
+      290655,
+      290730
+    ]
+  },
+  "constants": {
+    "0x10022b8d8": 100.0,
+    "0x100234d78": 240.0,
+    "0x100234d70": 0.8
+  },
+  "sizing": "Normal: fit source into trunc(scale/100*240) square, preserve aspect. Pressed: fit normal into trunc(normal width*0.8) by trunc(normal height*0.8). Reject empty output.",
+  "sizingReference": "https://raw.githubusercontent.com/qt/qtbase/v6.5.3/src/corelib/tools/qsize.cpp",
+  "implemented": [
+    "Add/edit named buttons and image scale from validated PNGs",
+    "Generate raw, unpressed and pressed attachments owned by the module",
+    "Preserve existing IDs, unique IDs, bindings, opaque fields and network settings",
+    "Preview both rendered states; regenerate config.tgz",
+    "Remove unbound buttons and their three exact candidate attachments; block known/opaque references",
+    "Atomic rollback and bounded image/request/resource sizes"
+  ],
+  "verification": {
+    "focusedTests": 16,
+    "fullSuite": 415,
+    "failed": 0,
+    "checks": [
+      "npm run check",
+      "git diff --check"
+    ],
+    "log": "artifacts/input-20261111/vivo-button-tests.log",
+    "independentArchiveCheck": "System tar extracted projected config and RGB565 resources; dimensions and red pixel bytes checked"
+  },
+  "limits": [
+    "Own alpha-aware bilinear filtering; not byte-identical Qt smooth filtering",
+    "Non-interlaced 8-bit RGB/RGBA PNG only",
+    "Candidate only: no active-project editing, transport, physical Vivo acceptance or OTA",
+    "Bound-button cleanup remains guarded rather than migrated",
+    "No claim that native USB attachment has recovered"
+  ],
+  "hardwareRequests": 0
+}

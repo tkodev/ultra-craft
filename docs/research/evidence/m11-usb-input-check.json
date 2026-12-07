@@ -1,0 +1,79 @@
+{
+  "date": "2026-11-09",
+  "usbBridgeEnumerated": "WCH UART TO KB-MS_V1.8",
+  "adbDevices": 0,
+  "adbMdnsServices": 0,
+  "standardAdbPortsAcceptingConnections": false,
+  "camera": "Logitech StreamCam, video only",
+  "test": "PROFILE trigger, timed return to baseline, PC_CONTROL output 5 with Shift+A into a blank TextEdit document",
+  "automationProfileReturnCameraVerified": true,
+  "usbLetterObserved": false,
+  "usbExecutionVerified": false,
+  "touchControlAvailable": false,
+  "temporaryRulesRemoved": true,
+  "temporaryProfilesRemoved": true,
+  "baselineProjectAndModulesRestored": true,
+  "limitations": [
+    "A failed scene-driven keystroke does not establish that widget USB shortcuts fail.",
+    "PcControlAction posts a keyboard event, then reports Invalid hotkey action unconditionally in the retained firmware.",
+    "No Android debugging settings or device firmware were changed."
+  ],
+  "followup": {
+    "standaloneShortcutAuthoring": "Implemented and fixture/HTTP/DOM verified; physical USB execution still unverified",
+    "baselineCamera": "artifacts/m11/usb-milestones-baseline.jpg",
+    "baselineVisible": [
+      "Clock",
+      "Temperature/humidity",
+      "Decibels",
+      "Presence"
+    ],
+    "finalAutomatedTests": 351,
+    "workspacePhase": "ready",
+    "workspaceDirty": false,
+    "automationRules": 0,
+    "hostRuntimeEnabled": false
+  },
+  "physicalTapCheck": {
+    "date": "2026-11-10",
+    "standalone": "Owner tapped Shift+A tile with TextEdit focused; no text appeared",
+    "group": "Owner opened group and tapped a button configured as Shift+B; grid opened but no text appeared",
+    "macEnumeration": "WCH bridge matched AppleUserHIDDevice, USB, usage page 1 / usage 6 (keyboard)",
+    "server": "Local server had stopped; restarted before grouped check. Native USB does not use the Mac TCP listener.",
+    "restoration": "Temporary profile 92 removed; original project and module summaries match saved baseline; workspace ready and clean",
+    "next": "Reconnect the USB data path, preferably without the intervening hub, then repeat a single-key test"
+  },
+  "directCableRetry": {
+    "date": "2026-11-10",
+    "connection": "Owner reconnected directly to Mac; HID keyboard still enumerated",
+    "keys": [
+      4
+    ],
+    "ownerResult": "No text after physical tile tap with TextEdit focused",
+    "recovery": "Pending: authenticated connection succeeds, but profile requests time out. No test-profile deletion sent. Baseline remains saved; temporary profile 95 remains applied.",
+    "next": "Recover the CoreBridge-to-LineOS application request path, then restore the saved baseline. Remote-control investigation is tracked in docs/research/remote-control.md.",
+    "uiResponsive": true
+  },
+  "remoteControlInvestigation": {
+    "date": "2026-11-10",
+    "usbOtgConfirmedByOwner": true,
+    "usbOtgCableChecks": 2,
+    "knownDataCableDirectToMac": true,
+    "ownerSawDebuggingPrompt": false,
+    "adbDevices": 0,
+    "adbMdnsServices": 0,
+    "androidUsbInterfaceObserved": false,
+    "wchStillEnumerated": true,
+    "portsOpen": [
+      7431,
+      8080
+    ],
+    "explicitPortsRefused": [
+      5554,
+      5555,
+      15607
+    ],
+    "portSweep": "Stopped after at least 1\u201310100; only 7431/8080 observed open; not exhaustive",
+    "settingsEntry": "Owner sees no About device/System/Developer options",
+    "report": "docs/research/remote-control.md"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "date": "2026-11-09",
+  "app": "HomeAssistant",
+  "version": "1.0.4",
+  "configurable": true,
+  "launcherAdvertised": false,
+  "desktopWebUiAddressMatchesFreshMetadata": true,
+  "configurationHttpCheck": "Timed out after four seconds",
+  "providerStatusHttpCheck": "Timed out after four seconds",
+  "ownerDesktopWebUiObservation": "Keeps loading or times out",
+  "interpretation": "Shared WebUI access failure; no URL mismatch established",
+  "providerLoginState": "Logged in after restart",
+  "normalRestart": "Completed through authenticated API; no reset or reinstall",
+  "credentialsChanged": false,
+  "appReinstalled": false,
+  "sessionTokenRecorded": false,
+  "afterRestart": {
+    "apiRestartAction": 20100,
+    "attempts": 1,
+    "acknowledged": true,
+    "offlineThenAuthenticatedObserved": true,
+    "configurationHttpStatus": 200,
+    "providerStatusHttpStatus": 200,
+    "providerLoggedIn": true,
+    "ultraCraftOpenAppReturnedOpened": true,
+    "browserFormOwnerVerified": true,
+    "sensitivity": 50,
+    "screensaverEnabled": false,
+    "dotKeyAndSenseCubeOnline": true,
+    "profileLabelsMatched": true,
+    "integrationSensorObservation": "One or both tiles still show zero/unavailable"
+  }
+}

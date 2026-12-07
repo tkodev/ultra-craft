@@ -1,0 +1,28 @@
+{
+  "date": "2026-11-09",
+  "camera": "Logitech StreamCam, video only",
+  "invocation": "Temporary PROFILE automation invoked registered module scene IDs through local.scene / SCENE with sid. No physical gestures were synthesized.",
+  "actions": [
+    "DELAY 7 seconds",
+    "CHANGE_PROFILE to verified baseline"
+  ],
+  "dot": {
+    "slot": "Button 2 double-click",
+    "enabledSequenceCameraVerified": true,
+    "disabledSequenceCameraVerified": true
+  },
+  "senseCube": {
+    "slot": "mode1 / mode 0",
+    "enabledSequenceCameraVerified": true,
+    "disabledSequenceCameraVerified": true
+  },
+  "initialDotDisableFailed": true,
+  "fix": "Send omitted Dot keyCode once without gestures before canonical profiles; firmware otherwise retains its scene.",
+  "previousTestSceneCleanupAcknowledged": true,
+  "temporaryProfilesRemoved": true,
+  "temporaryRulesRemoved": true,
+  "baselineProjectModulesAndActionSummariesRestored": true,
+  "fourWidgetsRestoredOnCamera": true,
+  "physicalGestureHandlingVerifiedByThisTest": false,
+  "knobHardwareTested": false
+}

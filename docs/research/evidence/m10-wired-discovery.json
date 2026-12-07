@@ -1,0 +1,59 @@
+{
+  "date": "2026-11-12",
+  "httpStatus": 200,
+  "result": {
+    "status": "module-discovery",
+    "complete": true,
+    "stopped": true,
+    "conflicting": false,
+    "rejected": 0,
+    "modules": [
+      {
+        "identity": "d56e774c2555",
+        "kind": "sense-cube",
+        "address": 75,
+        "workMode": 1,
+        "configured": true,
+        "identityMatches": true,
+        "moduleId": 8
+      },
+      {
+        "identity": "7aa557824c38",
+        "kind": "dot-key",
+        "address": 51,
+        "workMode": 1,
+        "configured": true,
+        "identityMatches": true,
+        "moduleId": 5
+      }
+    ],
+    "warning": "Scan finished. Discovered modules have not been added or paired."
+  },
+  "projectUnchanged": true,
+  "revisionUnchanged": true,
+  "phase": "ready",
+  "dirty": false,
+  "modules": [
+    {
+      "name": "Dot Key",
+      "online": true
+    },
+    {
+      "name": "Sense Cube",
+      "online": true
+    }
+  ],
+  "scope": "Bounded CAN discovery only. No pairing, address assignment, gateway replacement or project edit.",
+  "validation": {
+    "automatedTests": 465,
+    "invalidConflictingOverflowEvents": true,
+    "startWaitStopFailures": true,
+    "workspaceRevisionAndIdentityGuards": true,
+    "explicitDomControls": true
+  },
+  "limits": [
+    "New Knob Key and Vivo Cube remain disconnected by owner choice.",
+    "Discovery does not read back gateway configuration or establish provisioning recovery.",
+    "Stop acknowledgment cannot prove peripheral behavior after a lost connection; the UI offers an explicit stop retry."
+  ]
+}

@@ -1,0 +1,112 @@
+{
+  "date": "2026-11-06",
+  "method": "Ordinary direct JADX via retained DumpSelected.java; not REA Evidence",
+  "source": "vendor/sanytron/v1.0.1.0/LineOS.V1.0.9.9.apk",
+  "sourceSha256": "3cc2325501b66fe6a7d653de23a1424dda3e6a5e91c005e3bea6a1d49c8c5f2e",
+  "jadxJarSha256": "6e5eacf500b64292bfb73c49797c1958f6ee44646e43e868039ae7feb573ff75",
+  "limitations": [
+    "Static decompilation does not prove live persistence or restoration.",
+    "Search limited to native message registry and configuration handlers; alternative transports and desktop serialization remain unresolved.",
+    "Excerpts preserve selected output; full dumps can be reproduced with DumpSelected.java."
+  ],
+  "classes": [
+    {
+      "class": "com.ultrabar.launch.common.communication.factory.MessageFactory",
+      "decompiledSha256": "3497f8c5b11989d2566f94885a7d904d7c04f0dcc0843ee46e1b9977a668aa92",
+      "excerpts": [
+        {
+          "startLine": 48,
+          "endLine": 90,
+          "text": "        HashMap map = new HashMap();\n        HANDLERS = map;\n        map.put(MessageAction.MODULE_START_DISCOVERY, new StartDiscoverMessage());\n        map.put(MessageAction.MODULE_STOP_DISCOVERY, new StopDiscoverMessage());\n        map.put(MessageAction.GATEWAY_SUB_PAIRING, new GatewaySubPairMessage());\n        map.put(MessageAction.MODULE_PROPERTY_READ, new ReadPropertyMessage());\n        map.put(MessageAction.MODULE_PROPERTY_WRITE, new WritePropertyMessage());\n        map.put(MessageAction.SET_GATEWAY_CONFIG, new GatewayConfigMessage());\n        map.put(MessageAction.MODULE_OAT_START, new ModuleOtaStartMessage());\n        map.put(MessageAction.MODULE_OAT_DATA, new ModuleOtaDataMessage());\n        map.put(MessageAction.HEARTBEAT_PACKAGE, new HeartbeatMessage());\n        map.put(MessageAction.BATCH_SAVE_PROFILE, new BatchProfileMessage());\n        map.put(MessageAction.TRIGGER_PROFILE_CHANGE, new ChangeProfileMessage());\n        map.put(MessageAction.GET_PROFILE_WIDGET, new GetComponentMessage());\n        map.put(MessageAction.SCENE_ACTION_V2, new GetSceneActionMessage());\n        map.put(MessageAction.GET_APP_LIST, new GetAppListMessage());\n        map.put(MessageAction.GET_KNOB_FUNCTION_DEVICE, new GetSupportKnobMessage());\n        map.put(MessageAction.INTEGRATED_CONFIG_SET, new IntegratedConfigSetMessage());\n        map.put(MessageAction.BATCH_CREATE_SCENE, new BatchCreateSceneMessage());\n        map.put(MessageAction.START_SCAN_WIFI, new WifiScanStartMessage());\n        map.put(MessageAction.STOP_SCAN_WIFI, new WifiScanStopMessage());\n        map.put(MessageAction.APP_MANAGER, new AppManagerMessage());\n        map.put(MessageAction.SCENE_GET_TRIGGER_PARAM, new TriggerParamMessage());\n        map.put(MessageAction.SCENE_DEPENDS_DEVICES, new GetDependsDeviceMessage());\n        map.put(MessageAction.SCENE_DEPENDS_DEVICES_PROPERTY, new GetDependsPropertyMessage());\n        map.put(MessageAction.SCENE_DEPENDS_DEVICES_PROPERTY_VALUE, new GetDependsPropertyValueMessage());\n        map.put(MessageAction.SCENE_DEPENDS_PROFILE, new ProfileDependsMessage());\n        map.put(MessageAction.SCENE_DEPENDS_APPS, new AppDependsMessage());\n        map.put(MessageAction.SCENE_DEPENDS_APPS_VALUE, new AppDependsValueMessage());\n        map.put(MessageAction.SYS_REBOOT, new RebootMessage());\n        map.put(MessageAction.QUERY_MODULE_STATE, new GetModuleStateMessage());\n        map.put(MessageAction.SET_COREBAR_CONFIG, new ConfigWriteMessage());\n        map.put(MessageAction.GET_COREBAR_CONFIG, new ConfigReadMessage());\n        map.put(MessageAction.PREVIEW_SCREENSAVER, new PreviewScreensaverMessage());\n        map.put(MessageAction.THREE_CAPABILITY_ACTION, new GetActionMessage());\n        map.put(MessageAction.THREE_CAPABILITY_PARAM, new GetParamMessage());\n        map.put(MessageAction.THREE_CAPABILITY_OPTION, new GetOptionMessage());\n    }\n\n    public static IMessage getMessage(MessageAction messageAction) {\n        return HANDLERS.get(messageAction);\n    }\n}"
+        }
+      ]
+    },
+    {
+      "class": "com.ultrabar.launch.common.communication.message.generic.setting.ReadWriteManager",
+      "decompiledSha256": "f387eda392341e5c98aee455afcd314216407c16cf59e3260f0afdfa1a024d34",
+      "excerpts": [
+        {
+          "startLine": 27,
+          "endLine": 54,
+          "text": "    }\n\n    private void init() {\n        register(new BaseSetReadWrite());\n        register(new GatewayConfigWrite());\n        register(new AppListRead());\n    }\n\n    private void register(IReadWriteHandler iReadWriteHandler) {\n        this.handlerMap.put(iReadWriteHandler.getType(), iReadWriteHandler);\n    }\n\n    public ReadWriteResult apply(ReadWriteRequest readWriteRequest) {\n        IReadWriteHandler iReadWriteHandler = this.handlerMap.get(readWriteRequest.getType());\n        if (iReadWriteHandler == null) {\n            return ReadWriteResult.fail(\"\u672a\u627e\u5230\u7c7b\u578b\u4e3a [\" + readWriteRequest.getType() + \"] \u7684\u8bbe\u7f6e\u5904\u7406\u5668\");\n        }\n        return iReadWriteHandler.set(readWriteRequest.getValue());\n    }\n\n    public Object query(ReadWriteRequest readWriteRequest) {\n        IReadWriteHandler iReadWriteHandler = this.handlerMap.get(readWriteRequest.getType());\n        if (iReadWriteHandler == null) {\n            return null;\n        }\n        return iReadWriteHandler.get(readWriteRequest.getValue());\n    }\n}"
+        }
+      ]
+    },
+    {
+      "class": "com.ultrabar.launch.common.communication.message.scene.auto.depends.ProfileDependsMessage",
+      "decompiledSha256": "d871fe75dfd33f114293c6cead7c3a8226bfb698d1b4ed99a59704db950e4681",
+      "excerpts": [
+        {
+          "startLine": 12,
+          "endLine": 25,
+          "text": "\n/* JADX INFO: loaded from: classes3.dex */\npublic class ProfileDependsMessage extends AbstractBaseMessage {\n    @Override // com.ultrabar.launch.common.communication.message.IMessage\n    public void onMessage(MessageContext messageContext, IReply iReply) {\n        success(iReply, (List) SharedPreferencesUtils.getIns().getData().getProfiles().stream().map(new Function() { // from class: com.ultrabar.launch.common.communication.message.scene.auto.depends.ProfileDependsMessage$$ExternalSyntheticLambda0\n            @Override // java.util.function.Function\n            public final Object apply(Object obj) {\n                Profile profile = (Profile) obj;\n                return DependsResponse.builder().label(profile.getName()).value(profile.getId()).last(true).build();\n            }\n        }).collect(Collectors.toList()));\n    }\n}"
+        }
+      ]
+    },
+    {
+      "class": "com.ultrabar.launch.common.communication.message.profile.BatchProfileMessage",
+      "decompiledSha256": "56ef348162de7046ad7858a367001ab3fcb19a12b588f2c4c0219e78b68afb92",
+      "excerpts": [
+        {
+          "startLine": 10,
+          "endLine": 22,
+          "text": "public class BatchProfileMessage extends BaseProfileMessage implements IMessage {\n    public static final String TAG = \"BatchProfileMessage\";\n\n    @Override // com.ultrabar.launch.common.communication.message.IMessage\n    public void onMessage(MessageContext messageContext, IReply iReply) {\n        if (ProfileManager.batchSave(messageContext.parseArray(ProfileManager.ProfileDTO.class))) {\n            success(iReply);\n            reloadModuleProfile();\n        } else {\n            failure(iReply);\n        }\n    }\n}"
+        }
+      ]
+    },
+    {
+      "class": "com.ultrabar.launch.common.communication.message.base.BaseProfileMessage",
+      "decompiledSha256": "677e8a963df965ea3500515a01288412364fb5cdeaf6f218fbd98542d22ac40d",
+      "excerpts": [
+        {
+          "startLine": 5,
+          "endLine": 12,
+          "text": "\n/* JADX INFO: loaded from: classes3.dex */\npublic abstract class BaseProfileMessage extends AbstractBaseMessage {\n    protected void reloadModuleProfile() {\n        ModuleConfigLoad.reloadModuleProfile(false);\n        triggerEvent(new ExitScreensaver());\n    }\n}"
+        }
+      ]
+    },
+    {
+      "class": "com.ultrabar.launch.common.manager.ProfileManager",
+      "decompiledSha256": "c4067bea307683bf12b3a031aa409a69e6627a148d247ac86a0272e16d4c0dd4",
+      "excerpts": [
+        {
+          "startLine": 51,
+          "endLine": 111,
+          "text": "            @Override // java.util.function.Function\n            public final Object apply(Object obj) {\n                return ProfileManager.toProfile((ProfileManager.ProfileDTO) obj);\n            }\n        }).collect(Collectors.toList());\n        return SharedPreferencesUtils.getIns().update(new Function() { // from class: com.ultrabar.launch.common.manager.ProfileManager$$ExternalSyntheticLambda4\n            @Override // java.util.function.Function\n            public final Object apply(Object obj) {\n                return ProfileManager.lambda$batchSave$0(list2, (AppData) obj);\n            }\n        });\n    }\n\n    static /* synthetic */ Boolean lambda$batchSave$0(List list, AppData appData) {\n        appData.setProfiles(list);\n        return true;\n    }\n\n    /* JADX INFO: Access modifiers changed from: private */\n    public static Profile toProfile(ProfileDTO profileDTO) {\n        final Profile profile = new Profile(profileDTO);\n        valid(profile);\n        if (profileDTO.getId() == null || profileDTO.getId().isEmpty() || \"null\".equals(profileDTO.getId())) {\n            throw new ParamException(\"profile id cannot be empty\");\n        }\n        List<WidgetProperty> widget = profileDTO.getWidget();\n        if (widget == null) {\n            throw new ParamException(\"item is not null\");\n        }\n        profile.setHomeData((List) widget.stream().filter(new Predicate() { // from class: com.ultrabar.launch.common.manager.ProfileManager$$ExternalSyntheticLambda1\n            @Override // java.util.function.Predicate\n            public final boolean test(Object obj) {\n                return Objects.nonNull((WidgetProperty) obj);\n            }\n        }).map(new Function() { // from class: com.ultrabar.launch.common.manager.ProfileManager$$ExternalSyntheticLambda2\n            @Override // java.util.function.Function\n            public final Object apply(Object obj) {\n                return WidgetCoverRegistry.cover(profile, (WidgetProperty) obj);\n            }\n        }).collect(Collectors.toList()));\n        return profile;\n    }\n\n    private static void moduleConfigCovert(Profile profile, List<ModuleConfig> list) {\n        if (list == null) {\n            return;\n        }\n        ArrayList arrayList = new ArrayList();\n        for (ModuleConfig moduleConfig : list) {\n            QLinkProductId productId = moduleConfig.getProductId();\n            if (productId == QLinkProductId.SENSE_CUBE) {\n                moduleConfig.setConfig((List) moduleConfig.getConfigArray(SenseCubeConfig.Detail.class).stream().peek(new Consumer() { // from class: com.ultrabar.launch.common.manager.ProfileManager$$ExternalSyntheticLambda0\n                    @Override // java.util.function.Consumer\n                    public final void accept(Object obj) {\n                        ((SenseCubeConfig.Detail) obj).setId(UUID.randomUUID(UUID.Prefix.SENSE_CUBE));\n                    }\n                }).collect(Collectors.toList()));\n            } else if (productId == QLinkProductId.DOT_KEY) {\n                moduleConfig.setConfig(moduleConfig.getConfigArray(KeyCodeConfig.class));\n            } else if (productId == QLinkProductId.KNOB_KEY) {\n                moduleConfig.setConfig((KnobConfig.Detail) moduleConfig.getConfigObj(KnobConfig.Detail.class));"
+        }
+      ]
+    },
+    {
+      "class": "com.ultrabar.launch.common.utils.SharedPreferencesUtils",
+      "decompiledSha256": "0c54c5b1139dd92a5103833e8bb70ef5fff0eb6eaa71dbe3a7ad33e3f155fbe2",
+      "excerpts": [
+        {
+          "startLine": 52,
+          "endLine": 62,
+          "text": "        }\n        return instance;\n    }\n\n    private void put(String str, String str2) {\n        this.sharedPreferences.edit().putString(str, str2).apply();\n    }\n\n    private String getString(String str, String str2) {\n        return this.sharedPreferences.getString(str, str2);\n    }"
+        },
+        {
+          "startLine": 178,
+          "endLine": 191,
+          "text": "    private synchronized boolean update(AppData appData) {\n        put(getAppDataKey(), JSON.toJSONString(appData, SerializerFeature.WriteClassName));\n        this.mCache = null;\n        return true;\n    }\n\n    public synchronized boolean update(Function<AppData, Boolean> function) {\n        AppData data = getData();\n        if (!function.apply(data).booleanValue()) {\n            return false;\n        }\n        return update(data);\n    }\n"
+        }
+      ]
+    },
+    {
+      "class": "com.ultrabar.launch.common.bean.profile.Profile",
+      "decompiledSha256": "2de3a75eb0c4c873ea5542c3f45b1ab6a9fbdd5d51fd323a4d712fe2ff22e6e3",
+      "excerpts": [
+        {
+          "startLine": 16,
+          "endLine": 25,
+          "text": "    private String albumId = \"time_image_10\";\n    private List<HomeData> homeData = new ArrayList();\n    private PlayerType player = PlayerType.SONOS;\n    private List<ModuleConfig> module = new ArrayList();\n\n    public void setAlbumId(String str) {\n        this.albumId = str;\n    }\n\n    public void setDefault(boolean z) {"
+        },
+        {
+          "startLine": 71,
+          "endLine": 83,
+          "text": "        setId(profileDTO.getId());\n        setModule(profileDTO.getModule());\n        setShowName(profileDTO.getShowName());\n        LogUtils.d(TAG, \"\u9ed8\u8ba4:%s,%s\", profileDTO.getName(), Boolean.valueOf(profileDTO.isDefault()));\n    }\n\n    public Profile() {\n    }\n\n    public List<ModuleConfig> getModule() {\n        return this.module;\n    }\n}"
+        }
+      ]
+    }
+  ]
+}

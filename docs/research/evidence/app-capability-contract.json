@@ -1,0 +1,62 @@
+{
+  "date": "2026-11-10",
+  "method": "Ordinary focused JADX decompilation, not a REA retained Evidence record",
+  "apk": "vendor/sanytron/v1.0.1.0/LineOS.V1.0.9.9.apk",
+  "sha256": "3cc2325501b66fe6a7d653de23a1424dda3e6a5e91c005e3bea6a1d49c8c5f2e",
+  "sources": [
+    {
+      "path": "docs/research/evidence/decompiled/app-capability/com/ultrabar/plugin/model/Label.java",
+      "sha256": "ef0a3989040e2ed1aa77069885ce8afea8c1dbf219ad089aff0f0790815d8df6"
+    },
+    {
+      "path": "docs/research/evidence/decompiled/app-capability/com/ultrabar/plugin/model/GetOptionsResultPayload.java",
+      "sha256": "f41627678fb1b11d1c99e8dfe9241fe81806c9b823d3a1b9c34cf8fda175ab39"
+    },
+    {
+      "path": "docs/research/evidence/decompiled/app-capability/com/ultrabar/plugin/model/ParameterType.java",
+      "sha256": "a23e577ad26c8429319a7b420cc5e671d01f6ea050bbd3f594d1bc86e3dafc69"
+    },
+    {
+      "path": "docs/research/evidence/decompiled/app-capability/com/ultrabar/plugin/model/DescribeResultPayload.java",
+      "sha256": "7364ee61251539ade15f6f6e43d4713fa32dddacdc15389799ef7361a53bf97e"
+    },
+    {
+      "path": "docs/research/evidence/decompiled/app-capability/com/ultrabar/plugin/model/ActionSummary.java",
+      "sha256": "0784b5c53df887463d8d594480b769b35487d5e730c05ebd31e19b3aeb9681f2"
+    },
+    {
+      "path": "docs/research/evidence/decompiled/app-capability/com/ultrabar/plugin/model/OptionProvider.java",
+      "sha256": "5cbbb93a1098b6849d636bc9bd719ee1a45625d78f70132320638c3ad042309f"
+    },
+    {
+      "path": "docs/research/evidence/decompiled/app-capability/com/ultrabar/plugin/model/Features.java",
+      "sha256": "0db04bf85ee119c00463ba63e345cf60e34858a123cc19f89e38fe32ef9a324b"
+    },
+    {
+      "path": "docs/research/evidence/decompiled/app-capability/com/ultrabar/launch/common/scene/action/AppCapabilityAction.java",
+      "sha256": "a6a9cf5d8d0c0e22744b47981ac18bd133b4ba2435de74ad22f8d62a7fabbb2e"
+    },
+    {
+      "path": "docs/research/evidence/decompiled/app-capability/com/ultrabar/launch/common/communication/message/capability/GetActionMessage.java",
+      "sha256": "0e7867c9976c04d7351f923e0d13cff48d586b33fdfd7942de031fd37ea7c7ed"
+    },
+    {
+      "path": "docs/research/evidence/decompiled/app-capability/com/ultrabar/launch/common/communication/message/capability/GetOptionMessage.java",
+      "sha256": "509f3609b723e58a28d2986d252eba45d1f46914c17b81058f3c5c2aa85bd9cc"
+    },
+    {
+      "path": "docs/research/evidence/decompiled/app-capability/com/ultrabar/launch/common/communication/message/capability/GetParamMessage.java",
+      "sha256": "eb234737c460ea1063157c1562ce615878f3536be127e0e5ca763916cb273f9f"
+    },
+    {
+      "path": "docs/research/evidence/decompiled/app-capability/com/ultrabar/launch/common/communication/message/scene/GetSceneActionMessage.java",
+      "sha256": "f9f3cf842442d06a7fcf69a287e1006e58d9e64e8405d70ac969038a8b1d4470"
+    }
+  ],
+  "hardwareRequestsMade": false,
+  "limitations": [
+    "Static evidence does not prove runtime provider effects",
+    "New native editor records have not been reopened in desktop",
+    "Remote search-only or over-2000-choice providers are rejected explicitly"
+  ]
+}

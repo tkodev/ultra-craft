@@ -1,0 +1,18 @@
+{
+  "recordedAt": "2026-11-09T14:57:33.752Z",
+  "executionConfirmedByOwner": true,
+  "clearedRuleBehaviorConfirmedByOwner": true,
+  "originalProjectRestored": true,
+  "profileNamesVerifiedAfterReconnect": true,
+  "remainingTestProfiles": 0,
+  "remainingAutomationRules": 0,
+  "profilePhase": "ready",
+  "automationPhase": "ready",
+  "pendingEdits": false,
+  "scenario": "PROFILE transition to temporary Clock-only profile; DELAY 5 seconds; CHANGE_PROFILE to original four-widget profile",
+  "cleanupControl": "After restoring zero rules, owner observed Clock-only profile remain for 12 seconds before host-selected return",
+  "limitations": [
+    "No complete device rule readback exists; execution and cleared-rule behavior were owner-observed",
+    "Other automation trigger/action families remain unverified"
+  ]
+}

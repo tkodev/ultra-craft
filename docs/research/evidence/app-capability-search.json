@@ -1,0 +1,26 @@
+{
+  "date": "2026-11-11",
+  "status": "implemented-fixture-verified",
+  "contractSources": [
+    "docs/research/evidence/decompiled/app-capability/com/ultrabar/launch/common/communication/message/capability/GetOptionMessage.java",
+    "docs/research/evidence/decompiled/app-capability/com/ultrabar/plugin/model/DescribeResultPayload.java",
+    "docs/research/evidence/decompiled/app-capability/com/ultrabar/plugin/model/GetOptionsResultPayload.java"
+  ],
+  "implementation": [
+    "src/server/app-capabilities.mjs",
+    "public/app-capability-form.mjs"
+  ],
+  "behavior": [
+    "Provider-side search with bounded cursor pagination",
+    "Partial searchable catalogs remain usable; unseen values are rejected",
+    "Multi-select searches retain each selected query",
+    "Fresh schema and selected-value validation before any deployment write",
+    "Search hints never enter native capability payloads"
+  ],
+  "limits": [
+    "Query hints expire with the five-minute cache and are not exported. Label-only providers need an explicit new search after cache expiry/restart.",
+    "No live search-only or over-2000-choice provider was available for hardware acceptance.",
+    "Nonsearchable providers with incomplete catalogs remain rejected."
+  ],
+  "hardwareRequestsMade": false
+}

@@ -1,0 +1,59 @@
+{
+  "date": "2026-11-10",
+  "status": "preset-desktop-roundtrip-verified",
+  "desktopReference": {
+    "artifact": "UltraWorkspace 1.0.1.0",
+    "sha256": "ea6b297b39b3c627e3a6aa8100b60a0f657eb5bed65d1d2bd54812541bc6babd",
+    "method": "UM::CoreBarCardBasicWorldClockEditor::loadTimeZoneList()",
+    "arm64Address": "0x100160d10",
+    "resource": ":/file/time_zone.json",
+    "compressedOffsets": [
+      2427662,
+      8290830
+    ],
+    "decompressedBytes": 54676,
+    "decompressedSha256": "9287854fbefe82f2016ad6eaa564e851ed8071b421f727503d327deea5af52fd",
+    "copiesIdentical": true,
+    "records": 286,
+    "source": "artifacts/parity/world-clock-resources.json"
+  },
+  "implemented": {
+    "presets": 284,
+    "constants": "src/server/constants/world-clock.mjs",
+    "label": "city.en_US + ' - ' + country.en_US",
+    "preservesVendorOrderAndOffsets": true,
+    "customFieldsRemainEditable": true,
+    "selectionOnlyFillsFields": true
+  },
+  "excludedMalformedOffsets": [
+    {
+      "timeZone": "Ho Chi Minh - Vietnam",
+      "offset": "GMT+7:0O"
+    },
+    {
+      "timeZone": "Quito - Ecuador",
+      "offset": "MT-5:00"
+    }
+  ],
+  "validation": {
+    "command": "node --test public/world-clock.test.mjs src/server/native-widget-catalog.test.mjs public/native-workspace.test.mjs public/native-weather.test.mjs",
+    "passed": 30,
+    "checks": [
+      "Fractional offset deployment and custom offset editing",
+      "Imported custom values preserved",
+      "Preset selection sends no mutation until explicit save",
+      "Recovery locks disable picker and fields",
+      "Returned catalogs cannot mutate the source presets"
+    ]
+  },
+  "limits": [
+    "Shipped offsets are fixed and may differ from current seasonal offsets; no IANA or automatic DST behavior is claimed.",
+    "The two malformed vendor offsets were not corrected or offered as presets."
+  ],
+  "desktopAcceptance": {
+    "evidence": "m8-native-desktop-exchange.json",
+    "fix": "Preserve exact vendor labels, including trailing spaces; restore a unique matching preset label when input was trimmed. Desktop uses exact combo-box data matching.",
+    "observed": "New Delhi - India trailing space selected correctly; desktop rename/save preserved GMT+5:30 on reimport.",
+    "limit": "Custom labels do not match the desktop catalog; its editor falls back to its first entry. UI now explains this exchange limitation."
+  }
+}

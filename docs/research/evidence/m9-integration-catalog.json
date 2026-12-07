@@ -1,0 +1,14 @@
+{
+  "date": "2026-11-09",
+  "scope": "Integration switch automation authoring and live dependency discovery",
+  "reference": "LineOS 1.0.9(9)",
+  "reads": [
+    {"action":30701,"data":"SWITCH","count":62},
+    {"action":30702,"data":"each advertised ID","property":"switch"},
+    {"action":30703,"data":"each ID and switch property","values":["on","off"]}
+  ],
+  "http": {"route":"POST /api/automation/refresh-devices","status":200,"supportedDevices":62,"rules":0,"phase":"ready","dirty":false,"profileUnchanged":true},
+  "validation": ["Native serialization and edit preservation", "Explicit DOM refresh and typed selection", "Expiry and restart", "Removed device and changed property rejected before writes", "Local and applied dependencies guard app removal", "Restore remains independent of provider availability"],
+  "limits": ["No integration switch state was changed", "No integration-trigger rule was deployed", "Light subtypes and audio-player triggers remain outside this implementation", "Physical transition and removal acceptance remain pending"],
+  "privateArtifacts": ["artifacts/m11/integration-depends.json","artifacts/m11/switch-trigger-catalog.json"]
+}

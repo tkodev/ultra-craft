@@ -1,0 +1,252 @@
+{
+  "date": "2026-11-10",
+  "provider": {
+    "package": "com.ultrabar.radio",
+    "versionName": "1.7.1",
+    "versionCode": 33,
+    "sha256": "fbe3b06d5d3d1ff7b3e571650c2d2d3127e732fd83a75d4294d31948b9a51210"
+  },
+  "method": "Authenticated provider metadata and application state; ADB touchscreen injection on real CoreBAR",
+  "metadata": {
+    "actions": [
+      "radio.play",
+      "radio.pause"
+    ],
+    "playParameters": "Required station SELECT with REMOTE searchable options; vendor uppercase enums normalized",
+    "selectedStation": "bbc-world-service"
+  },
+  "touch": {
+    "pause": false,
+    "play": true,
+    "pauseAfter": false,
+    "observedField": "GET /api/state playing"
+  },
+  "automation": {
+    "enabled": [
+      {
+        "second": 0,
+        "playing": true
+      },
+      {
+        "second": 1,
+        "playing": true
+      },
+      {
+        "second": 2,
+        "playing": true
+      },
+      {
+        "second": 3,
+        "playing": true
+      },
+      {
+        "second": 4,
+        "playing": true
+      },
+      {
+        "second": 5,
+        "playing": true
+      },
+      {
+        "second": 6,
+        "playing": true
+      },
+      {
+        "second": 7,
+        "playing": true
+      },
+      {
+        "second": 8,
+        "playing": true
+      },
+      {
+        "second": 9,
+        "playing": true
+      },
+      {
+        "second": 10,
+        "playing": false
+      },
+      {
+        "second": 11,
+        "playing": false
+      },
+      {
+        "second": 12,
+        "playing": false
+      },
+      {
+        "second": 13,
+        "playing": false
+      },
+      {
+        "second": 14,
+        "playing": false
+      }
+    ],
+    "disabled": [
+      {
+        "second": 0,
+        "playing": false
+      },
+      {
+        "second": 1,
+        "playing": false
+      },
+      {
+        "second": 2,
+        "playing": false
+      },
+      {
+        "second": 3,
+        "playing": false
+      },
+      {
+        "second": 4,
+        "playing": false
+      },
+      {
+        "second": 5,
+        "playing": false
+      },
+      {
+        "second": 6,
+        "playing": false
+      },
+      {
+        "second": 7,
+        "playing": false
+      },
+      {
+        "second": 8,
+        "playing": false
+      },
+      {
+        "second": 9,
+        "playing": false
+      },
+      {
+        "second": 10,
+        "playing": false
+      },
+      {
+        "second": 11,
+        "playing": false
+      },
+      {
+        "second": 12,
+        "playing": false
+      },
+      {
+        "second": 13,
+        "playing": false
+      },
+      {
+        "second": 14,
+        "playing": false
+      }
+    ],
+    "removed": [
+      {
+        "second": 0,
+        "playing": false
+      },
+      {
+        "second": 1,
+        "playing": false
+      },
+      {
+        "second": 2,
+        "playing": false
+      },
+      {
+        "second": 3,
+        "playing": false
+      },
+      {
+        "second": 4,
+        "playing": false
+      },
+      {
+        "second": 5,
+        "playing": false
+      },
+      {
+        "second": 6,
+        "playing": false
+      },
+      {
+        "second": 7,
+        "playing": false
+      },
+      {
+        "second": 8,
+        "playing": false
+      },
+      {
+        "second": 9,
+        "playing": false
+      },
+      {
+        "second": 10,
+        "playing": false
+      },
+      {
+        "second": 11,
+        "playing": false
+      },
+      {
+        "second": 12,
+        "playing": false
+      },
+      {
+        "second": 13,
+        "playing": false
+      },
+      {
+        "second": 14,
+        "playing": false
+      }
+    ]
+  },
+  "cleanup": {
+    "appInventoryMatch": true,
+    "projectMatch": true,
+    "modulesMatch": true,
+    "labels": [
+      {
+        "label": "Default Profile",
+        "last": true,
+        "value": "profile_2"
+      }
+    ],
+    "workspacePhase": "ready",
+    "workspaceDirty": false,
+    "automationPhase": "ready",
+    "automationDirty": false,
+    "ruleCount": 0,
+    "screensaverEnabled": false,
+    "storeActive": false,
+    "radioRemoval": "removed",
+    "hostRuntime": false,
+    "metricsRuntime": false
+  },
+  "regression": {
+    "problem": "App removal scanned stale profile tiles retained inside the independently applied automation snapshot",
+    "fix": "Automation guard checks auto rows only; profile workspace continues checking current/applied profile and module dependencies",
+    "tests": "52 affected automation/workspace/store tests passed; real uninstall passed after restart"
+  },
+  "limitations": [
+    "Playback state proves provider execution, not acoustic quality. Hardware was muted during checks.",
+    "AUDIO_PLAYER discovery remained empty; capability actions are distinct from audio state triggers.",
+    "Weather tile rendered an unavailable placeholder; no key or forecast was tested.",
+    "Final module-online and sensor recovery is recorded separately in remote acceptance."
+  ],
+  "privateArtifacts": [
+    "artifacts/recovery-20261110/capability-journal.json",
+    "artifacts/recovery-20261110/radio-journal.json",
+    "artifacts/recovery-20261110/radio-state-paused.json",
+    "artifacts/recovery-20261110/radio-state-playing.json",
+    "artifacts/recovery-20261110/radio-state-stopped-after-test.json"
+  ]
+}

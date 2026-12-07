@@ -1,0 +1,75 @@
+{
+  "date": "2026-11-11",
+  "status": "desktop-open-edit-save-reimport-passed",
+  "desktopReference": {
+    "artifact": "UltraWorkspace 1.0.1.0",
+    "sha256": "ea6b297b39b3c627e3a6aa8100b60a0f657eb5bed65d1d2bd54812541bc6babd",
+    "method": "UM::CoreBarCardPCCtrlEditor::initUI()",
+    "arm64Address": "0x1001710b8",
+    "observedPath": "deploymentData.param.payload.params",
+    "source": "artifacts/parity/desktop-assembly.txt"
+  },
+  "tests": [
+    "src/server/native-host-roundtrip.test.mjs",
+    "src/server/native-host-widget.test.mjs",
+    "public/host-widget-form.test.mjs",
+    "public/native-workspace.test.mjs"
+  ],
+  "targetedPassCount": 24,
+  "actions": [
+    "openBrowser",
+    "inputText",
+    "openFile",
+    "startApp",
+    "execCmd"
+  ],
+  "roundtrip": [
+    "Import unmarked desktop-shaped records",
+    "Export portable .umpf",
+    "Reimport in a second working copy",
+    "Edit app launch mode and command",
+    "Export again and compare deployment/editor fields"
+  ],
+  "preserved": [
+    "Payload string values including Unicode, spaces and quotes",
+    "Launch modes 0 and 2",
+    "Widget identities and ordering",
+    "Icon references and icon names",
+    "Unknown sibling metadata",
+    "Original source bytes"
+  ],
+  "removedFromExport": [
+    "Host pairing token"
+  ],
+  "change": "Normalize numeric launchMode to a string before assigning select.value in standalone and sequence host editors.",
+  "limitations": [
+    "Desktop edit/save and reimport were observed; no claim of all widget families reopened.",
+    "New-instance command mapping is verified against desktop saved values and macOS open help; apps may independently limit multiple instances.",
+    "No hardware deployment or host command execution during desktop acceptance."
+  ],
+  "desktopAcceptance": {
+    "startup": "Launch official app with --restarting. Inspected Application::run selects StartWindow; startup Open then works without the unresponsive project menu.",
+    "isolation": "Disposable export with dummy host serial, loopback address and no token; desktop showed CoreBar not added. No device deployment or host action execution.",
+    "observed": [
+      "All five Mac-action editor fields hydrated",
+      "Unicode text preserved through desktop save",
+      "File path and website URL hydrated",
+      "Desktop New Instance saved launchMode0; Single Instance was mode2",
+      "Command edit persisted",
+      "Corrected PNG icons rendered at 50%; desktop changed text icon to60% and retained its attachment"
+    ],
+    "reimport": "All five widgets remained editable; exact Roundtrip caf\u00e9 \u2713 text, iconScale60, launchMode0 and edited command survived Ultra Craft import and another export. Five icon assets rebuilt.",
+    "fixes": [
+      "Default host icon now uses a retained PNG attachment and matching file path",
+      "Explicit edits repair narrowly recognized Ultra Craft legacy placeholders; unknown imports stay guarded",
+      "Mac launch mode0 now uses open -n; mode2 activates/reuses an instance"
+    ],
+    "cleanup": "Desktop quit; only the two new test paths removed from its recent-project list. Original CoreBAR project was never edited.",
+    "artifacts": [
+      "artifacts/desktop-exchange-20261111/host-edit-export.umpf",
+      "artifacts/desktop-exchange-20261111/repaired-icons.umpf",
+      "artifacts/desktop-exchange-20261111/reimported.umpf",
+      "artifacts/desktop-exchange-20261111/second-export.umpf"
+    ]
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "date": "2026-12-05",
+  "retained": [
+    "Dot Key",
+    "Sense Cube"
+  ],
+  "added": [
+    "Knob Key",
+    "Vivo Cube"
+  ],
+  "gateway": {
+    "baseline": "complete project matched normalized ADB persisted inventory",
+    "final": "all four records retained; no uploaded display configuration marked applied",
+    "caseFix": "new CAN serials must be uppercase; lowercased records produced join error2, corrected records joined with error0",
+    "oldModules": "physically disconnected; configuration retained",
+    "reconnect": "A read-only controller uptime request refreshed the stale offline flag after reinitialization; regression coverage added."
+  },
+  "vivo": {
+    "ownerObservation": "White terminal symbol (>_) after the upload attempts, confirmed by the owner; previously showed a clock/default screen.",
+    "normalRestart": {
+      "acknowledged": false,
+      "uptimeReset": true,
+      "statusCompleteAfter": true
+    },
+    "firmware": "V1.0.2",
+    "firstUpload": {
+      "earlyAttempt": "module offline before file save",
+      "readyAttempt": "write timeout; exact cached archive hash verified",
+      "hotspotAlternative": "original Java encoder matched transmitted config command49 byte-for-byte; CAN transport acknowledged; no display reply or HTTP download observed",
+      "readOnlyHttp": "known ESP hotspot address refused ports80 and8080",
+      "physicalResult": "Owner confirmed the white terminal symbol (>_) is displayed. Image delivery is visually verified despite the timeout; which attempted transport completed is not established.",
+      "firmwareChanged": false
+    },
+    "resources": "Uploaded archive retained privately and terminal image visually confirmed. Full archive contents and guarded Apply/restore remain unverified; factory/default resource archive was not recoverable.",
+    "reconciliation": {
+      "date": "2026-12-06",
+      "cacheVerified": true,
+      "savedProjectArchiveMatches": true,
+      "bytes": 3101,
+      "sha256": "9d384463bafb26c1c15ee67abac692504a3a70679247e62af39c7b257fca3029",
+      "deviceWrites": false,
+      "result": "Fresh cache matches retained project and owner-confirmed terminal image; full Apply/Restore cycle remains pending."
+    }
+  },
+  "implementation": {
+    "onboarding": "private fresh discovery cache, additive local save, uppercase serials, pending gateway guard",
+    "vivoEditing": "layers/images with guarded Apply, Verify, Restore and persistent recovery journals",
+    "vivoApplyPrecondition": "known previous archive must match CoreBAR cache before any write",
+    "vivoTimeoutRecovery": "Journal records upload-start intent. Explicit read-only recheck may move an uncertain upload to display verification after exact cache equality. No retry or automatic display confirmation."
+  },
+  "pending": [
+    "Adopt the reconciled terminal-image archive as the retained Vivo recovery baseline, then verify guarded Apply/Restore",
+    "Identify why Vivo upload completion acknowledgement is missing; read-only timeout reconciliation is implemented",
+    "Physical Knob rotation acceptance",
+    "General gateway Apply beyond this initial manual registration"
+  ],
+  "automatedTestsPassed": 526,
+  "privateEvidenceDirectory": "artifacts/beszel-live-20261205"
+}

@@ -41,3 +41,24 @@ test('discovery API reports unpaired metadata without serial numbers and rejects
   assert.equal(body.paired, false); assert.equal(body.device.version, '1.0.9(9)');
   assert.equal(body.device.serialNo, undefined);
 });
+
+test('device address and check routes reject cross-origin requests before invoking the manager', async t => {
+  const { createApp } = await import('./index.mjs');
+  const { readConfig } = await import('./config.mjs');
+  const calls = [];
+  const app = createApp(readConfig({}), { corebarManager: {
+    setHost: async host => { calls.push(host); return { host, state: 'unchecked' }; },
+    check: async () => { calls.push('check'); return { state: 'authenticated' }; },
+  } });
+  app.listen(0, '127.0.0.1'); await once(app, 'listening'); t.after(() => app.close());
+  const base = `http://127.0.0.1:${app.address().port}`;
+  for (const path of ['/api/device/address', '/api/device/check']) {
+    assert.equal((await fetch(base + path, { method: 'POST', headers: { Origin: 'https://foreign.test' } })).status, 403);
+  }
+  assert.deepEqual(calls, []);
+  const response = await fetch(base + '/api/device/address', { method: 'POST', body: JSON.stringify({ host: '192.0.2.1' }) });
+  assert.equal(response.status, 200); assert.equal((await response.json()).host, '192.0.2.1');
+  assert.equal((await fetch(base + '/api/device/address', { method: 'POST', body: 'x'.repeat(1001) })).status, 400);
+  assert.equal((await fetch(base + '/api/device/check', { method: 'POST' })).status, 200);
+  assert.deepEqual(calls, ['192.0.2.1', 'check']);
+});

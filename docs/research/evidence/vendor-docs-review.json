@@ -1,0 +1,807 @@
+{
+  "reviewedAt": "2026-11-10",
+  "purpose": "Software documentation and vendor links for remote-control and desktop-parity clues",
+  "github": {
+    "repository": "https://github.com/Qinkunex/UltraWorkspace",
+    "commit": "d00e40f5167cca926b5e35a8225074a1994938f2",
+    "documents": [
+      {
+        "path": "LICENSE",
+        "sha256": "1da2fbd513600fd35fe440ee973705fab32ae4f29c4209806d51389e804c070f"
+      },
+      {
+        "path": "README.md",
+        "sha256": "4172bba0f3c4367d9c161a8b67c926fc73c90005e2b851731ac97e09481e8d5f"
+      },
+      {
+        "path": "docs/ECOSYSTEM-INTEGRATION.md",
+        "sha256": "bf7ad890bae59f0de83189f697684c4ff477aefcf6e0506a6b6c4203edea4dc4"
+      },
+      {
+        "path": "docs/HARDWARE-MODULES.md",
+        "sha256": "a8709e3ec57fd6bcde2b29907b86d5638f3b1ca737a2f8a8d8307079e151f2c8"
+      },
+      {
+        "path": "docs/INDEX.md",
+        "sha256": "e77be02e2c8ea156d33aa9756f5fb052db475d28ea18d9cc39d01a80eb35cc6f"
+      },
+      {
+        "path": "docs/OTA-GUIDE.md",
+        "sha256": "453a3594d0126d91f0cb9804acfdb20eb1b08aa7ed148cadc5b78b061d98ca4a"
+      },
+      {
+        "path": "docs/TROUBLESHOOTING.md",
+        "sha256": "3ce65c23aa3aa5d1493aff41ef5beeede21945e23e7366cdf7ae9430610cbd8d"
+      }
+    ],
+    "issues": [
+      {
+        "url": "https://github.com/Qinkunex/UltraWorkspace/issues/17",
+        "number": 17,
+        "title": "Storage Usage widget: allow selecting drive / show multiple drives"
+      },
+      {
+        "url": "https://github.com/Qinkunex/UltraWorkspace/issues/16",
+        "number": 16,
+        "title": "macOS Error"
+      },
+      {
+        "url": "https://github.com/Qinkunex/UltraWorkspace/issues/15",
+        "number": 15,
+        "title": "CoreBar Update Instructions are Unclear"
+      },
+      {
+        "url": "https://github.com/Qinkunex/UltraWorkspace/issues/14",
+        "number": 14,
+        "title": "PC Boot Module Not Showing"
+      },
+      {
+        "url": "https://github.com/Qinkunex/UltraWorkspace/issues/13",
+        "number": 13,
+        "title": "macOS build never lists the CoreBar: discovery replies reach the socket but readyRead never fires"
+      },
+      {
+        "url": "https://github.com/Qinkunex/UltraWorkspace/issues/12",
+        "number": 12,
+        "title": "Clock screen saver doesn't understand 12:00 - shows both midnight and noon to be 00 instead of 12"
+      },
+      {
+        "url": "https://github.com/Qinkunex/UltraWorkspace/issues/11",
+        "number": 11,
+        "title": "Cannot change from C to F for the temp reading from SenseCube"
+      },
+      {
+        "url": "https://github.com/Qinkunex/UltraWorkspace/issues/10",
+        "number": 10,
+        "title": "Update firmware V1.0.2 is not working"
+      },
+      {
+        "url": "https://github.com/Qinkunex/UltraWorkspace/issues/9",
+        "number": 9,
+        "title": "The UltraBAR X is completely useless!"
+      },
+      {
+        "url": "https://github.com/Qinkunex/UltraWorkspace/issues/8",
+        "number": 8,
+        "title": "Apps & Pluggin Store"
+      },
+      {
+        "url": "https://github.com/Qinkunex/UltraWorkspace/issues/7",
+        "number": 7,
+        "title": "I don't find any Actions for VivoCube"
+      },
+      {
+        "url": "https://github.com/Qinkunex/UltraWorkspace/issues/6",
+        "number": 6,
+        "title": "Deploy, plugin download and project creation fail when installed in Program Files (install folder not writable)"
+      },
+      {
+        "url": "https://github.com/Qinkunex/UltraWorkspace/issues/5",
+        "number": 5,
+        "title": "Cannot download apps"
+      },
+      {
+        "url": "https://github.com/Qinkunex/UltraWorkspace/issues/4",
+        "number": 4,
+        "title": "Transfer configuration from Ultraworkspace to Corebar"
+      },
+      {
+        "url": "https://github.com/Qinkunex/UltraWorkspace/issues/3",
+        "number": 3,
+        "title": "Windows driver required!"
+      }
+    ],
+    "releaseDescriptionsRead": 2
+  },
+  "site": {
+    "attempted": 54,
+    "successful": 51,
+    "records": [
+      {
+        "url": "https://hub.sanytron.com/interfaces/ultrabarx",
+        "finalUrl": "https://hub.sanytron.com/interfaces/ultrabarx",
+        "status": 200,
+        "title": "UltraBARX Desktop Interface | Modular AI Workspace Ecosystem UltraBARX Desktop Interface | Modular AI Workspace Ecosystem",
+        "htmlSha256": "919ab96b9dfb433c37acb3659d146ce32ffbfc257aafc788f55bead3c81db32e",
+        "characters": 5317
+      },
+      {
+        "url": "https://hub.sanytron.com/support/ultrabarx",
+        "finalUrl": "https://hub.sanytron.com/support/ultrabarx",
+        "status": 200,
+        "title": "UltraBARX Support Center | Setup, Modules, LineOS &amp; Troubleshootin UltraBARX Hub – Welcome to Your UltraBARX | Sanytron",
+        "htmlSha256": "244b78cfc38a99bd74a5d7e3bd67c6552e6ec9614ab48e4c0b3fe8ec09193ddf",
+        "characters": 3866
+      },
+      {
+        "url": "https://hub.sanytron.com/support/ultrabarx/downloads",
+        "finalUrl": "https://hub.sanytron.com/support/ultrabarx/downloads",
+        "status": 200,
+        "title": "UltraBARX Downloads – Software, Firmware & Manuals | Sanytron UltraBARX Downloads – Software, Firmware & Manuals | Sanytron",
+        "htmlSha256": "0fd2da86bcaef87395004175ab72211dd002ce0271c8dee2a44b729960c5370f",
+        "characters": 1626
+      },
+      {
+        "url": "https://hub.sanytron.com/support/ultrabarx/faq",
+        "finalUrl": "https://hub.sanytron.com/support/ultrabarx/faq",
+        "status": 200,
+        "title": "UltraBARX FAQ – Frequently Asked Questions | Sanytron UltraBARX FAQ – Frequently Asked Questions | Sanytron",
+        "htmlSha256": "7388cc333281797c41d89a0cc7ef1544f3e6fdd09408d345142a9676202b0142",
+        "characters": 6233
+      },
+      {
+        "url": "https://hub.sanytron.com/support/ultrabarx/firmware",
+        "finalUrl": "https://hub.sanytron.com/support/ultrabarx/firmware",
+        "status": 200,
+        "title": "UltraBARX Firmware – CoreBAR & Module Updates | Sanytron UltraBARX Firmware – LineOS v1.0.9 & Module Updates | Sanytron",
+        "htmlSha256": "1578f4de9313f5cdefc4cd03c6fba9467069cea8b4def26b7732296ccf73157a",
+        "characters": 2205
+      },
+      {
+        "url": "https://hub.sanytron.com/support/ultrabarx/getting-started",
+        "finalUrl": "https://hub.sanytron.com/support/ultrabarx/getting-started",
+        "status": 200,
+        "title": "UltraBARX Getting Started | Setup & First-Time Guide UltraBARX Getting Started – From Unboxing to First Workspace | Sanytron",
+        "htmlSha256": "05fc53381778ec79bed481c70e3a7f94098dc8eff946a0a4a62a3c048ad1d363",
+        "characters": 6701
+      },
+      {
+        "url": "https://hub.sanytron.com/support/ultrabarx/integrations",
+        "finalUrl": "https://hub.sanytron.com/support/ultrabarx/integrations",
+        "status": 200,
+        "title": "UltraBARX Integrations – Connect Your World | Sanytron UltraBARX Integrations – Discover New Capabilities | Sanytron",
+        "htmlSha256": "4e8866ce57b7ce0f92a3b5ec7f19d61794f8f42987adfc468783c7731ba647c5",
+        "characters": 2461
+      },
+      {
+        "url": "https://hub.sanytron.com/support/ultrabarx/lineos",
+        "finalUrl": "https://hub.sanytron.com/support/ultrabarx/lineos",
+        "status": 200,
+        "title": "UltraBARX LineOS™ – Configure Your Interface | Sanytron UltraBARX LineOS™ – Shape Your Interface | Sanytron",
+        "htmlSha256": "adb4781f36c1dacfe9ca7dfd80e5f1ae7b92597ccfe8864e06f7bd5282261235",
+        "characters": 2585
+      },
+      {
+        "url": "https://hub.sanytron.com/support/ultrabarx/modules",
+        "finalUrl": "https://hub.sanytron.com/support/ultrabarx/modules",
+        "status": 200,
+        "title": "UltraBARX Modules – Build Your Physical Interface | Sanytron UltraBARX Modules – Build Your Interface | Sanytron",
+        "htmlSha256": "24e3329a2f50c65b2d62435b24974061d00513b12e0f03c91a066a6a118384a9",
+        "characters": 2475
+      },
+      {
+        "url": "https://hub.sanytron.com/support/ultrabarx/release-notes",
+        "finalUrl": "https://hub.sanytron.com/support/ultrabarx/release-notes",
+        "status": 200,
+        "title": "UltraBARX Release Notes – Firmware & Software Version History | Sanytr UltraBARX Release Notes – Firmware & Software Version History | Sanytron",
+        "htmlSha256": "fec190820fbafefcd23b5a3cefed4481e375019889df4ddefc4ad26c153e4512",
+        "characters": 1158
+      },
+      {
+        "url": "https://hub.sanytron.com/support/ultrabarx/sceneshift",
+        "error": "HTTP Error 404: NOT FOUND"
+      },
+      {
+        "url": "https://hub.sanytron.com/support/ultrabarx/troubleshooting",
+        "finalUrl": "https://hub.sanytron.com/support/ultrabarx/troubleshooting",
+        "status": 200,
+        "title": "UltraBARX Troubleshooting – Fix Common Issues | Sanytron UltraBARX Troubleshooting – Fix Common Issues | Sanytron",
+        "htmlSha256": "4533948bebd18d84acec1c24366d5eb2be5268cefe1d1c75f0cd7815155ed8f3",
+        "characters": 1832
+      },
+      {
+        "url": "https://hub.sanytron.com/support/ultrabarx/ultraworkspace",
+        "finalUrl": "https://hub.sanytron.com/support/ultrabarx/ultraworkspace",
+        "status": 200,
+        "title": "UltraWorkspace – Configuration Software for UltraBARX | Sanytron UltraWorkspace v1.0.1.0 – Build Your UltraBARX | Sanytron",
+        "htmlSha256": "b355ecb329119e0537066fa094d85295f9e4e7a3e2f8df93c212749c1f5e1ef8",
+        "characters": 1359
+      },
+      {
+        "url": "https://hub.sanytron.com/support/ultrabarx/ultraworkspace/guide",
+        "finalUrl": "https://hub.sanytron.com/support/ultrabarx/ultraworkspace/guide",
+        "status": 200,
+        "title": "UltraWorkspace Guide – Visual Interface Walkthrough | Sanytron UltraWorkspace Guide – Visual Interface Walkthrough | Sanytron",
+        "htmlSha256": "3fa7bf331aba9a86f9e44db9599e489aaef948a0ecc6fc4b350b476a5af5d7dd",
+        "characters": 4991
+      },
+      {
+        "url": "https://hub.sanytron.com/support/ultrabarx/widgets",
+        "finalUrl": "https://hub.sanytron.com/support/ultrabarx/widgets",
+        "status": 200,
+        "title": "UltraBARX Widgets – Build Your Home Screen | Sanytron UltraBARX Widgets – Build Your Home Screen | Sanytron",
+        "htmlSha256": "a155a101c8a09b06d9937b84ce1a38c26adb87e00b3fcc584494a778068c8e22",
+        "characters": 2118
+      },
+      {
+        "url": "https://hub.sanytron.com/support/ultrabarx/integrations/homeassistant",
+        "finalUrl": "https://hub.sanytron.com/support/ultrabarx/integrations/homeassistant",
+        "status": 200,
+        "title": "UltraBARX + Home Assistant Integration — Smart Home Control | Sanytron UltraBARX + Home Assistant Integration — Smart Home Control | Sanytron",
+        "htmlSha256": "e80be1d17c10bf7dd4088fa1d11febd5e1d0260f15b01b0e247645fe58adaa7a",
+        "characters": 3432
+      },
+      {
+        "url": "https://hub.sanytron.com/support/ultrabarx/integrations/hue",
+        "finalUrl": "https://hub.sanytron.com/support/ultrabarx/integrations/hue",
+        "status": 200,
+        "title": "UltraBARX + Philips Hue Integration — Smart Lighting Control | Sanytro UltraBARX + Philips Hue Integration — Smart Lighting Control | Sanytron",
+        "htmlSha256": "92c3ebffb741711749146b9d5d9902a03529f7e944a38ba02cb0c674b623e1b9",
+        "characters": 3587
+      },
+      {
+        "url": "https://hub.sanytron.com/support/ultrabarx/integrations/pc",
+        "finalUrl": "https://hub.sanytron.com/support/ultrabarx/integrations/pc",
+        "status": 200,
+        "title": "UltraBARX + PC Integration — Windows Deep Link | Sanytron UltraBARX + PC Integration — Windows Deep Link | Sanytron",
+        "htmlSha256": "621aede90d7ef87f046a243a8ea1cb88764ae55b788b56b30ffd1e166fc07c5e",
+        "characters": 3618
+      },
+      {
+        "url": "https://hub.sanytron.com/support/ultrabarx/lineos/layouts",
+        "finalUrl": "https://hub.sanytron.com/support/ultrabarx/lineos/layouts",
+        "status": 200,
+        "title": "UltraBARX LineOS Layouts & Themes – Make It Look Like Yours | Sanytron UltraBARX LineOS Layouts & Themes – Make It Look Like Yours | Sanytron",
+        "htmlSha256": "f3077ab5899150142d71c4d964521b74e98467880f549230c8b9f5661f42c925",
+        "characters": 2037
+      },
+      {
+        "url": "https://hub.sanytron.com/support/ultrabarx/lineos/sceneshift",
+        "finalUrl": "https://hub.sanytron.com/support/ultrabarx/lineos/sceneshift",
+        "status": 200,
+        "title": "UltraBARX SceneShift™ AI – Your Interface Adapts to You | Sanytron UltraBARX SceneShift™ AI – Your Interface Adapts to You | Sanytron",
+        "htmlSha256": "b79a7c72bec4b80df8ccf50679d4d783c660de68832f3fec5c37feef2ee5065a",
+        "characters": 1541
+      },
+      {
+        "url": "https://hub.sanytron.com/support/ultrabarx/lineos/templates",
+        "finalUrl": "https://hub.sanytron.com/support/ultrabarx/lineos/templates",
+        "status": 200,
+        "title": "UltraBARX LineOS Templates – Start with Something Built | Sanytron UltraBARX LineOS Templates – Start with Something Built | Sanytron",
+        "htmlSha256": "00a52081739b3fa51104d0dbbdf21aeb0fa2f601c59119936ca06f5bba0514dd",
+        "characters": 1440
+      },
+      {
+        "url": "https://hub.sanytron.com/support/ultrabarx/modules/corebar",
+        "finalUrl": "https://hub.sanytron.com/support/ultrabarx/modules/corebar",
+        "status": 200,
+        "title": "UltraBARX CoreBar – 7\" Touch Display Hub | Sanytron UltraBARX CoreBar – 7\" Touch Display Hub | Sanytron",
+        "htmlSha256": "886ad8a8539bb3c4cb890b090655f893df4e82c5872a63cfdad21e4856bde0d8",
+        "characters": 2978
+      },
+      {
+        "url": "https://hub.sanytron.com/support/ultrabarx/modules/dotkey",
+        "finalUrl": "https://hub.sanytron.com/support/ultrabarx/modules/dotkey",
+        "status": 200,
+        "title": "UltraBARX DotKey – Mechanical Macro Key Module | Sanytron UltraBARX DotKey – Mechanical Macro Key Module | Sanytron",
+        "htmlSha256": "6afafa74f6a77709007fdfb80a4a517d53a6c4b0e567d9628161bba64118cac0",
+        "characters": 3324
+      },
+      {
+        "url": "https://hub.sanytron.com/support/ultrabarx/modules/knobkey",
+        "finalUrl": "https://hub.sanytron.com/support/ultrabarx/modules/knobkey",
+        "status": 200,
+        "title": "UltraBARX KnobKey – Precision Rotary Encoder Module | Sanytron UltraBARX KnobKey – Precision Rotary Encoder Module | Sanytron",
+        "htmlSha256": "9d1d8e0546de99f92ad1edbdb85285f73e1ee520b7f752465517d7fcc06f0d14",
+        "characters": 3555
+      },
+      {
+        "url": "https://hub.sanytron.com/support/ultrabarx/modules/sensecube",
+        "finalUrl": "https://hub.sanytron.com/support/ultrabarx/modules/sensecube",
+        "status": 200,
+        "title": "UltraBARX SenseCube – Environmental Sensor Module | Sanytron UltraBARX SenseCube – Environmental Sensor Module | Sanytron",
+        "htmlSha256": "74ce52adf3a1a105ad4f5a337a8213bdfe20983690a15817b45944dfa085d99d",
+        "characters": 3493
+      },
+      {
+        "url": "https://hub.sanytron.com/support/ultrabarx/modules/vivocube",
+        "finalUrl": "https://hub.sanytron.com/support/ultrabarx/modules/vivocube",
+        "status": 200,
+        "title": "UltraBARX VivoCube – 2\" AMOLED Smart Display Module | Sanytron UltraBARX VivoCube – 2\" AMOLED Smart Display Module | Sanytron",
+        "htmlSha256": "028ea22342ca11c178f68fc2608ec15ec5a2d41abf8d52e35e1cfe6cc7a96202",
+        "characters": 3477
+      },
+      {
+        "url": "https://hub.sanytron.com/support/ultrabarx/pc-boot",
+        "finalUrl": "https://hub.sanytron.com/support/ultrabarx/pc-boot",
+        "status": 200,
+        "title": "UltraBARX PC Boot — Wireless Power-On Module Guide | Sanytron UltraBARX PC Boot — Wireless Power-On Module Guide | Sanytron",
+        "htmlSha256": "857a0023a5b86343c9776ee590bdfc720659b59f0a1ae0b98f823adedb537c8b",
+        "characters": 4162
+      },
+      {
+        "url": "https://hub.sanytron.com/support/ultrabarx/release-notes/v1-0-0",
+        "finalUrl": "https://hub.sanytron.com/support/ultrabarx/release-notes/v1-0-0",
+        "status": 200,
+        "title": "support/ultrabarx/release-notes/v1-0-0 | Sanytron Hub | Intelligent Interfaces & Smart Control Ecosystem UltraBARX v1.0.0 Release Notes — UltraWorkSpace & VivoCube System Release | Sanytron",
+        "htmlSha256": "41b367b7e42421823ece22e874acac3fd18cc80826386275eabdf54a6a5b51ef",
+        "characters": 2888
+      },
+      {
+        "url": "https://hub.sanytron.com/support/ultrabarx/release-notes/v1-0-1-0",
+        "finalUrl": "https://hub.sanytron.com/support/ultrabarx/release-notes/v1-0-1-0",
+        "status": 200,
+        "title": "support/ultrabarx/release-notes/v1-0-1-0 | Sanytron Hub | Intelligent Interfaces & Smart Control Ecosystem UltraBARX v1.0.1.0 Release Notes — UltraWorkSpace, LineOS & SenseCube | Sanytron",
+        "htmlSha256": "bfcfc43dadc1076ccbe9bfbb9644f45f96e29bd85396ba76553b7a0a8c2881b2",
+        "characters": 3413
+      },
+      {
+        "url": "https://hub.sanytron.com/support/ultrabarx/troubleshooting/modules",
+        "finalUrl": "https://hub.sanytron.com/support/ultrabarx/troubleshooting/modules",
+        "status": 200,
+        "title": "UltraBARX Modules &amp; Hardware Troubleshooting — Fix Module Issues | UltraBARX Modules & Hardware Troubleshooting — Fix Module Issues | Sanytron",
+        "htmlSha256": "ecdba6bbfba13e191f4cf3b8b816a66f5fd07737cbcd0d8c0a6f1fd3b0f718df",
+        "characters": 3475
+      },
+      {
+        "url": "https://hub.sanytron.com/support/ultrabarx/troubleshooting/pcboot",
+        "finalUrl": "https://hub.sanytron.com/support/ultrabarx/troubleshooting/pcboot",
+        "status": 200,
+        "title": "UltraBARX PC Boot Troubleshooting — Fix Power-On Issues | Sanytron UltraBARX PC Boot Troubleshooting — Fix Power-On Issues | Sanytron",
+        "htmlSha256": "ddc01a92da108cd2e5602565dca945dcf01f82a6fe9e229e189a8d276fa61068",
+        "characters": 3294
+      },
+      {
+        "url": "https://hub.sanytron.com/support/ultrabarx/troubleshooting/power",
+        "finalUrl": "https://hub.sanytron.com/support/ultrabarx/troubleshooting/power",
+        "status": 200,
+        "title": ">UltraBARX Power & Startup Troubleshooting — Fix Boot Issues | San UltraBARX Power & Startup Troubleshooting — Fix Boot Issues | Sanytron",
+        "htmlSha256": "c4ac726b588b432ecdaaf04a4b859a89d7f91308da884bdcc87e3b18ba2e9814",
+        "characters": 3297
+      },
+      {
+        "url": "https://hub.sanytron.com/support/ultrabarx/troubleshooting/reset",
+        "finalUrl": "https://hub.sanytron.com/support/ultrabarx/troubleshooting/reset",
+        "status": 200,
+        "title": "UltraBARX Factory Reset — Start Fresh | Sanytron UltraBARX Factory Reset — Start Fresh | Sanytron",
+        "htmlSha256": "f7b26319617d2eba3e720df3f9ce5536038ea2174b50ace0cd756e9b6de60f7b",
+        "characters": 3111
+      },
+      {
+        "url": "https://hub.sanytron.com/support/ultrabarx/troubleshooting/sceneshift",
+        "error": "HTTP Error 404: NOT FOUND"
+      },
+      {
+        "url": "https://hub.sanytron.com/support/ultrabarx/troubleshooting/wifi",
+        "finalUrl": "https://hub.sanytron.com/support/ultrabarx/troubleshooting/wifi",
+        "status": 200,
+        "title": "UltraBARX Wi-Fi & Network Troubleshooting — Fix Connection Issues UltraBARX Wi-Fi & Network Troubleshooting — Fix Connection Issues | Sanytron",
+        "htmlSha256": "97046edc49a33e3b7a426b2c69435358d67938fc8e6f8dbb09659d424767506d",
+        "characters": 3569
+      },
+      {
+        "url": "https://hub.sanytron.com/support/ultrabarx/ultraworkspace/store",
+        "finalUrl": "https://hub.sanytron.com/support/ultrabarx/ultraworkspace/store",
+        "status": 200,
+        "title": "Explore – Discover What UltraBARX Can Become | Sanytron Explore – Discover What UltraBARX Can Become | Sanytron",
+        "htmlSha256": "a1d0ae6ea725c8f1e09d2783c637a1fabc979e45478bed71ce82e8628d5b4d4c",
+        "characters": 1893
+      },
+      {
+        "url": "https://hub.sanytron.com/support/ultrabarx/widgets/clock",
+        "finalUrl": "https://hub.sanytron.com/support/ultrabarx/widgets/clock",
+        "status": 200,
+        "title": "Time & World Clock Widget — UltraBARX | Sanytron Time & World Clock Widget — UltraBARX | Sanytron",
+        "htmlSha256": "fdd1fa661428109b134c194e99ad4f6cc18974087cffe9db31fed50beabdf217",
+        "characters": 1742
+      },
+      {
+        "url": "https://hub.sanytron.com/support/ultrabarx/widgets/countdown",
+        "finalUrl": "https://hub.sanytron.com/support/ultrabarx/widgets/countdown",
+        "status": 200,
+        "title": "Countdown & Timer Widget — UltraBARX | Sanytron Countdown & Timer Widget — UltraBARX | Sanytron",
+        "htmlSha256": "04b8e292f2c1a659398850675fab70ff0ce696cebccdb0021d2b8a0218ff3381",
+        "characters": 1584
+      },
+      {
+        "url": "https://hub.sanytron.com/support/ultrabarx/widgets/hotkeys",
+        "finalUrl": "https://hub.sanytron.com/support/ultrabarx/widgets/hotkeys",
+        "status": 200,
+        "title": "Hot Keys Widget — UltraBARX | Sanytron Hot Keys Widget — UltraBARX | Sanytron",
+        "htmlSha256": "db3445e222dfcdb9efbbd5430a0f580422ad470c5d5c37961d5ab8b1fe9695bc",
+        "characters": 1846
+      },
+      {
+        "url": "https://hub.sanytron.com/support/ultrabarx/widgets/media",
+        "finalUrl": "https://hub.sanytron.com/support/ultrabarx/widgets/media",
+        "status": 200,
+        "title": "Media Control Widget — UltraBARX | Sanytron Media Control Widget — UltraBARX | Sanytron",
+        "htmlSha256": "d791f623426970056a32477927bf6b160363d3afd88c7a6f1af983d3b7eb0456",
+        "characters": 1800
+      },
+      {
+        "url": "https://hub.sanytron.com/support/ultrabarx/widgets/system-monitor",
+        "finalUrl": "https://hub.sanytron.com/support/ultrabarx/widgets/system-monitor",
+        "status": 200,
+        "title": "System Monitor Widget — UltraBARX | Sanytron System Monitor Widget — UltraBARX | Sanytron",
+        "htmlSha256": "54862c5f156e5c5b693e9f4e978af0cb45e17d3d9312d3881f29713bcfcad9f7",
+        "characters": 1760
+      },
+      {
+        "url": "https://hub.sanytron.com/support/ultrabarx/widgets/text-snippets",
+        "finalUrl": "https://hub.sanytron.com/support/ultrabarx/widgets/text-snippets",
+        "status": 200,
+        "title": "Text Snippets Widget — UltraBARX | Sanytron Text Snippets Widget — UltraBARX | Sanytron",
+        "htmlSha256": "3178c65cc26cee7a709928e600ec48307e1106131eb14fcc6bf8df79591efd34",
+        "characters": 1718
+      },
+      {
+        "url": "https://hub.sanytron.com/support/ultrabarx/widgets/weather",
+        "finalUrl": "https://hub.sanytron.com/support/ultrabarx/widgets/weather",
+        "status": 200,
+        "title": "Weather Widget — UltraBARX | Sanytron Weather Widget — UltraBARX | Sanytron",
+        "htmlSha256": "f9c41a60cfdf1581cc7ad08f3c2c29732bfc8c637bfaa63aa08dbee33c9d3247",
+        "characters": 1752
+      },
+      {
+        "url": "https://hub.sanytron.com/support/ultrabarx/workflows",
+        "finalUrl": "https://hub.sanytron.com/support/ultrabarx/workflows",
+        "status": 200,
+        "title": "UltraBARX Workflows – Setups for Every Use Case | Sanytron UltraBARX Workflows – Setups for Every Use Case | Sanytron",
+        "htmlSha256": "a064bcdb31dc818f2293f955854aa9f3fc722751eafbc56eb1dc11e691543ec1",
+        "characters": 1732
+      },
+      {
+        "url": "https://hub.sanytron.com/support/ultrabarx/workflows/ai-builder",
+        "finalUrl": "https://hub.sanytron.com/support/ultrabarx/workflows/ai-builder",
+        "status": 200,
+        "title": "UltraBARX AI Builder Workflow – AI Development Setup | Sanytron UltraBARX AI Builder Workflow – AI Development Setup | Sanytron",
+        "htmlSha256": "a51162c3b9d75b886edd6275be23e0b87e48e1431f122d843984cee16be7c22a",
+        "characters": 2033
+      },
+      {
+        "url": "https://hub.sanytron.com/support/ultrabarx/workflows/creator",
+        "finalUrl": "https://hub.sanytron.com/support/ultrabarx/workflows/creator",
+        "status": 200,
+        "title": "UltraBARX Creator Workflow – Design &amp; Edit Setup | Sanytron UltraBARX Creator Workflow – Design & Edit Setup | Sanytron",
+        "htmlSha256": "8ac8a527db03547b2d63a2f9189897fb382418c5a6816d0e08fd0ca8d8e96023",
+        "characters": 1838
+      },
+      {
+        "url": "https://hub.sanytron.com/support/ultrabarx/workflows/developer",
+        "finalUrl": "https://hub.sanytron.com/support/ultrabarx/workflows/developer",
+        "status": 200,
+        "title": "UltraBARX Developer Workflow – Code &amp; Build Setup | Sanytron UltraBARX Developer Workflow – Code & Build Setup | Sanytron",
+        "htmlSha256": "f0e232e12f7d31908986f901043550a97aeeae56ee5da0c1c0dad2c827d656b3",
+        "characters": 1843
+      },
+      {
+        "url": "https://hub.sanytron.com/support/ultrabarx/workflows/gamer",
+        "finalUrl": "https://hub.sanytron.com/support/ultrabarx/workflows/gamer",
+        "status": 200,
+        "title": "UltraBARX Gamer Workflow – Play & Stream Setup | Sanytron UltraBARX Gamer Workflow – Play & Stream Setup | Sanytron",
+        "htmlSha256": "8dd14f541df77de27207d9d2603abc8d346ffdbd6b16c8c73c7f63a736c79c08",
+        "characters": 1896
+      },
+      {
+        "url": "https://hub.sanytron.com/support/ultrabarx/workflows/smarthome",
+        "finalUrl": "https://hub.sanytron.com/support/ultrabarx/workflows/smarthome",
+        "status": 200,
+        "title": "UltraBARX Smart Home Workflow – Automate & Control Setup | Sanytron UltraBARX Smart Home Workflow – Automate & Control Setup | Sanytron",
+        "htmlSha256": "099c032bca66a66f6b221360e37fb911d1fdf9068bca5a2ff65e490bb73d6136",
+        "characters": 1959
+      },
+      {
+        "url": "https://hub.sanytron.com/support/ultrabarx/workflows/streamer",
+        "finalUrl": "https://hub.sanytron.com/support/ultrabarx/workflows/streamer",
+        "status": 200,
+        "title": "UltraBARX Streamer Workflow – Stream &amp; Create Setup | Sanytron UltraBARX Streamer Workflow – Stream & Create Setup | Sanytron",
+        "htmlSha256": "81ab9725a05fcf9ff7205e61bb703c9054ce303b542201a299db3c9f4d99501b",
+        "characters": 2026
+      },
+      {
+        "url": "https://hub.sanytron.com/news/ultrabarx-v1-0-0-first-public-release",
+        "finalUrl": "https://hub.sanytron.com/news/ultrabarx-v1-0-0-first-public-release",
+        "status": 200,
+        "title": "news/ultrabarx-v1-0-0-first-public-release | Sanytron Hub | Intelligent Interfaces & Smart Control Ecosystem UltraBARX v1.0.0 — First Public Release of UltraWorkSpace & CoreBAR System | Sanytron",
+        "htmlSha256": "f68e463bc2cb69bd78149f2194a3418923ca4ec354450601121866d9f6d77c45",
+        "characters": 2531
+      },
+      {
+        "url": "https://hub.sanytron.com/news/ultrabarx-v1-0-1-0-released",
+        "finalUrl": "https://hub.sanytron.com/news/ultrabarx-v1-0-1-0-released",
+        "status": 200,
+        "title": "news/ultrabarx-v1-0-1-0-released | Sanytron Hub | Intelligent Interfaces & Smart Control Ecosystem UltraBARX v1.0.1.0 Released — UltraWorkSpace, LineOS & SenseCube Update | Sanytron",
+        "htmlSha256": "b2609daae6c3c80084d2a05a08c4bbe8de909e76532355adfd3409bd094c92a4",
+        "characters": 3212
+      },
+      {
+        "url": "https://hub.sanytron.com/news/ultrabarx/ultraworkspace-is-now-open",
+        "finalUrl": "https://hub.sanytron.com/news/ultrabarx/ultraworkspace-is-now-open",
+        "status": 200,
+        "title": "news/ultrabarx/ultraworkspace-is-now-open | Sanytron Hub | Intelligent Interfaces & Smart Control Ecosystem UltraWorkspace Is Now Open on GitHub – UltraBARX News #001 | Sanytron",
+        "htmlSha256": "6b37f2c9755ffd00616b51a5cfa795fdcb40fda4a46745ee0a6a568006edf3fb",
+        "characters": 4946
+      },
+      {
+        "url": "https://hub.sanytron.com/support/ultrabarx/lineos/widgets",
+        "error": "HTTP Error 404: NOT FOUND"
+      }
+    ]
+  },
+  "forum": {
+    "topicsRead": 30,
+    "postsRead": 96,
+    "records": [
+      {
+        "url": "https://forum.sanytron.com/t/31",
+        "title": "What exactly is UltraBARX?",
+        "postsRead": 1,
+        "postsExpected": 1,
+        "textSha256": "c36b7e2dbb04fab707f7ea364e9e6107ad9fc14b02563746b8ff4a2e8477f887"
+      },
+      {
+        "url": "https://forum.sanytron.com/t/360",
+        "title": "[Beta Testing Invitation] UltraBARX for macOS",
+        "postsRead": 41,
+        "postsExpected": 41,
+        "textSha256": "616adfdef1ca8e459543eeb5f10ce5a1f034afd13307be213e78664edbdf50fc"
+      },
+      {
+        "url": "https://forum.sanytron.com/t/405",
+        "title": "LineOS 1.0.9: Fahrenheit setting only reaches the Weather widget (Room Temp, SenseCube card, AC knob stay in Celsius)",
+        "postsRead": 2,
+        "postsExpected": 2,
+        "textSha256": "6c3d42c6fceddbe9e70911cfb0b9532e2e0fea64fbbb5e371f85f979ab75f645"
+      },
+      {
+        "url": "https://forum.sanytron.com/t/377",
+        "title": "Magic 8 Ball on the VivoCube + a few bugs and requests",
+        "postsRead": 3,
+        "postsExpected": 3,
+        "textSha256": "d31fdc38bcf77360866738fd8facbc00183616f071f8866d27261f48c62ff973"
+      },
+      {
+        "url": "https://forum.sanytron.com/t/384",
+        "title": "LineOS 1.0.9: static after every button chime; VivoCube makes a pulsing noise",
+        "postsRead": 4,
+        "postsExpected": 4,
+        "textSha256": "20d6090f9b6e6c7560f7436e57385ec44080d670f323246a2ab770fb6a6984eb"
+      },
+      {
+        "url": "https://forum.sanytron.com/t/397",
+        "title": "Aurora Sniper — Ultrawide Tactical Sniper Game",
+        "postsRead": 1,
+        "postsExpected": 1,
+        "textSha256": "fc782a6eb4bc44ee62764467ef568e6c8bc1e8c2cc3dae640bdfb177e25d0e10"
+      },
+      {
+        "url": "https://forum.sanytron.com/t/395",
+        "title": "UltraBar Files — Android File Manager for UltraBAR",
+        "postsRead": 1,
+        "postsExpected": 1,
+        "textSha256": "25747293f001bc8ae3153442cc1d14e45965d4c3a9bc3dfef333eae59de4aef5"
+      },
+      {
+        "url": "https://forum.sanytron.com/t/394",
+        "title": "HueGlow — Philips Hue Lighting Control for UltraBAR",
+        "postsRead": 1,
+        "postsExpected": 1,
+        "textSha256": "bdf5835162c1c86921145a8d8546ee974ba42b22536e7faf333d82259be59bfc"
+      },
+      {
+        "url": "https://forum.sanytron.com/t/393",
+        "title": "Space Dodger — Ultrawide Arcade Game for Android",
+        "postsRead": 1,
+        "postsExpected": 1,
+        "textSha256": "365b6339d20b6771f23ef864cc6a29f2191a81cf61205c62b0052d4dcb4af849"
+      },
+      {
+        "url": "https://forum.sanytron.com/t/392",
+        "title": "UltraNotes — Notes & Recording App for UltraBAR",
+        "postsRead": 1,
+        "postsExpected": 1,
+        "textSha256": "cc096fe46a5eb98026c0dd568936cc24801e45e1731e63cceeb68ceadc28b5d6"
+      },
+      {
+        "url": "https://forum.sanytron.com/t/391",
+        "title": "UltraAgent — On-device AI Assistant for UltraBARX",
+        "postsRead": 1,
+        "postsExpected": 1,
+        "textSha256": "de5ff6fd5f3892f6308a6d66d6be8ac967eb6927f4112b8b36642dcc27b0b93c"
+      },
+      {
+        "url": "https://forum.sanytron.com/t/389",
+        "title": "UltraRadio — Internet Radio Client for UltraBARX",
+        "postsRead": 1,
+        "postsExpected": 1,
+        "textSha256": "9fae46243d5ac231ec5b97420ed29a12af0771b87abddb15894c72d653d2b999"
+      },
+      {
+        "url": "https://forum.sanytron.com/t/387",
+        "title": "MA Mate — Music Assistant Mate (UltraBARX)",
+        "postsRead": 1,
+        "postsExpected": 1,
+        "textSha256": "edcb88e4c95a9a1ebe9457d1d7f55d55813c29bd02d2b724e7b24b7298465ab8"
+      },
+      {
+        "url": "https://forum.sanytron.com/t/374",
+        "title": "LineOS 1.0.3 bugs: SenseCube humidity always 0 %, VivoCube blank on home Wi-Fi",
+        "postsRead": 5,
+        "postsExpected": 5,
+        "textSha256": "21ddc760ef2370a99c58daff9dd0865e7d2f8b2d82169e24a90e969eef220dbe"
+      },
+      {
+        "url": "https://forum.sanytron.com/t/370",
+        "title": "Windows 11 driver?",
+        "postsRead": 2,
+        "postsExpected": 2,
+        "textSha256": "ff489b0a04df6990d4cdc36f656596636dad10528887241df37ae56823cd8356"
+      },
+      {
+        "url": "https://forum.sanytron.com/t/365",
+        "title": "Where are we posting issues needing support?",
+        "postsRead": 3,
+        "postsExpected": 3,
+        "textSha256": "5c6fa1b3c882daa5137058781468ab57c2f75cde8c962428c8cbfafe81c01d8f"
+      },
+      {
+        "url": "https://forum.sanytron.com/t/363",
+        "title": "Where can download v2.1.0?",
+        "postsRead": 2,
+        "postsExpected": 2,
+        "textSha256": "32d8bca324c653dcf90ea179c197b51510fcb9acc8454a8f5833cf5fbb8a435a"
+      },
+      {
+        "url": "https://forum.sanytron.com/t/350",
+        "title": "Is there any manual available, beta or otherwise for the UltraBarX?",
+        "postsRead": 5,
+        "postsExpected": 5,
+        "textSha256": "e5890cbbe9c0220250583ef7e80e03d9d715a032d539470c9ccb9b28652b6fd7"
+      },
+      {
+        "url": "https://forum.sanytron.com/t/342",
+        "title": "How do I change the IP address after initial setup?",
+        "postsRead": 2,
+        "postsExpected": 2,
+        "textSha256": "f35bbc4f6df69f918bb29c0527fd15fd08c8587e33afb488f6c2350ef7fb00be"
+      },
+      {
+        "url": "https://forum.sanytron.com/t/333",
+        "title": "When will this actually ship to the US?",
+        "postsRead": 4,
+        "postsExpected": 4,
+        "textSha256": "8bb2a1545bcd020eb39699b1af652422241cfc15a83c5f2d1b0dc107b46c6a7c"
+      },
+      {
+        "url": "https://forum.sanytron.com/t/321",
+        "title": "⚠️ Important CoreBar Power Safety Notice",
+        "postsRead": 1,
+        "postsExpected": 1,
+        "textSha256": "5a8425a56b78b88ae47d5873cbe8ec7c37492f4e6ad0524b2b1f1393523b7104"
+      },
+      {
+        "url": "https://forum.sanytron.com/t/283",
+        "title": "🚀 UltraWorkspace is Now Officially Available",
+        "postsRead": 1,
+        "postsExpected": 1,
+        "textSha256": "f8a8af88a2b2d1f60c96fc7372942f9b6ab9c1bfae50a05056beb331b5187e47"
+      },
+      {
+        "url": "https://forum.sanytron.com/t/240",
+        "title": "UltraBar X 日本公式コミュニティ (UltraBar X Japan Official Community)",
+        "postsRead": 1,
+        "postsExpected": 1,
+        "textSha256": "cb2dff95e33f6bcc950e9636d698ec07b0b4eaa312b1c0895ad3435f9521503e"
+      },
+      {
+        "url": "https://forum.sanytron.com/t/150",
+        "title": "Real Footage | Ultra BARX in Action",
+        "postsRead": 2,
+        "postsExpected": 2,
+        "textSha256": "49c24055cba1bbc5388aec6acf773d25b5dafea57e1a1bc43e1f6d725e0e4494"
+      },
+      {
+        "url": "https://forum.sanytron.com/t/149",
+        "title": "Real Footage | UltraBARX in Action",
+        "postsRead": 1,
+        "postsExpected": 1,
+        "textSha256": "c882cfce23eb6bc96eec91c8550e97719ee1604f53eb0cda50f2108c33492c7c"
+      },
+      {
+        "url": "https://forum.sanytron.com/t/148",
+        "title": "VivoCube Programming Demo｜A Wireless Satellite Control Module for UltraBARX",
+        "postsRead": 1,
+        "postsExpected": 1,
+        "textSha256": "34794ece9d3d13078285e52e024fe427a6ff973e56cac1647be8a69fcd2de27a"
+      },
+      {
+        "url": "https://forum.sanytron.com/t/147",
+        "title": "UltraBARX Official Promotional Video",
+        "postsRead": 1,
+        "postsExpected": 1,
+        "textSha256": "b6a05694abe8da6f4b3e1ccf21882ddf25a2795090478a54e60aac74079fb14f"
+      },
+      {
+        "url": "https://forum.sanytron.com/t/145",
+        "title": "UltraBARX Modular Desktop Control Center — Reviewer Guide",
+        "postsRead": 1,
+        "postsExpected": 1,
+        "textSha256": "c90f95557da8fb4a2c06a9b4cd01189b95b67fe3506a5451debdf9cb32aaaaeb"
+      },
+      {
+        "url": "https://forum.sanytron.com/t/144",
+        "title": "Headline: $339k Raised! How UltraBARX Just Redefined the Desktop Interaction Ecosystem",
+        "postsRead": 4,
+        "postsExpected": 4,
+        "textSha256": "b729fd2e52644d90fe7106819b614e8c149fcbf8e3ca38d15182b1bef83042df"
+      },
+      {
+        "url": "https://forum.sanytron.com/t/143",
+        "title": "UltraBARX Kickstarter FAQ Summary For Future Backers: Newcomer Guide & Frequently Asked Questions",
+        "postsRead": 1,
+        "postsExpected": 1,
+        "textSha256": "09abcf730078dfb031cd8104c6601d14d6ea8f4149962ebc98a7dcc575cff483"
+      }
+    ]
+  },
+  "imagesInspected": [
+    {
+      "url": "https://forum.sanytron.com/uploads/default/optimized/1X/da5cc25c25d89e1e973a8666f615187a31efe390_2_690x135.png",
+      "file": "artifacts/vendor-docs/images/hint-0.png",
+      "sha256": "f9d165d02b809036103ccd5849794655da56d61c5a7752abe1d09a9a6d978c40"
+    },
+    {
+      "url": "https://forum.sanytron.com/uploads/default/optimized/1X/f0ce55937b13ea0ff926bd79af7f52396685a7f9_2_690x135.png",
+      "file": "artifacts/vendor-docs/images/hint-1.png",
+      "sha256": "b0e941d33c93eb28b302f9ec5e8ac31d5f5183b5e471714302fbc96912160dc3"
+    },
+    {
+      "url": "https://forum.sanytron.com/uploads/default/optimized/1X/a30a218691cea4b4169110ac89913ba474ad1847_2_690x135.png",
+      "file": "artifacts/vendor-docs/images/hint-2.png",
+      "sha256": "c23f385265ee6e75aa978427b538cbdfc3d3f1a9607498013daee4c2034a7e8f"
+    },
+    {
+      "url": "https://forum.sanytron.com/uploads/default/optimized/1X/ec68b51b280e7eabadc4756fc2bcf041ff0ddc91_2_690x135.png",
+      "file": "artifacts/vendor-docs/images/hint-3.png",
+      "sha256": "c6519e37e86a14bbf53d1b36dc853f9e09c3c0f7c8187fce5407b6636a94dd1c"
+    },
+    {
+      "url": "https://forum.sanytron.com/uploads/default/optimized/1X/5ff829a693324339447a586900c339110b25a112_2_690x135.png",
+      "file": "artifacts/vendor-docs/images/hint-4.png",
+      "sha256": "e20a4717160fd17499c7a05be43215168e487c2b38f57f2e5fa003356c37c792"
+    },
+    {
+      "url": "https://forum.sanytron.com/uploads/default/optimized/1X/c81193c5b26f2a194dc63233926335825a12adb2_2_690x135.png",
+      "file": "artifacts/vendor-docs/images/hint-5.png",
+      "sha256": "9a4e6083d3b5c5b213b3696b461f3d6db0daaf81b2751cbbf9b942e8abbf9468"
+    },
+    {
+      "url": "https://github.com/user-attachments/assets/07e81181-46f2-4e4f-9deb-6d684c516840",
+      "file": "artifacts/vendor-docs/images/hint-6.png",
+      "sha256": "9d3f310d396b3266a07aa6b937014928f48bfb8a4359a9dbe80cd529190b88a4"
+    }
+  ],
+  "binaryUrlInventory": {
+    "count": 101,
+    "sha256": "f7166a390dba5dd5ac1b251342562b24860aebf98120f16d76ee5c9a4effbe7e",
+    "scope": "ASCII desktop executables and APK DEX/assets; desktop UTF16 scan found no additional URLs. Query strings removed."
+  },
+  "limits": [
+    "Review covers linked UltraBARX product/support subtree, returned forum category topics and public GitHub docs/issues/releases, not every vendor-domain page.",
+    "Visual guide text/captions read; promotional videos and other screenshots not individually reviewed.",
+    "No hidden/manual files found in searched Mac bundle and Windows ZIP document formats; not a claim about every embedded resource.",
+    "Drive driver, embedded Baidu share and Yuque documentation could not be opened. No driver installed.",
+    "No hardware actions or configuration changes during this review."
+  ]
+}

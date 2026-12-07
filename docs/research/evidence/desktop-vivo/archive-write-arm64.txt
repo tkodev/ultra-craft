@@ -1,0 +1,111 @@
+00000001000fc720	b	0x1000fc68c
+00000001000fc724	add	x8, sp, #0xd0
+00000001000fc728	add	x20, x8, #0x8
+00000001000fc72c	ldr	x8, [sp, #0x58]
+00000001000fc730	sxtw	x8, w8
+00000001000fc734	mov	w9, #0x5
+00000001000fc738	stp	xzr, x8, [sp, #0xd0]
+00000001000fc73c	strb	w9, [sp, #0xd0]
+00000001000fc740	adrp	x1, 453 ; 0x1002c1000
+00000001000fc744	add	x1, x1, #0x5a6 ; literal pool for: "defaultLayer"
+00000001000fc748	ldr	x0, [sp, #0x18]
+00000001000fc74c	bl	__ZN8nlohmann16json_abi_v3_11_310basic_jsonINSt3__13mapENS2_6vectorENS2_12basic_stringIcNS2_11char_traitsIcEENS2_9allocatorIcEEEEbxydS8_NS0_14adl_serializerENS4_IhNS8_IhEEEEvEixIKcEERSE_PT_
+00000001000fc750	ldrb	w1, [x0]
+00000001000fc754	ldrb	w8, [sp, #0xd0]
+00000001000fc758	strb	w8, [x0]
+00000001000fc75c	strb	w1, [sp, #0xd0]
+00000001000fc760	ldr	x8, [x0, #0x8]
+00000001000fc764	ldr	x9, [sp, #0xd8]
+00000001000fc768	str	x9, [x0, #0x8]
+00000001000fc76c	str	x8, [sp, #0xd8]
+00000001000fc770	mov	x0, x20
+00000001000fc774	bl	__ZN8nlohmann16json_abi_v3_11_310basic_jsonINSt3__13mapENS2_6vectorENS2_12basic_stringIcNS2_11char_traitsIcEENS2_9allocatorIcEEEEbxydS8_NS0_14adl_serializerENS4_IhNS8_IhEEEEvE10json_value7destroyENS0_6detail7value_tE
+00000001000fc778	ldr	w8, [sp, #0x54]
+00000001000fc77c	cbz	w8, 0x1000fcb34
+00000001000fc780	add	x8, sp, #0x1e0
+00000001000fc784	ldr	x0, [sp, #0x18]
+00000001000fc788	mov	w1, #-0x1
+00000001000fc78c	mov	w2, #0x20
+00000001000fc790	mov	w3, #0x0
+00000001000fc794	mov	w4, #0x0
+00000001000fc798	bl	__ZNK8nlohmann16json_abi_v3_11_310basic_jsonINSt3__13mapENS2_6vectorENS2_12basic_stringIcNS2_11char_traitsIcEENS2_9allocatorIcEEEEbxydS8_NS0_14adl_serializerENS4_IhNS8_IhEEEEvE4dumpEicbNS0_6detail15error_handler_tE
+00000001000fc79c	adrp	x1, 453 ; 0x1002c1000
+00000001000fc7a0	add	x1, x1, #0x5b3 ; literal pool for: "%1/config.json"
+00000001000fc7a4	add	x8, sp, #0xe0
+00000001000fc7a8	mov	w0, #0xe
+00000001000fc7ac	bl	0x1001f5e7c ; symbol stub for: __ZN7QString8fromUtf8E14QByteArrayView
+00000001000fc7b0	ldr	x20, [sp]
+00000001000fc7b4	add	x21, sp, #0x168
+00000001000fc7b8	ldr	q0, [sp, #0xe0]
+00000001000fc7bc	str	q0, [sp, #0x1b0]
+00000001000fc7c0	ldr	x8, [sp, #0xf0]
+00000001000fc7c4	str	x8, [sp, #0x1c0]
+00000001000fc7c8	add	x8, sp, #0x1c8
+00000001000fc7cc	add	x0, sp, #0x1b0
+00000001000fc7d0	add	x1, sp, #0x1f8
+00000001000fc7d4	mov	w2, #0x0
+00000001000fc7d8	mov	w3, #0x20
+00000001000fc7dc	bl	0x1001f6c98 ; symbol stub for: __ZNK7QString3argERKS_i5QChar
+00000001000fc7e0	ldr	x8, [sp, #0x1b0]
+00000001000fc7e4	ldr	x19, [sp, #0x10]
+00000001000fc7e8	cbz	x8, 0x1000fc80c
+00000001000fc7ec	mov	w9, #-0x1
+00000001000fc7f0	ldaddal	w9, w8, [x8]
+00000001000fc7f4	cmp	w8, #0x1
+00000001000fc7f8	b.ne	0x1000fc80c
+00000001000fc7fc	ldr	x0, [sp, #0x1b0]
+00000001000fc800	mov	w1, #0x2
+00000001000fc804	mov	w2, #0x8
+00000001000fc808	bl	0x1001f4acc ; symbol stub for: __ZN10QArrayData10deallocateEPS_xx
+00000001000fc80c	ldrb	w8, [sp, #0x1f7]
+00000001000fc810	sxtb	w9, w8
+00000001000fc814	ldp	x10, x11, [sp, #0x1e0]
+00000001000fc818	cmp	w9, #0x0
+00000001000fc81c	add	x9, sp, #0x1e0
+00000001000fc820	csel	x1, x10, x9, lt
+00000001000fc824	csel	x3, x11, x8, lt
+00000001000fc828	add	x0, sp, #0x1c8
+00000001000fc82c	mov	x2, #0x0
+00000001000fc830	mov	w4, #0x0
+00000001000fc834	bl	__ZN2UM9FileUtils9writeFileERK7QStringPKcmmb
+00000001000fc838	tbz	w0, #0x0, 0x1000fc9a4
+00000001000fc83c	adrp	x1, 453 ; 0x1002c1000
+00000001000fc840	add	x1, x1, #0x5d8 ; literal pool for: "%1.tgz"
+00000001000fc844	add	x8, sp, #0xe0
+00000001000fc848	mov	w0, #0x6
+00000001000fc84c	bl	0x1001f5e7c ; symbol stub for: __ZN7QString8fromUtf8E14QByteArrayView
+00000001000fc850	ldr	q0, [sp, #0xe0]
+00000001000fc854	str	q0, [x21, #0x30]
+00000001000fc858	ldr	x8, [sp, #0xf0]
+00000001000fc85c	str	x8, [sp, #0x1a8]
+00000001000fc860	add	x8, sp, #0x1b0
+00000001000fc864	add	x0, sp, #0x198
+00000001000fc868	add	x1, sp, #0x1f8
+00000001000fc86c	mov	w2, #0x0
+00000001000fc870	mov	w3, #0x20
+00000001000fc874	bl	0x1001f6c98 ; symbol stub for: __ZNK7QString3argERKS_i5QChar
+00000001000fc878	ldr	x8, [sp, #0x198]
+00000001000fc87c	cbz	x8, 0x1000fc8a0
+00000001000fc880	mov	w9, #-0x1
+00000001000fc884	ldaddal	w9, w8, [x8]
+00000001000fc888	cmp	w8, #0x1
+00000001000fc88c	b.ne	0x1000fc8a0
+00000001000fc890	ldr	x0, [sp, #0x198]
+00000001000fc894	mov	w1, #0x2
+00000001000fc898	mov	w2, #0x8
+00000001000fc89c	bl	0x1001f4acc ; symbol stub for: __ZN10QArrayData10deallocateEPS_xx
+00000001000fc8a0	add	x0, sp, #0x1f8
+00000001000fc8a4	add	x1, sp, #0x1b0
+00000001000fc8a8	bl	__ZN2UM9ZlibUtils20packDirectoryToTarGzERK7QStringS3_
+00000001000fc8ac	tbz	w0, #0x0, 0x1000fca3c
+00000001000fc8b0	add	x1, sp, #0x1b0
+00000001000fc8b4	mov	x0, x20
+00000001000fc8b8	bl	0x1001f5e88 ; symbol stub for: __ZN7QStringaSERKS_
+00000001000fc8bc	mov	w19, #0x0
+00000001000fc8c0	b	0x1000fcad0
+00000001000fc8c4	adrp	x0, 468 ; 0x1002d0000
+00000001000fc8c8	ldr	x0, [x0, #0xef0] ; literal pool symbol address: __ZN7QObject16staticMetaObjectE
+00000001000fc8cc	adrp	x1, 453 ; 0x1002c1000
+00000001000fc8d0	add	x1, x1, #0x568 ; literal pool for: "Delete file dir failed: %1"
+00000001000fc8d4	add	x8, sp, #0xe0
+00000001000fc8d8	mov	x2, #0x0

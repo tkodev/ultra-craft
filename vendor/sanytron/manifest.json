@@ -32,6 +32,48 @@
       "sha256": "b2db2a4501e6f69ab5da564012705e26bae9fbb6368754cb12d3c6af17534472",
       "source": "UltraWorkSpace Cloud Plugin store; pack extracted from local project file_store",
       "name": "OBS Hotkey Plugin"
+    },
+    {
+      "path": "plugin-packs/excel-v1.0.0.zip",
+      "bytes": 58251,
+      "sha256": "eb4eeca9f52f1a9d105192615db1799dc82f7221c13b5bf9e1634943b892f497",
+      "source": "UltraWorkSpace Cloud Plugin store; downloaded through hash-validated catalog on 2026-11-09",
+      "name": "excel"
+    },
+    {
+      "path": "plugin-packs/word-v1.0.0.zip",
+      "bytes": 55797,
+      "sha256": "e8e705eef55caa87aca0da60d87658db713de442e9b46e5cde96a6bbe319f768",
+      "source": "UltraWorkSpace Cloud Plugin store; downloaded through hash-validated catalog on 2026-11-09",
+      "name": "word"
+    },
+    {
+      "path": "plugin-packs/photoshop-v1.0.0.zip",
+      "bytes": 59302,
+      "sha256": "97c59f7f7e6e8480c5a7afe92bd173b8b8fa67f418de4d01b28b2abeeab6124d",
+      "source": "UltraWorkSpace Cloud Plugin store; downloaded through hash-validated catalog on 2026-11-09",
+      "name": "photoshop"
+    },
+    {
+      "path": "plugin-packs/ai-website-v1.0.0.zip",
+      "bytes": 93540,
+      "sha256": "6ebd58cfe1656bf3fa47047fd68027ccfac671c60fe28c37f2fe9fda2deca5ab",
+      "source": "UltraWorkSpace Cloud Plugin store; downloaded through hash-validated catalog on 2026-11-09",
+      "name": "ai-website"
+    },
+    {
+      "path": "plugin-packs/emoji-v1.0.0.zip",
+      "bytes": 649545,
+      "sha256": "0e24a7da0b9828cb5441fc9cff585fcb7c2984211f3446bea953383d6ad605e5",
+      "source": "UltraWorkSpace Cloud Plugin store; downloaded through hash-validated catalog on 2026-11-09",
+      "name": "emoji"
+    },
+    {
+      "path": "plugin-packs/windows-v1.0.0.zip",
+      "bytes": 1972,
+      "sha256": "e19838c677ea1926427ff1683a3bc3b3ac6974ca7d4f6febb177703819476f9e",
+      "source": "UltraWorkSpace Cloud Plugin store; downloaded through hash-validated catalog on 2026-11-09",
+      "name": "windows"
     }
   ]
 }

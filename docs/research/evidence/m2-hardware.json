@@ -1,0 +1,54 @@
+{
+  "date": "2026-11-07",
+  "scope": "Calculator app widget on the current paired CoreBAR",
+  "calculatorOnly": {
+    "appeared": true,
+    "opened": true,
+    "ownerConfirmed": true
+  },
+  "ordering": {
+    "calculatorFirstConfirmed": true,
+    "calculatorOpened": true,
+    "correction": "Owner subsequently reported the decibel tile was missing from the imported baseline."
+  },
+  "recovery": {
+    "calculatorRemoved": true,
+    "widgets": [
+      "TIME",
+      "SENSE_CUBE",
+      "SENSE_CUBE_AUDIO",
+      "SENSE_CUBE_RADAR"
+    ],
+    "dotKeyWorking": true,
+    "ownerConfirmation": "All four are restored and everything works",
+    "soundTileReconstructed": true,
+    "verifiedFourWidgetSourceAdopted": true,
+    "originalExportUntouched": true
+  },
+  "refresh": {
+    "sequence": [
+      1108,
+      "POST /upload/zip?isFull=false",
+      1103,
+      "fresh-session 30710"
+    ],
+    "emptyZipBytes": 22,
+    "existingAssetsPreserved": true,
+    "reason": "Saving and selecting the already-active profile left the old homescreen visible; upload triggers ReloadProfileEvent."
+  },
+  "capacity": {
+    "ownerObservation": "Five visible spots; clock occupies two",
+    "hardTotalLimitVerified": false
+  },
+  "validation": {
+    "automatedTests": 58,
+    "syntaxCheck": true,
+    "diffCheck": true
+  },
+  "limits": [
+    "Profile readback verifies labels only, not rendered widgets or arbitrary external changes.",
+    "No hardware fault injection; rollback and interrupted deployment tested with fixtures.",
+    "General app compatibility, module editing, and nonempty asset uploads remain outside M2.",
+    "The earlier M1 name-only recovery did not prove homescreen refresh."
+  ]
+}

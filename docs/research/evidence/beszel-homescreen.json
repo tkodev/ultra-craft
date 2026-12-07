@@ -1,0 +1,93 @@
+{
+  "date": "2026-12-05",
+  "system": "arcturus.lan",
+  "hub": "https://stats.htko.ca",
+  "profile": {
+    "name": "Arcturus",
+    "id": 122,
+    "originalProfilePreserved": true
+  },
+  "readings": [
+    "CPU percent",
+    "memory percent",
+    "disk used percent",
+    "CPU package temperature \u00b0C"
+  ],
+  "sensor": "coretemp_package_id_0",
+  "acceptance": {
+    "threeNativeCards": "ADB screenshot matched live Beszel samples",
+    "temperature": "37\u00b0C screenshot matched publisher and CoreBAR integration readback",
+    "stop": "HA state unavailable; screenshot showed native Not available overlay",
+    "restart": "live value resumed",
+    "title": "shortened to CPU temp",
+    "baseline": "original four-widget profile preserved"
+  },
+  "implementation": {
+    "sharing": "explicit source/system and separate temperature choice; off after restart",
+    "temperatureOwnership": "scoped sensor entity and private ownership marker checked before each write",
+    "credentials": "private local connection/configuration files; omitted from exports"
+  },
+  "limits": [
+    "One selected host per native metric type",
+    "Native percentage cards retain last values while stopped",
+    "Native unavailable temperature tile also shows dimmed zero",
+    "Hard termination cannot publish unavailable"
+  ],
+  "privateEvidenceDirectory": "artifacts/beszel-live-20261205",
+  "combinedTile": {
+    "profileId": 129,
+    "name": "Arcturus overview",
+    "widgetId": 130,
+    "slots": 1,
+    "refreshSeconds": 30,
+    "sensor": "coretemp_package_id_0",
+    "renderer": "Opaque 240x240 PNG, no-op PC_CONTROL output 0, scale 92",
+    "acceptance": {
+      "initial": "ADB screenshot: CPU 2%, memory 33%, disk 11%, temperature 37\u00b0C",
+      "refresh": "Next screenshot: temperature 38\u00b0C and observation time advanced",
+      "tap": "Screenshot unchanged after center tap",
+      "stop": "All four values hidden; PAUSED",
+      "restart": "Sharing off after server restart; explicit enable resumed live readings",
+      "boundedAssets": "Two PNGs retained in dedicated live-image namespace",
+      "preservation": "All three profiles and all four module records remain"
+    },
+    "recovery": "Intent journal before writes; unknown outcome stops refresh and uses workspace Restore",
+    "limitations": [
+      "Requires Ultra Craft running and sharing enabled",
+      "Unexpected process exit retains last bitmap with observation time",
+      "Full profile reload is required by stock launcher; stop sharing before configuration edits"
+    ],
+    "tests": 523
+  },
+  "threeHostProfile": {
+    "date": "2026-12-06",
+    "name": "Servers",
+    "id": 129,
+    "hosts": [
+      "Arcturus",
+      "Regulus",
+      "Sirius"
+    ],
+    "widgetIds": [
+      130,
+      131,
+      132
+    ],
+    "usedSlots": 3,
+    "capacity": 5,
+    "sensor": "coretemp_package_id_0",
+    "acceptance": "ADB screenshot confirms three readable live tiles with four readings each",
+    "privateEvidenceDirectory": "artifacts/beszel-three-hosts-20261206",
+    "otherProfilesPreserved": true,
+    "padding": "Matched PNG background to native card #2d2f2d, inset columns and rules to 24px, moved heading/footer away from rounded corners. ADB screenshot verified all three tiles without edge strips or clipping.",
+    "storage": {
+      "preference": "corehdd ZFS pool when reported; default disk otherwise",
+      "verifiedDisplay": {
+        "Arcturus": "DISK 11%",
+        "Regulus": "COREHDD 8%",
+        "Sirius": "COREHDD 99%"
+      },
+      "validation": "20 focused telemetry, connector and renderer tests passed; ADB screenshot verified labels and readings"
+    }
+  }
+}

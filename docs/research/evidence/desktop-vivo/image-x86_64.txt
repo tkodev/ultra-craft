@@ -1,0 +1,249 @@
+__ZN2UM20PixmapToLVGLBinUtils15pixmapToLVGLBinERK7QPixmap:
+0000000100102280	pushq	%rbp
+0000000100102281	movq	%rsp, %rbp
+0000000100102284	pushq	%r15
+0000000100102286	pushq	%r14
+0000000100102288	pushq	%r13
+000000010010228a	pushq	%r12
+000000010010228c	pushq	%rbx
+000000010010228d	subq	$0x78, %rsp
+0000000100102291	movq	%rdi, -0x78(%rbp)
+0000000100102295	leaq	-0x50(%rbp), %rbx
+0000000100102299	movq	%rbx, %rdi
+000000010010229c	callq	0x100200c02                     ## symbol stub for: __ZNK7QPixmap7toImageEv
+00000001001022a1	movq	%rbx, %rdi
+00000001001022a4	movl	$0x11, %esi
+00000001001022a9	xorl	%edx, %edx
+00000001001022ab	callq	0x1002002d8                     ## symbol stub for: __ZN6QImage23convertToFormat_inplaceENS_6FormatE6QFlagsIN2Qt19ImageConversionFlagEE
+00000001001022b0	testb	%al, %al
+00000001001022b2	je	0x1001022de
+00000001001022b4	leaq	-0x70(%rbp), %rdi
+00000001001022b8	callq	0x1001ffe16                     ## symbol stub for: __ZN12QPaintDeviceC2Ev
+00000001001022bd	movq	0x1d78f4(%rip), %rax            ## literal pool symbol address: __ZTV6QImage
+00000001001022c4	addq	$0x10, %rax
+00000001001022c8	movq	%rax, -0x70(%rbp)
+00000001001022cc	movq	-0x40(%rbp), %rax
+00000001001022d0	movq	$0x0, -0x40(%rbp)
+00000001001022d8	movq	%rax, -0x60(%rbp)
+00000001001022dc	jmp	0x1001022f2
+00000001001022de	leaq	-0x70(%rbp), %rdi
+00000001001022e2	leaq	-0x50(%rbp), %rsi
+00000001001022e6	movl	$0x11, %edx
+00000001001022eb	xorl	%ecx, %ecx
+00000001001022ed	callq	0x100200b84                     ## symbol stub for: __ZNK6QImage22convertToFormat_helperENS_6FormatE6QFlagsIN2Qt19ImageConversionFlagEE
+00000001001022f2	leaq	-0x50(%rbp), %rdi
+00000001001022f6	callq	0x1002002fc                     ## symbol stub for: __ZN6QImageD1Ev
+00000001001022fb	leaq	-0x70(%rbp), %rdi
+00000001001022ff	callq	0x100200b90                     ## symbol stub for: __ZNK6QImage5widthEv
+0000000100102304	movl	%eax, -0x2c(%rbp)
+0000000100102307	leaq	-0x70(%rbp), %rdi
+000000010010230b	callq	0x100200b96                     ## symbol stub for: __ZNK6QImage6heightEv
+0000000100102310	movl	%eax, %r12d
+0000000100102313	testl	%eax, %eax
+0000000100102315	jle	0x100102392
+0000000100102317	movl	-0x2c(%rbp), %eax
+000000010010231a	testl	%eax, %eax
+000000010010231c	jle	0x10010236b
+000000010010231e	movl	%eax, %ebx
+0000000100102320	xorl	%r15d, %r15d
+0000000100102323	leaq	-0x70(%rbp), %r14
+0000000100102327	movq	%r14, %rdi
+000000010010232a	movl	%r15d, %esi
+000000010010232d	callq	0x100200b7e                     ## symbol stub for: __ZNK6QImage13constScanLineEi
+0000000100102332	xorl	%ecx, %ecx
+0000000100102334	nopw	%cs:(%rax,%rax)
+000000010010233e	nop
+0000000100102340	cmpb	$-0x1, 0x3(%rax,%rcx,4)
+0000000100102345	jne	0x10010235b
+0000000100102347	addq	$0x1, %rcx
+000000010010234b	cmpq	%rcx, %rbx
+000000010010234e	jne	0x100102340
+0000000100102350	addl	$0x1, %r15d
+0000000100102354	cmpl	%r12d, %r15d
+0000000100102357	jl	0x100102327
+0000000100102359	jmp	0x100102392
+000000010010235b	movl	$0x3, %eax
+0000000100102360	movl	$0x5, -0x54(%rbp)
+0000000100102367	xorl	%ebx, %ebx
+0000000100102369	jmp	0x1001023a0
+000000010010236b	xorl	%ebx, %ebx
+000000010010236d	leaq	-0x70(%rbp), %r14
+0000000100102371	nopw	%cs:(%rax,%rax)
+000000010010237b	nopl	(%rax,%rax)
+0000000100102380	movq	%r14, %rdi
+0000000100102383	movl	%ebx, %esi
+0000000100102385	callq	0x100200b7e                     ## symbol stub for: __ZNK6QImage13constScanLineEi
+000000010010238a	addl	$0x1, %ebx
+000000010010238d	cmpl	%ebx, %r12d
+0000000100102390	jne	0x100102380
+0000000100102392	movl	$0x2, %eax
+0000000100102397	movb	$0x1, %bl
+0000000100102399	movl	$0x4, -0x54(%rbp)
+00000001001023a0	xorps	%xmm0, %xmm0
+00000001001023a3	movaps	%xmm0, -0x50(%rbp)
+00000001001023a7	movq	$0x0, -0x40(%rbp)
+00000001001023af	movl	%r12d, %ecx
+00000001001023b2	imull	-0x2c(%rbp), %ecx
+00000001001023b6	imull	%eax, %ecx
+00000001001023b9	movslq	%ecx, %rax
+00000001001023bc	xorl	%esi, %esi
+00000001001023be	testq	%rax, %rax
+00000001001023c1	cmovnsq	%rax, %rsi
+00000001001023c5	leaq	-0x50(%rbp), %rdi
+00000001001023c9	movl	$0x1, %edx
+00000001001023ce	callq	0x1001ffb6a                     ## symbol stub for: __ZN10QByteArray11reallocDataExN10QArrayData16AllocationOptionE
+00000001001023d3	movq	-0x50(%rbp), %rax
+00000001001023d7	testq	%rax, %rax
+00000001001023da	je	0x1001023e7
+00000001001023dc	cmpq	$0x0, 0x8(%rax)
+00000001001023e1	je	0x1001023e7
+00000001001023e3	orb	$0x1, 0x4(%rax)
+00000001001023e7	movl	%r12d, -0x30(%rbp)
+00000001001023eb	testl	%r12d, %r12d
+00000001001023ee	jle	0x100102572
+00000001001023f4	movl	-0x2c(%rbp), %eax
+00000001001023f7	testl	%eax, %eax
+00000001001023f9	jle	0x100102553
+00000001001023ff	movl	%eax, %eax
+0000000100102401	movq	%rax, -0x90(%rbp)
+0000000100102408	xorl	%esi, %esi
+000000010010240a	testb	%bl, %bl
+000000010010240c	je	0x1001024b0
+0000000100102412	leaq	-0x50(%rbp), %r12
+0000000100102416	nopw	%cs:(%rax,%rax)
+0000000100102420	leaq	-0x70(%rbp), %rdi
+0000000100102424	movq	%rsi, -0x80(%rbp)
+0000000100102428	callq	0x100200b7e                     ## symbol stub for: __ZNK6QImage13constScanLineEi
+000000010010242d	movq	%rax, %r15
+0000000100102430	xorl	%r14d, %r14d
+0000000100102433	nopw	%cs:(%rax,%rax)
+000000010010243d	nopl	(%rax)
+0000000100102440	movzbl	(%r15,%r14,4), %eax
+0000000100102445	movzbl	0x1(%r15,%r14,4), %ebx
+000000010010244b	movzbl	0x2(%r15,%r14,4), %r13d
+0000000100102451	shll	$0x8, %eax
+0000000100102454	andl	$0xf800, %eax                   ## imm = 0xF800
+0000000100102459	shll	$0x3, %ebx
+000000010010245c	andl	$0x7e0, %ebx                    ## imm = 0x7E0
+0000000100102462	orl	%ebx, %eax
+0000000100102464	shrl	$0x8, %eax
+0000000100102467	movsbl	%al, %esi
+000000010010246a	movq	%r12, %rdi
+000000010010246d	callq	0x1001ffb82                     ## symbol stub for: __ZN10QByteArray6appendEc
+0000000100102472	shrb	$0x3, %r13b
+0000000100102476	orb	%r13b, %bl
+0000000100102479	movsbl	%bl, %esi
+000000010010247c	movq	%r12, %rdi
+000000010010247f	callq	0x1001ffb82                     ## symbol stub for: __ZN10QByteArray6appendEc
+0000000100102484	addq	$0x1, %r14
+0000000100102488	cmpq	%r14, -0x90(%rbp)
+000000010010248f	jne	0x100102440
+0000000100102491	movq	-0x80(%rbp), %rsi
+0000000100102495	addl	$0x1, %esi
+0000000100102498	cmpl	-0x30(%rbp), %esi
+000000010010249b	jne	0x100102420
+000000010010249d	jmp	0x100102572
+00000001001024a2	nopw	%cs:(%rax,%rax)
+00000001001024ac	nopl	(%rax)
+00000001001024b0	leaq	-0x70(%rbp), %rdi
+00000001001024b4	movq	%rsi, -0x98(%rbp)
+00000001001024bb	callq	0x100200b7e                     ## symbol stub for: __ZNK6QImage13constScanLineEi
+00000001001024c0	movq	%rax, -0x80(%rbp)
+00000001001024c4	xorl	%ebx, %ebx
+00000001001024c6	nopw	%cs:(%rax,%rax)
+00000001001024d0	movq	-0x80(%rbp), %rcx
+00000001001024d4	movzbl	(%rcx,%rbx,4), %eax
+00000001001024d8	movzbl	0x1(%rcx,%rbx,4), %r12d
+00000001001024de	movzbl	0x2(%rcx,%rbx,4), %r14d
+00000001001024e4	movzbl	0x3(%rcx,%rbx,4), %r15d
+00000001001024ea	shll	$0x8, %eax
+00000001001024ed	andl	$0xf800, %eax                   ## imm = 0xF800
+00000001001024f2	shll	$0x3, %r12d
+00000001001024f6	andl	$0x7e0, %r12d                   ## imm = 0x7E0
+00000001001024fd	orl	%r12d, %eax
+0000000100102500	shrl	$0x8, %eax
+0000000100102503	movsbl	%al, %esi
+0000000100102506	leaq	-0x50(%rbp), %r13
+000000010010250a	movq	%r13, %rdi
+000000010010250d	callq	0x1001ffb82                     ## symbol stub for: __ZN10QByteArray6appendEc
+0000000100102512	shrb	$0x3, %r14b
+0000000100102516	orb	%r14b, %r12b
+0000000100102519	movsbl	%r12b, %esi
+000000010010251d	movq	%r13, %rdi
+0000000100102520	callq	0x1001ffb82                     ## symbol stub for: __ZN10QByteArray6appendEc
+0000000100102525	movsbl	%r15b, %esi
+0000000100102529	movq	%r13, %rdi
+000000010010252c	callq	0x1001ffb82                     ## symbol stub for: __ZN10QByteArray6appendEc
+0000000100102531	addq	$0x1, %rbx
+0000000100102535	cmpq	%rbx, -0x90(%rbp)
+000000010010253c	jne	0x1001024d0
+000000010010253e	movq	-0x98(%rbp), %rsi
+0000000100102545	addl	$0x1, %esi
+0000000100102548	cmpl	-0x30(%rbp), %esi
+000000010010254b	jne	0x1001024b0
+0000000100102551	jmp	0x100102572
+0000000100102553	xorl	%ebx, %ebx
+0000000100102555	leaq	-0x70(%rbp), %r14
+0000000100102559	nopl	(%rax)
+0000000100102560	movq	%r14, %rdi
+0000000100102563	movl	%ebx, %esi
+0000000100102565	callq	0x100200b7e                     ## symbol stub for: __ZNK6QImage13constScanLineEi
+000000010010256a	addl	$0x1, %ebx
+000000010010256d	cmpl	%ebx, -0x30(%rbp)
+0000000100102570	jne	0x100102560
+0000000100102572	movl	-0x40(%rbp), %esi
+0000000100102575	movl	%esi, -0x88(%rbp)
+000000010010257b	movl	-0x2c(%rbp), %eax
+000000010010257e	shll	$0xa, %eax
+0000000100102581	andl	$0x1ffc00, %eax                 ## imm = 0x1FFC00
+0000000100102586	addl	-0x54(%rbp), %eax
+0000000100102589	movl	-0x30(%rbp), %ecx
+000000010010258c	shll	$0x15, %ecx
+000000010010258f	orl	%eax, %ecx
+0000000100102591	movl	%ecx, -0x84(%rbp)
+0000000100102597	xorps	%xmm0, %xmm0
+000000010010259a	movq	-0x78(%rbp), %rbx
+000000010010259e	movups	%xmm0, (%rbx)
+00000001001025a1	movq	$0x0, 0x10(%rbx)
+00000001001025a9	addl	$0x8, %esi
+00000001001025ac	movq	%rbx, %rdi
+00000001001025af	movl	$0x1, %edx
+00000001001025b4	callq	0x1001ffb6a                     ## symbol stub for: __ZN10QByteArray11reallocDataExN10QArrayData16AllocationOptionE
+00000001001025b9	movq	(%rbx), %rax
+00000001001025bc	testq	%rax, %rax
+00000001001025bf	je	0x1001025cc
+00000001001025c1	cmpq	$0x0, 0x8(%rax)
+00000001001025c6	je	0x1001025cc
+00000001001025c8	orb	$0x1, 0x4(%rax)
+00000001001025cc	movq	0x10(%rbx), %rsi
+00000001001025d0	leaq	-0x84(%rbp), %rcx
+00000001001025d7	movl	$0x4, %edx
+00000001001025dc	movq	%rbx, %rdi
+00000001001025df	callq	0x1001ffb88                     ## symbol stub for: __ZN10QByteArray6insertEx14QByteArrayView
+00000001001025e4	movq	0x10(%rbx), %rsi
+00000001001025e8	leaq	-0x88(%rbp), %rcx
+00000001001025ef	movl	$0x4, %edx
+00000001001025f4	movq	%rbx, %rdi
+00000001001025f7	callq	0x1001ffb88                     ## symbol stub for: __ZN10QByteArray6insertEx14QByteArrayView
+00000001001025fc	leaq	-0x50(%rbp), %rsi
+0000000100102600	movq	%rbx, %rdi
+0000000100102603	callq	0x1001ffb7c                     ## symbol stub for: __ZN10QByteArray6appendERKS_
+0000000100102608	movq	-0x50(%rbp), %rax
+000000010010260c	testq	%rax, %rax
+000000010010260f	je	0x10010262a
+0000000100102611	lock
+0000000100102612	subl	$0x1, (%rax)
+0000000100102615	jne	0x10010262a
+0000000100102617	movq	-0x50(%rbp), %rdi
+000000010010261b	movl	$0x1, %esi
+0000000100102620	movl	$0x8, %edx
+0000000100102625	callq	0x1001ffb34                     ## symbol stub for: __ZN10QArrayData10deallocateEPS_xx
+000000010010262a	leaq	-0x70(%rbp), %rdi
+000000010010262e	callq	0x1002002fc                     ## symbol stub for: __ZN6QImageD1Ev
+0000000100102633	movq	-0x78(%rbp), %rax
+0000000100102637	addq	$0x78, %rsp
+000000010010263b	popq	%rbx
+000000010010263c	popq	%r12
+000000010010263e	popq	%r13
+0000000100102640	popq	%r14
+0000000100102642	popq	%r15

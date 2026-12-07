@@ -1,0 +1,33 @@
+{
+  "date": "2026-11-09",
+  "method": "Read-only catalog refresh after local server restart; no rule deployment or device operation",
+  "status": 200,
+  "loaded": true,
+  "categories": {
+    "SWITCH": 62,
+    "AUDIO_PLAYER": 0
+  },
+  "rules": 0,
+  "automation": {
+    "phase": "ready",
+    "dirty": false
+  },
+  "workspace": {
+    "phase": "ready",
+    "dirty": false,
+    "profiles": [
+      {
+        "id": 2,
+        "widgetCount": 4
+      }
+    ],
+    "slots": [
+      5
+    ]
+  },
+  "pcBootChoices": 0,
+  "limits": [
+    "No audio-player devices were advertised, so physical play/pause trigger acceptance remains unavailable.",
+    "Switch trigger execution/removal still requires a harmless device with a known reversible control path."
+  ]
+}

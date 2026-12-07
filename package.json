@@ -8,10 +8,16 @@
   },
   "scripts": {
     "start": "node --env-file-if-exists=.env src/server/index.mjs",
-    "test": "node --test",
-    "check": "node --check public/app.mjs && node --check src/server/index.mjs"
+    "test": "node --test \"public/**/*.test.mjs\" \"src/**/*.test.mjs\"",
+    "check": "node --check public/app.mjs && node --check src/server/index.mjs",
+    "device:inspect": "node scripts/inspect-corebar.mjs",
+    "native:preview": "node scripts/preview-native-profiles.mjs",
+    "native:backup": "node scripts/native-backup.mjs"
   },
   "devDependencies": {
     "happy-dom": "21.0.4"
+  },
+  "dependencies": {
+    "@resvg/resvg-js": "2.6.2"
   }
 }

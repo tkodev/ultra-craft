@@ -1,0 +1,74 @@
+{
+  "date": "2026-11-10",
+  "method": "Ordinary JADX 0.7.1 output, separate from REA reference evidence",
+  "sources": {
+    "lineos": {
+      "path": "vendor/sanytron/v1.0.1.0/LineOS.V1.0.9.9.apk",
+      "sha256": "3cc2325501b66fe6a7d653de23a1424dda3e6a5e91c005e3bea6a1d49c8c5f2e"
+    },
+    "bridge": {
+      "path": "vendor/sanytron/v1.0.1.0/bridge.1.0.4.4.apk",
+      "sha256": "a6394bcad5938275fdcaf0774f68f87ee83c6a19ee831e704321f784704a77f2"
+    },
+    "filemanager": {
+      "package": "com.ultrabar.filemanager",
+      "catalogVersion": "1.2",
+      "sha256": "f5060e282bb9ac23ee15da82556a8584b5071f522804b7d54c177a00e7b7ae34",
+      "url": "https://sslcdn.lifex360.com/attach/2026/08/xfbz2zj6xfayoi6q9qss.apk"
+    }
+  },
+  "files": [
+    {
+      "source": "lineos",
+      "path": "decompiled/remote-control/lineos/com/ultrabar/launch/common/utils/RootAdbUtils.java",
+      "sha256": "4b2faebc2251442b9de410e4110f5949106d10545ed6403ab3b888588d40eaea"
+    },
+    {
+      "source": "bridge",
+      "path": "decompiled/remote-control/bridge/com/ultrabar/hub/server/tcp/handler/TokenAuthHandler.java",
+      "sha256": "9ef9b207e84f61e3373f997b8f3dfb4d2af4c553471f147105c5da8b40ff66e5"
+    },
+    {
+      "source": "bridge",
+      "path": "decompiled/remote-control/bridge/com/ultrabar/hub/server/tcp/processor/BusinessProcessor.java",
+      "sha256": "1ccfbbd3be06d83a18df92b3b747a0fd090a274f3e5d8314611df60e69babccd"
+    },
+    {
+      "source": "bridge",
+      "path": "decompiled/remote-control/bridge/com/ultrabar/hub/server/tcp/NettyServer.java",
+      "sha256": "ff0645d6b9436ffafd10dc59abd544eeb3f067a6361bd1141ee950807b8ad68c"
+    },
+    {
+      "source": "lineos",
+      "path": "decompiled/remote-control/lineos/com/ultrabar/launch/ui/activity/set/SetActivity.java",
+      "sha256": "d248257f85d9a22c2ea20925e45a16bb6cd5bc2702be50b9aa08b7406cb4daf7"
+    },
+    {
+      "source": "lineos",
+      "path": "decompiled/remote-control/lineos/com/ultrabar/launch/ui/activity/set/AboutActivity.java",
+      "sha256": "ac688a62a203efa944746e45479df6c6e2c1eb52316af13a7b400000dc298217"
+    },
+    {
+      "source": "lineos",
+      "path": "decompiled/remote-control/lineos/com/ultrabar/launch/common/http/service/UploadServiceIns.java",
+      "sha256": "ef96780ad8b83c481448aa9e852faad92e0847cbbac5619aca6660089577b5d3"
+    },
+    {
+      "source": "filemanager",
+      "path": "decompiled/remote-control/filemanager/installApk.java",
+      "sha256": "31717852055f2a2c8b86780546a80a1ca30977c8c063b1da550d4fb21d3b7865",
+      "scope": "Installer method excerpt, not a full class"
+    }
+  ],
+  "settingsHelper": {
+    "path": "tools/android-settings-helper",
+    "apk": "artifacts/android-settings-helper/ultra-craft-access.apk",
+    "sha256": "b8fa19ffb8bfdab65dd9c92e7f87b5ce99c92ffff291be5fec83a6a9e508c3c5",
+    "validation": [
+      "Java compilation and DEX packaging passed",
+      "APK v3 signature verified",
+      "Manifest has no requested permissions"
+    ],
+    "hardwareInstalled": false
+  }
+}

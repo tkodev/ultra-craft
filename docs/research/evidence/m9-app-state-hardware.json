@@ -1,0 +1,23 @@
+{
+  "date": "2026-11-09",
+  "trigger": {
+    "type": "APP_STATE",
+    "app": "Calculator",
+    "state": "background"
+  },
+  "sequence": [
+    "Clock-only profile",
+    "Delay 5 seconds",
+    "Original four-widget profile"
+  ],
+  "ownerConfirmedSequence": true,
+  "exactTimingMeasured": false,
+  "emptyRuleListDeployed": true,
+  "emptyRuleListPhysicallyVerified": true,
+  "temporaryProfileRemoved": true,
+  "originalSensitivityRestored": 50,
+  "ownerConfirmedNoSwitchAfterCalculatorExit": true,
+  "baselineProjectAndPublicModulesRestored": true,
+  "profileRecoveryPhase": "ready",
+  "automationRecoveryPhase": "ready"
+}

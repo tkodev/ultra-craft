@@ -1,0 +1,10 @@
+{
+  "date": "2026-11-09",
+  "settingsRoundTripWorked": false,
+  "forcedProfileTransitionWorked": true,
+  "appRoundTripDisabledGesture": true,
+  "baselineRestorationOwnerConfirmed": true,
+  "temporaryProfileRemoved": true,
+  "temporaryBindingRemoved": true,
+  "notes": "Settings path did not refresh binding. Opening Calculator from the app list then returning Home applied disabled Button 2; owner confirmed final four widgets and Dot Key restored."
+}

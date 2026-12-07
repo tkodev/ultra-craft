@@ -51,3 +51,80 @@ test('catalog reads authenticate the matching paired device and omit private cat
   const changed=createCorebarManager('192.0.2.1',{stateFile,discover:async()=>({serialNo:'different'}),connect:async()=>{connected=true;}});
   await assert.rejects(changed.catalog(),/identity changed/);assert.equal(connected,false);
 });
+
+test('saved credentials are not live status; address changes survive restart and verify serial before authentication', async t => {
+  const { writeFile } = await import('node:fs/promises');
+  const directory = await mkdtemp(join(tmpdir(), 'ultra-reconnect-')); t.after(() => rm(directory, { recursive: true, force: true }));
+  const stateFile = join(directory, 'pairing.json');
+  const saved = { host: '192.0.2.1', serialNo: 'expected', clientId: 'client', token: 'private-token' };
+  await writeFile(stateFile, JSON.stringify(saved));
+  let clock = 100000, serialNo = 'expected', connects = 0, closed = 0;
+  const dependencies = { stateFile, now: () => clock,
+    discover: async host => ({ host, serialNo, version: 'fixture', advertisedTcpPort: 7431 }),
+    connect: async () => { connects++; return { authenticate: async token => assert.equal(token, saved.token), close: () => { closed++; } }; },
+  };
+  const manager = createCorebarManager('', dependencies);
+  assert.equal((await manager.status()).host, saved.host);
+  assert.equal((await manager.status()).state, 'unchecked');
+  assert.equal((await manager.check()).state, 'authenticated');
+  assert.equal(closed, 1);
+  clock += 31000;
+  assert.equal((await manager.status()).state, 'unchecked');
+  await manager.setHost('192.0.2.2');
+  assert.equal((await stat(join(directory, 'corebar-device.json'))).mode & 0o777, 0o600);
+  assert.deepEqual(JSON.parse(await readFile(stateFile, 'utf8')), saved);
+  const restarted = createCorebarManager('192.0.2.99', dependencies);
+  assert.equal((await restarted.status()).host, '192.0.2.2');
+  serialNo = 'other';
+  const mismatch = await restarted.check();
+  assert.equal(mismatch.state, 'identity-changed'); assert.equal(connects, 1);
+  assert.equal(JSON.stringify(mismatch).includes('private-token'), false);
+  serialNo = 'expected';
+  assert.equal((await restarted.check()).state, 'authenticated');
+  assert.equal(connects, 2);
+  await assert.rejects(manager.setHost('https://invalid.test'), /IPv4/);
+});
+
+test('check failures expose their stage, close rejected sessions and preserve pairing for retry', async t => {
+  const { writeFile } = await import('node:fs/promises');
+  const directory = await mkdtemp(join(tmpdir(), 'ultra-failure-')); t.after(() => rm(directory, { recursive: true, force: true }));
+  const stateFile = join(directory, 'pairing.json');
+  const raw = JSON.stringify({ host: '192.0.2.1', serialNo: 'expected', clientId: 'client', token: 'private-token' });
+  await writeFile(stateFile, raw);
+  for (const stage of ['unreachable', 'connection-failed', 'authentication-failed']) {
+    let closed = false;
+    const manager = createCorebarManager('', { stateFile,
+      discover: async () => { if (stage === 'unreachable') throw Error('private-error'); return { serialNo: 'expected', advertisedTcpPort: 7431 }; },
+      connect: async () => { if (stage === 'connection-failed') throw Error('private-error'); return {
+        authenticate: async () => { throw Error('private-error'); }, close: () => { closed = true; },
+      }; },
+    });
+    const result = await manager.check(); assert.equal(result.state, stage); assert.equal(result.paired, true);
+    assert.equal(JSON.stringify(result).includes('private-'), false);
+    assert.equal(closed, stage === 'authentication-failed');
+    assert.equal(await readFile(stateFile, 'utf8'), raw);
+  }
+});
+
+test('pending checks coalesce and block address changes and pairing', async t => {
+  const directory = await mkdtemp(join(tmpdir(), 'ultra-busy-')); t.after(() => rm(directory, { recursive: true, force: true }));
+  let release, began;
+  const started = new Promise(resolve => { began = resolve; });
+  const manager = createCorebarManager('192.0.2.1', { stateFile: join(directory, 'pairing.json'),
+    discover: async () => { began(); return new Promise(resolve => { release = () => resolve({ serialNo: 'device', version: 'fixture' }); }); },
+  });
+  const first = manager.check(); await started;
+  const second = manager.check();
+  await assert.rejects(manager.setHost('192.0.2.2'), /in progress/);
+  await assert.rejects(manager.pair(), /in progress/);
+  release();
+  assert.deepEqual(await first, await second);
+  assert.equal((await manager.status()).state, 'unpaired');
+});
+
+test('event listeners reject a project identity mismatch before discovery or authentication',async t=>{
+ const {writeFile}=await import('node:fs/promises');const directory=await mkdtemp(join(tmpdir(),'ultra-events-'));t.after(()=>rm(directory,{recursive:true,force:true}));
+ const stateFile=join(directory,'pairing.json');await writeFile(stateFile,JSON.stringify({host:'192.0.2.1',serialNo:'paired-device',clientId:'client',token:'private'}));
+ const manager=createCorebarManager('',{stateFile,discover:()=>assert.fail('Do not contact the wrong project device')});
+ await assert.rejects(manager.openEvents({serialNo:'other-device'}),/different CoreBAR/);
+});

@@ -1,0 +1,109 @@
+{
+  "date": "2026-11-11",
+  "method": "Retained and new narrow ordinary JADX inspection; parent agent separately performed the isolated hardware asset proof. This subagent sent no hardware requests and read no credentials.",
+  "artifact": {
+    "path": "vendor/sanytron/v1.0.1.0/LineOS.V1.0.9.9.apk",
+    "sha256": "3cc2325501b66fe6a7d653de23a1424dda3e6a5e91c005e3bea6a1d49c8c5f2e"
+  },
+  "sources": [
+    {
+      "path": "artifacts/recovery-alternatives-20261111/decompiled/com/yanzhenjie/andserver/framework/website/StorageWebsite.java",
+      "sha256": "ea82f7e8dbea4e49f7e7343b0885f347182186b6d40672c634836d2346a1ec0a"
+    },
+    {
+      "path": "artifacts/recovery-alternatives-20261111/decompiled/com/yanzhenjie/andserver/framework/website/BasicWebsite.java",
+      "sha256": "87f258d2374741abccc6f72a04ffac6bc31d771edc5dda377d04a84102bdbc14"
+    },
+    {
+      "path": "artifacts/recovery-alternatives-20261111/decompiled/com/ultrabar/launch/common/manager/PluginServerManager.java",
+      "sha256": "cff0ba4019827ebd4b5165998f00c2d4de17d936a743bdc2d599bbdbd9dfb4f2"
+    },
+    {
+      "path": "artifacts/recovery-alternatives-20261111/decompiled/com/ultrabar/launch/ui/activity/detail/WeatherActivity.java",
+      "sha256": "9e85dab04b1c0e7266363ddad5f032d2f9a442f5410e3a5d240b8fa43e152129"
+    },
+    {
+      "path": "artifacts/recovery-alternatives-20261111/decompiled/com/ultrabar/launch/common/utils/homeassistant/HomeAssistantMessageResponse.java",
+      "sha256": "73a31eeeb9e4c9a9405e3602712bda2806fc556c779080753437eec1a3360aca"
+    },
+    {
+      "path": "artifacts/recovery-alternatives-20261111/decompiled/com/ultrabar/launch/common/utils/GlideExtend.java",
+      "sha256": "c944145b3b4c5641a7d9b5d9b2e4ceaa44919fddd3e44adaae6811e01bbcca4d"
+    },
+    {
+      "path": "artifacts/m1/decompiled/com/ultrabar/launch/common/utils/SharedPreferencesUtils.java",
+      "sha256": "0c54c5b1139dd92a5103833e8bb70ef5fff0eb6eaa71dbe3a7ad33e3f155fbe2"
+    },
+    {
+      "path": "artifacts/remote-control/lineos/com/ultrabar/launch/common/http/config/WebServerConfig.java",
+      "sha256": "eabf643ec04ddf7f2f65938cffc3064ebc5f935daf056383cada08ccb36e78f1"
+    },
+    {
+      "path": "artifacts/remote-control/lineos/com/ultrabar/launch/common/http/service/UploadServiceIns.java",
+      "sha256": "ef96780ad8b83c481448aa9e852faad92e0847cbbac5619aca6660089577b5d3"
+    }
+  ],
+  "weatherAlternatives": [
+    {
+      "route": "HTTP storage websites",
+      "finding": "Configured roots are app cache and files/backup/module. Weather settings live in private my_preferences/app_data, outside those normal roots. StorageWebsite second argument is an index filename, not a mount prefix. No directory-listing implementation."
+    },
+    {
+      "route": "Plugin WebUI and capability bridge",
+      "finding": "PluginServerManager records sessions, configuration ports and tokens only for registering installed plugins. AppConfigFactory routes the virtual Weather package directly to WeatherConfigSaver. No Weather plugin WebUI/session path found in inspected classes."
+    },
+    {
+      "route": "Native Weather detail screen",
+      "finding": "WeatherActivity renders and observes forecast results; it has no API-key export, clear or configuration control."
+    },
+    {
+      "route": "Home Assistant response bridge",
+      "finding": "Handles websocket state, provider events and device-state ingestion. It does not export AppData or Weather settings."
+    }
+  ],
+  "assetAlternative": {
+    "loader": "GlideExtend.loadSmartCore retains the complete relative file path after file:// and resolves it under getExternalFilesDir. Nested namespace/image/name.png is supported by the inspected path logic.",
+    "upload": "UploadServiceIns.uploadZip chooses the supplied subDir under external files, deletes exactly that subtree when isFull is true, recreates it and extracts allowed image entries. Empty valid ZIP returns zero extracted files after cleanup.",
+    "ownership": "Future random per-deployment ultra-craft/<UUID> directories can isolate owned images. Existing flat image/*.png assets cannot gain ownership provenance retroactively.",
+    "helper": "src/server/native-owned-assets.mjs",
+    "tests": 4,
+    "hardwareVerified": {
+      "scopedUpload": true,
+      "scopedCleanup": true,
+      "exactRestore": true,
+      "rendering": true
+    },
+    "notIntegrated": false,
+    "transport": {
+      "path": "src/server/corebar-owned-assets.mjs",
+      "tests": 4,
+      "boundary": "Authenticated device transport used by normal profile deployment through private per-deployment journals. Portable project files retain canonical paths and attached images.",
+      "response": "Redirects rejected; fixed 8080/upload/zip address from authenticated session; 8-second timeout; 10,000-byte response cap; exact extracted-file acknowledgement; no automatic retry.",
+      "recovery": "Restore validates original successful upload receipt and writes the saved archive incrementally into the same namespace. Cleanup receipt does not replace the original upload receipt.",
+      "productionHardwareVerified": true
+    },
+    "hardwareEvidence": {
+      "harness": "artifacts/owned-assets-20261111/check.mjs",
+      "journal": "artifacts/owned-assets-20261111/journal.json",
+      "result": "One image uploaded with exact SHA, cleaned and observed absent, restored with exact SHA, then cleaned and absent again. Legacy image hashes, project and modules matched baseline.",
+      "finalState": "No image left in the test namespace; empty directory may remain."
+    },
+    "integration": {
+      "path": "src/server/workspace-owned-assets.mjs",
+      "ownership": "Fresh random namespace; durable private manifest/archive before upload; successful receipt before applied state.",
+      "cleanup": "After verified profile replacement or rollback, inspect source, working configuration, active transport request and all retained recovery snapshots. Delete only unreferenced accepted namespaces.",
+      "unknownOutcomes": "Retain upload/cleanup journals; do not guess receipts or automatically repeat uncertain cleanup. Review reports pending cleanup.",
+      "compatibility": "Rewrite only profile, widget and supported group icon fields. Unknown embedded asset references retain the complete legacy incremental upload. Never broadly clear historical flat images.",
+      "hardwareEvidence": "artifacts/owned-assets-20261111/integrated-journal.json",
+      "hardwareResult": "Native icon rendered at 50% then 60%; retired images were absent; all three test namespaces were cleaned. Four-widget project/modules matched before/after, both modules online, screensaver off, sensitivity50.",
+      "fixFound": "The 86 retained backups exceeded the former reference-node limit. Increased the bounded budget to 1,000,000 and tested a late reference plus overflow rejection."
+    }
+  },
+  "limitations": [
+    "Scoped upload/cleanup/restore and integrated icon rendering/replacement/removal passed hardware checks. Legacy/unknown asset mappings remain incremental.",
+    "No full settings export, Weather GET/clear or scoped historical image inventory recovered.",
+    "Known nonempty Weather config can be sent with1010, but unknown and unconfigured baselines still lack a supported reverse operation.",
+    "Owned-namespace cleanup planner requires trusted private manifests/upload receipts, complete current/applied/recovery references and serialized deployment/import operations. Checksums are integrity checks, not ownership proof.",
+    "No path traversal or destructive endpoint probes performed."
+  ]
+}

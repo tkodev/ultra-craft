@@ -8,6 +8,9 @@ class Socket extends EventEmitter {
   destroy() { this.destroyed = true; }
   reply(data) { this.emit('data', Buffer.from(JSON.stringify(data) + '\n')); }
 }
+test('event replies optionally include the correlated native metrics data without opening a request',()=>{
+ const socket=new Socket(),session=new CorebarSession(socket),request={id:'metric-query',act:1000000,data:{type:'CPU'}};session.reply(request,200,{type:'CPU',payload:42});assert.deepEqual(socket.sent,[{id:'metric-query',act:1000000,code:200,data:{type:'CPU',payload:42}}]);assert.equal(session.pending.size,0);session.reply(request,503);assert.deepEqual(socket.sent[1],{id:'metric-query',act:1000000,code:503});session.close();session.reply(request,200,{payload:0});assert.equal(socket.sent.length,2);
+});
 test('pairing waits for physical approval and returns the token only after final acknowledgement', async () => {
   const socket = new Socket(), session = new CorebarSession(socket);
   let pending = false, settled = false;
@@ -42,4 +45,28 @@ test('TLS connection requires the release certificate pin and never disables ver
   assert.equal(options.rejectUnauthorized, true); assert.equal(options.minVersion, 'TLSv1.3');
   assert.ok(options.checkServerIdentity('ignored', { fingerprint256: 'wrong' }) instanceof Error);
   assert.equal(options.allowPartialTrustChain, true); session.close();
+});
+
+test('install events cannot settle a command acknowledgement and host pushes need no code',async()=>{
+  const socket=new Socket(),session=new CorebarSession(socket);const events=[];const remove=session.subscribe(m=>events.push(m));
+  let settled=false;const request=session.request(30600,{type:1}).then(v=>{settled=true;return v;});const id=socket.sent[0].id;
+  socket.reply({id,act:30601,data:{type:'STATUS',result:'DOWNLOADING'}});await Promise.resolve();assert.equal(settled,false);
+  socket.reply({id:'push',act:1000000,data:{type:'PC_CONTROL'}});assert.equal(events.length,2);session.reply(events[1]);assert.equal(socket.sent[1].code,200);
+  socket.reply({id,act:30600,code:200});await request;remove();session.close();
+});
+
+test('module discovery and pairing events reach subscribers without settling command acknowledgements',async()=>{
+ const socket=new Socket(),session=new CorebarSession(socket),events=[];
+ const unsubscribe=session.subscribe(event=>events.push(event));
+ for(const [command,event] of [[30100,30102],[30103,30104]]){
+  let settled=false;
+  const pending=session.request(command,{}).then(value=>{settled=true;return value;});
+  const id=socket.sent.at(-1).id;
+  socket.reply({id,act:event,code:200,data:{serialNumber:'0000000000000001'}});
+  await Promise.resolve();assert.equal(settled,false);
+  assert.equal(events.at(-1).act,event);
+  socket.reply({id,act:command,code:200});await pending;
+ }
+ unsubscribe();socket.reply({act:30102,code:200,data:{}});
+ assert.equal(events.length,2);assert.equal(session.pending.size,0);session.close();
 });

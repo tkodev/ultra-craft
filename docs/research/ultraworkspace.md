@@ -1,6 +1,6 @@
 # UltraWorkspace research
 
-Current synthesis as of 2026-11-05. Use this page over the [historical log](history/2026-11-05-investigation-log.md), which retains intermediate failures and superseded conclusions.
+Research snapshot from 2026-11-05. Product priorities now follow the [replacement plan](../plan.md). Use this page over the [historical log](history/2026-11-05-investigation-log.md), which retains intermediate failures and superseded conclusions.
 
 ## Evidence levels
 
@@ -38,4 +38,4 @@ Frida successfully attached to the running native macOS UltraWorkSpace app. Pass
 
 `evidence/` retains original REA records and explicitly labelled ordinary extraction results. Some earlier records intentionally show failures. Local absolute paths in tool metadata describe the original analysis machine. Private discovery/catalog/session captures stay in ignored artifacts/. Selected card/converter/plugin classes are retained under evidence/decompiled with a source/hash manifest; these are ordinary JADX output, not REA Evidence. A minimized store-observation.json records the captured public URL. Temporary full decompilations remain under /tmp/ultra-craft-research and can disappear; reproducible helper scripts and source binaries are now retained in the repo.
 
-See [vendor sources](vendor-sources.md) for supplied links and [the delivery plan](../prd/06-plan.md) for next work.
+See [vendor sources](vendor-sources.md) for supplied links and [the delivery plan](../plan.md) for next work.

@@ -37,3 +37,17 @@ test('invalid settings do not replace an existing connection',async t=>{
   await assert.rejects(connections.update('beszel',{systemId:'x" || true'}));
   assert.ok(!JSON.stringify(connections.settings()).includes('secret'));
 });
+
+test('widget systems have independent samples, share sensor polls and reject stale connection results',async t=>{
+ const directory=await mkdtemp(join(tmpdir(),'ultra-multi-'));t.after(()=>rm(directory,{recursive:true,force:true}));let now=Date.now(),calls=0,release;
+ const c=createConnections(readConfig({BESZEL_URL:'https://example.com',BESZEL_TOKEN:'private',BESZEL_SYSTEM_ID:'original'}),{stateFile:join(directory,'connections.json'),now:()=>now,fetchImpl:async url=>{
+  calls++;const id=new URL(url).searchParams.get('filter').match(/system="(\w+)"/)[1];if(id==='pending')await new Promise(r=>{release=r;});
+  return new Response(JSON.stringify({items:[{created:new Date(now).toISOString(),stats:{cpu:id==='first'?12:67,mp:25,t:{cpu:40,disk:30}}}]}));
+ }});t.after(()=>c.close());
+ const [a,b]=await Promise.all([c.beszelSystemMetrics({systemId:'first',sensor:'cpu'}),c.beszelSystemMetrics({systemId:'second'})]);
+ assert.equal(a.cpu,12);assert.equal(a.temperature,40);assert.equal(b.cpu,67);assert.equal(b.temperature,null);
+ assert.equal((await c.beszelSystemMetrics({systemId:'first',sensor:'disk'})).temperature,30);assert.equal(calls,2);assert.equal(c.settings().beszel.systemId,'original');assert.ok(!JSON.stringify(a).includes('private'));
+ await assert.rejects(c.beszelSystemMetrics({systemId:'x" || true'}));assert.equal(calls,2);
+ const pending=c.beszelSystemMetrics({systemId:'pending'});await new Promise(r=>setImmediate(r));await c.update('beszel',{token:'replacement'});release();await assert.rejects(pending,/connection changed/);
+ await c.beszelSystemMetrics({systemId:'first'});assert.equal(calls,4);
+});

@@ -1,0 +1,38 @@
+{
+  "date": "2026-11-11",
+  "status": "passed",
+  "authorization": "Owner allowed any light, with a bedroom preference. Study Room Table Light was selected because it has an online SWITCH interface; bedroom lights expose unverified LIGHT subtypes.",
+  "entity": "switch.study_room_study_room_table_light",
+  "baselineState": false,
+  "trigger": {
+    "type": "DEVICE_STATE",
+    "property": "switch",
+    "from": "off",
+    "to": "on"
+  },
+  "enabled": "Real CoreBAR tile tap turned the light on; ADB screenshots show Clock-only then the original four widgets after a five-second delay.",
+  "disabled": "Fresh off-to-on transition reported on; switch tile remained at early and late screenshot checks.",
+  "removed": "Empty rule list deployed; fresh off-to-on transition reported on; switch tile remained at early and late screenshot checks.",
+  "restoration": {
+    "lightOff": true,
+    "projectAndModulesMatch": true,
+    "temporaryProfilesRemoved": true,
+    "rulesEmpty": true,
+    "automationBehaviorVerified": true
+  },
+  "limits": [
+    "Home Assistant/CoreBAR state readback verifies logical on/off; no separate camera observed lamp illumination.",
+    "This validates the SWITCH off-to-on matcher, not all LIGHT subtypes, audio-player triggers or on-to-off matching."
+  ],
+  "artifacts": [
+    "artifacts/integration-check-20261111/journal.json",
+    "artifacts/integration-check-20261111/prepared.png",
+    "artifacts/integration-check-20261111/enabled-early.png",
+    "artifacts/integration-check-20261111/enabled-late.png",
+    "artifacts/integration-check-20261111/disable-early.png",
+    "artifacts/integration-check-20261111/disable-late.png",
+    "artifacts/integration-check-20261111/remove-early.png",
+    "artifacts/integration-check-20261111/remove-late.png",
+    "artifacts/integration-check-20261111/restored.png"
+  ]
+}

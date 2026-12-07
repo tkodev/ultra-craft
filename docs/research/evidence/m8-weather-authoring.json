@@ -1,0 +1,197 @@
+{
+  "date": "2026-11-10",
+  "status": "location-authoring-implemented-provider-configuration-blocked",
+  "artifact": {
+    "name": "LineOS.V1.0.9.9.apk",
+    "digest": {
+      "sha256": "3cc2325501b66fe6a7d653de23a1424dda3e6a5e91c005e3bea6a1d49c8c5f2e"
+    },
+    "local_path": "/Users/xuser/repos/tkodev/ultra-craft/vendor/sanytron/v1.0.1.0/LineOS.V1.0.9.9.apk",
+    "format": "apk",
+    "architecture": null
+  },
+  "staticEvidence": {
+    "parameterClass": {
+      "evidenceId": "ev_6e572bf6f4449824eb050965bbb5eb0b3271e451f210cf40f103e79d6feea25f",
+      "normalizedResult": {
+        "engine": {
+          "name": "jadx-headless-mcp",
+          "version": "0.7.1",
+          "artifact_sha256": "6e5eacf500b64292bfb73c49797c1958f6ee44646e43e868039ae7feb573ff75",
+          "source_revision": "5844800a486d2248fa949b74c9896285f5b54de2",
+          "worker_count": 1,
+          "heap_limit_mib": 8192
+        },
+        "class_name": "com.ultrabar.launch.common.bean.parameter.WeatherParameter",
+        "methods": [
+          {
+            "name": "<init>",
+            "reported_signature": "<init>(): void",
+            "overload_index": 0,
+            "is_constructor": true,
+            "dex_descriptor": "()V"
+          },
+          {
+            "name": "from",
+            "reported_signature": "from(java.lang.Object): com.ultrabar.launch.common.bean.parameter.WeatherParameter",
+            "overload_index": 0,
+            "is_constructor": false,
+            "dex_descriptor": "(Ljava/lang/Object;)Lcom/ultrabar/launch/common/bean/parameter/WeatherParameter;"
+          },
+          {
+            "name": "getLat",
+            "reported_signature": "getLat(): java.lang.String",
+            "overload_index": 0,
+            "is_constructor": false,
+            "dex_descriptor": "()Ljava/lang/String;"
+          },
+          {
+            "name": "getLatToDouble",
+            "reported_signature": "getLatToDouble(): java.lang.Double",
+            "overload_index": 0,
+            "is_constructor": false,
+            "dex_descriptor": "()Ljava/lang/Double;"
+          },
+          {
+            "name": "getLon",
+            "reported_signature": "getLon(): java.lang.String",
+            "overload_index": 0,
+            "is_constructor": false,
+            "dex_descriptor": "()Ljava/lang/String;"
+          },
+          {
+            "name": "getLonToDouble",
+            "reported_signature": "getLonToDouble(): java.lang.Double",
+            "overload_index": 0,
+            "is_constructor": false,
+            "dex_descriptor": "()Ljava/lang/Double;"
+          },
+          {
+            "name": "setLat",
+            "reported_signature": "setLat(java.lang.String): void",
+            "overload_index": 0,
+            "is_constructor": false,
+            "dex_descriptor": "(Ljava/lang/String;)V"
+          },
+          {
+            "name": "setLon",
+            "reported_signature": "setLon(java.lang.String): void",
+            "overload_index": 0,
+            "is_constructor": false,
+            "dex_descriptor": "(Ljava/lang/String;)V"
+          },
+          {
+            "name": "toDouble",
+            "reported_signature": "toDouble(java.lang.String): java.lang.Double",
+            "overload_index": 0,
+            "is_constructor": false,
+            "dex_descriptor": "(Ljava/lang/String;)Ljava/lang/Double;"
+          }
+        ],
+        "fields": [
+          {
+            "name": "lat",
+            "reported_type": "java.lang.String"
+          },
+          {
+            "name": "lon",
+            "reported_type": "java.lang.String"
+          }
+        ],
+        "inner_classes": []
+      },
+      "limitations": [
+        "Static decompiler observations do not establish runtime behavior; the APK is never executed.",
+        "Method signatures use provider display types; DEX prototypes come from frozen JADX metadata. Display names may be aliases, and overload indices are local to this engine and artifact.",
+        "Class inventories use parsed metadata before code generation, including synthetic members that may be omitted from decompiled source. Source positions remain unknown.",
+        "Incoming reference totals count JADX using nodes. Direct invoke entries within a using method report raw DEX code-unit offsets and method indexes, but coverage is limited to those nodes and directly matched invokes; it does not establish every possible dynamic or reflective call site.",
+        "Manifest summary fields are extracted by the upstream engine; decoded XML is retained for verification. APK signatures, split APKs, native libraries and Android runtime capture are not verified by this provider."
+      ]
+    },
+    "parameterParser": {
+      "evidenceId": "ev_89d1dd312d76b3d7a0b2e9123560f37c0d3579e2c62ba97022ebe41a47ba5832",
+      "normalizedResult": {
+        "engine": {
+          "name": "jadx-headless-mcp",
+          "version": "0.7.1",
+          "artifact_sha256": "6e5eacf500b64292bfb73c49797c1958f6ee44646e43e868039ae7feb573ff75",
+          "source_revision": "5844800a486d2248fa949b74c9896285f5b54de2",
+          "worker_count": 1,
+          "heap_limit_mib": 8192
+        },
+        "class_name": "com.ultrabar.launch.common.bean.parameter.WeatherParameter",
+        "method": {
+          "name": "toDouble",
+          "reported_signature": "toDouble(java.lang.String): java.lang.Double",
+          "overload_index": 0,
+          "is_constructor": false,
+          "dex_descriptor": "(Ljava/lang/String;)Ljava/lang/Double;"
+        },
+        "overload_count": 1,
+        "representation": "java",
+        "body_status": "available",
+        "fell_back": false,
+        "markers": [],
+        "source": {
+          "status": "complete",
+          "text": "    private Double toDouble(String str) {\n        if (str != null && !str.isEmpty()) {\n            try {\n                return Double.valueOf(Double.parseDouble(str));\n            } catch (Exception e) {\n                e.printStackTrace();\n            }\n        }\n        return null;\n    }",
+          "reported_total_bytes": null
+        }
+      },
+      "limitations": [
+        "Static decompiler observations do not establish runtime behavior; the APK is never executed.",
+        "Method signatures use provider display types; DEX prototypes come from frozen JADX metadata. Display names may be aliases, and overload indices are local to this engine and artifact.",
+        "Class inventories use parsed metadata before code generation, including synthetic members that may be omitted from decompiled source. Source positions remain unknown.",
+        "Incoming reference totals count JADX using nodes. Direct invoke entries within a using method report raw DEX code-unit offsets and method indexes, but coverage is limited to those nodes and directly matched invokes; it does not establish every possible dynamic or reflective call site.",
+        "Manifest summary fields are extracted by the upstream engine; decoded XML is retained for verification. APK signatures, split APKs, native libraries and Android runtime capture are not verified by this provider."
+      ]
+    },
+    "layout": {
+      "resource": "layout/weather_widget",
+      "path": "res/-s.xml",
+      "widthResource": "0x7f070175 dimen/dp_261",
+      "widthDp": 261,
+      "tool": "aapt2 37.0.0 dump xmltree/resources"
+    },
+    "desktop": {
+      "artifactSha256": "ea6b297b39b3c627e3a6aa8100b60a0f657eb5bed65d1d2bd54812541bc6babd",
+      "assembly": "artifacts/parity/desktop-assembly.txt",
+      "method": "UM::CoreBarCardBasicAccuWeather::updateConfig(QString const&, QString const&)",
+      "x86Address": "0x1001680d0",
+      "fields": [
+        "latitude",
+        "longitude",
+        "deploymentData.id",
+        "deploymentData.type=WEATHER",
+        "deploymentData.param.lat",
+        "deploymentData.param.lon"
+      ],
+      "deploymentName": false
+    }
+  },
+  "implementation": {
+    "nativeType": "WEATHER",
+    "editorType": "accuWeather",
+    "slots": 1,
+    "credentialWrites": false,
+    "integrationRowsPreserved": true,
+    "validLatitude": [
+      -90,
+      90
+    ],
+    "validLongitude": [
+      -180,
+      180
+    ]
+  },
+  "validation": {
+    "targetedTests": 32,
+    "scope": "native catalog, native project, workspace DOM, Weather form",
+    "hardware": "parent handles separately"
+  },
+  "remaining": [
+    "Provider credentials and entitlement absent from current baseline",
+    "No authenticated Weather GET/clear/restore protocol in inspected reference release",
+    "Live forecast/provider configuration not verified"
+  ]
+}

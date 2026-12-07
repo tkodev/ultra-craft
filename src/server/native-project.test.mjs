@@ -1,10 +1,31 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
-import { mkdtemp, rm, readFile, writeFile } from 'node:fs/promises';
+import { mkdtemp, rm, readFile, writeFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { createNativeProject } from './native-project.mjs';
+
+test('native import refuses active SQLite files and leaves no working copy after invalid input', async t => {
+  const directory = await mkdtemp(join(tmpdir(), 'ultra-import-'));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const source = join(directory, 'source.umpf'), working = join(directory, 'working.umpf');
+  await writeFile(source, 'invalid sqlite');
+  const project = createNativeProject(source, working);
+  await assert.rejects(project.summary());
+  await assert.rejects(stat(working), { code: 'ENOENT' });
+  await rm(source);
+  const db = new DatabaseSync(source);
+  db.exec('CREATE TABLE json_store(id INTEGER PRIMARY KEY,type TEXT,k1 TEXT,"columns" TEXT,data TEXT,sort_id INTEGER)');
+  db.close();
+  await writeFile(`${source}-wal`, 'pending changes');
+  await assert.rejects(project.summary(), /Close the project/);
+  await assert.rejects(stat(working), { code: 'ENOENT' });
+  await rm(`${source}-wal`);
+  assert.equal((await project.summary()).format, 'umpf-sqlite');
+  await writeFile(`${working}-journal`, 'pending changes');
+  await assert.rejects(project.export(), /Close the project/);
+});
 
 test('native project editing preserves the original, unknown configuration and module bindings; exports omit host tokens', async t => {
   const directory = await mkdtemp(join(tmpdir(),'ultra-native-')); t.after(()=>rm(directory,{recursive:true,force:true}));

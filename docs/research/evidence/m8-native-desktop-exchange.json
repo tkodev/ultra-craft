@@ -1,0 +1,66 @@
+{
+  "date": "2026-11-11",
+  "status": "desktop-native-family-exchange-passed",
+  "desktop": "UltraWorkspace macOS 1.0.1.0",
+  "isolation": "Disconnected disposable export; dummy host serial, loopback address and no pairing token. No deployment, playback or host action.",
+  "opened": [
+    "TIME",
+    "WORLD_TIME",
+    "WEATHER",
+    "TIMER",
+    "SENSE_CUBE",
+    "SENSE_CUBE_TEMP",
+    "SENSE_CUBE_HUM",
+    "SENSE_CUBE_ALS",
+    "SENSE_CUBE_AUDIO",
+    "SENSE_CUBE_RADAR",
+    "SOUNDSCAPE",
+    "PC_BOOT",
+    "CPU",
+    "MEMORY",
+    "STORAGE",
+    "NETWORK"
+  ],
+  "observations": [
+    "Clock has no editable fields",
+    "All six Sense Cube variants select the retained module",
+    "PC Boot selects the synthetic fixture module",
+    "All four metrics cards render and expose no parameter fields in this desktop build",
+    "Timer duration, Weather coordinates and White Noise choice hydrate correctly",
+    "World Clock vendor label must preserve trailing spaces for exact combo-box matching"
+  ],
+  "desktopEdits": {
+    "worldClock": {
+      "name": "Desktop World",
+      "timeZone": "New Delhi - India ",
+      "offset": "GMT+5:30"
+    },
+    "timer": {
+      "name": "Desktop Timer",
+      "time": "00:02:05"
+    },
+    "weather": {
+      "lat": "43.65",
+      "lon": "-79.3832"
+    },
+    "whiteNoise": "sys.app.soundscape.6"
+  },
+  "validation": {
+    "nativeWidgets": 16,
+    "reimported": true,
+    "secondExport": true,
+    "parameterPreservation": true,
+    "timerNormalization": "00:02:05 and 0:2:5 represent the same duration",
+    "sourceCorebarChanged": false
+  },
+  "limits": [
+    "Custom World Clock labels are outside the desktop catalog; desktop falls back to its first entry. Ultra Craft retains custom offsets locally.",
+    "Module editors were opened and retained; no physical PC Boot device or Vivo resource upload was tested.",
+    "Integration and grouped-action desktop editor families remain separate acceptance work."
+  ],
+  "artifacts": [
+    "artifacts/desktop-exchange-20261111/native-family.umpf",
+    "artifacts/desktop-exchange-20261111/native-family-reimported.umpf",
+    "artifacts/desktop-exchange-20261111/native-family-second-export.umpf"
+  ]
+}

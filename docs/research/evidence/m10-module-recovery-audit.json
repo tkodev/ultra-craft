@@ -1,0 +1,102 @@
+{
+  "date": "2026-11-11",
+  "method": "Fresh selected-class ordinary JADX decompilation and parsed method use-in query; no new REA Evidence and no runtime requests",
+  "artifact": {
+    "path": "vendor/sanytron/v1.0.1.0/LineOS.V1.0.9.9.apk",
+    "sha256": "3cc2325501b66fe6a7d653de23a1424dda3e6a5e91c005e3bea6a1d49c8c5f2e"
+  },
+  "sources": [
+    {
+      "path": "artifacts/m10-recovery-audit/source/quantum/link/product/vivocube/VCWidgetMainProxy.java",
+      "sha256": "ff825037e30565a9d3d87aea3cffe26cf4f6b693ceaf788d1d8d5ec7e24ae3cc"
+    },
+    {
+      "path": "artifacts/m10-recovery-audit/source/quantum/link/product/vivocube/VCWidgetMain.java",
+      "sha256": "a1d8117aeeef4f89a6f949d69ea9826af1d8e14edbbe156452bb4b6e5ea77afb"
+    },
+    {
+      "path": "artifacts/m10-recovery-audit/source/quantum/link/product/vivocube/VCWidget.java",
+      "sha256": "60f284138f4b32464ad7bd66f147fb00fa3edabdf315a1c7537252da48118d50"
+    },
+    {
+      "path": "artifacts/m10-recovery-audit/source/quantum/link/product/QLinkGateway.java",
+      "sha256": "847c4413b778f5b8bece87be2f2d138e4f9fd6af988cd69358e4dbe58555a444"
+    },
+    {
+      "path": "artifacts/m10-recovery-audit/source/quantum/link/product/QLinkCanGateway.java",
+      "sha256": "c6a2c697d10c5355775671193c144057f7b089c7d159dd50808e045b2c480a61"
+    },
+    {
+      "path": "artifacts/m10-recovery-audit/source/quantum/link/product/QLinkMeshGateway.java",
+      "sha256": "8883a6c5071ef6db5fd7ff5a768ce3c8c5067b852b900fa4fba2262d58a0cbf5"
+    },
+    {
+      "path": "artifacts/m10-recovery-audit/source/quantum/link/product/QLinkProduct.java",
+      "sha256": "b4b7295fa91157fdf00cc93355235b29571635906cacb3d1f71e5f83c4ade0ed"
+    },
+    {
+      "path": "artifacts/m10-recovery-audit/source/com/ultrabar/launch/common/module/ModuleSupervisor.java",
+      "sha256": "ac97bf9a89932e99cea205649cbed5036133bec00b76c5920413bd8a094234c3"
+    }
+  ],
+  "findings": {
+    "vivoStatus": {
+      "transport": "30200 read-property",
+      "proxyDeviceId": 256,
+      "properties": {
+        "1": "firmware name",
+        "2": "firmware code",
+        "3": "runtime seconds",
+        "4": "raw screen state",
+        "6": "raw Wi-Fi state",
+        "9": "uint32: layer ID upper16, widget ID lower16"
+      },
+      "excluded": "Property7 returns Wi-Fi credentials; property5 reboots;4096/4097 are write-only firmware/config operations",
+      "readCorrelation": "VCWidget checks command32, sequence, widget ID and property ID; read result bytes are converted by declared property type"
+    },
+    "vivoUpload": {
+      "route": "UploadServiceIns.UpdateUI -> VivoCubeModule.upgrade -> VCWidgetMain.updateConfig",
+      "ack": "Waits for reply command49 whose first byte is0; not just transport ACK",
+      "limits": [
+        "Callback does not check command sequence",
+        "Both HTTP wait and SDK timeout are5seconds",
+        "No layer/image digest, installed resource list or archive download readback in inspected proxy",
+        "A reply confirms the module reported success; installed content and rollback remain unverified"
+      ]
+    },
+    "gatewayReadback": {
+      "candidate": "QLinkGateway.endpointsToJson contains current cached extraConfig",
+      "parsedCallers": 0,
+      "callersLog": "artifacts/m10-recovery-audit/uses.log",
+      "discovery": "CAN and mesh discovery construct fresh endpoints with null extraConfig; CAN includes advertised address, mesh uses0. Discovery does not read gateway configuration.",
+      "init": "ModuleSupervisor queues reinitialization1000ms after30300 persists gateway settings; callbacks report online/boot/discovery, not complete initialization"
+    },
+    "meshRemoval": "removeOnlineDevice removes the gateway online record; no discovered inverse of remote peripheral network provisioning. Not an unpair/rollback proof"
+  },
+  "implementation": {
+    "helper": "src/server/native-vivo-status.mjs",
+    "tests": "src/server/native-vivo-status.test.mjs",
+    "testsPassed": 4,
+    "hardwareRequests": 0
+  },
+  "limits": [
+    "Static coverage is the shipped APK classes inspected plus parsed endpointsToJson references; reflective/dynamic callers remain unknown",
+    "No Vivo Cube is connected, so diagnostic response values are mock-verified only",
+    "Public status reads do not remove gateway/resource recovery blockers"
+  ],
+  "integration": {
+    "route": "POST /api/workspace/prepare-module, operation status-vivo",
+    "ui": "Settings Module preparation -> Read Vivo device status; no automatic request",
+    "guards": [
+      "Fresh revision",
+      "Ready profile and automation recovery state",
+      "Unchanged source project",
+      "Selected Vivo identity matches applied project",
+      "Authenticated session bound to baseline CoreBAR identity"
+    ],
+    "display": "Sanitized partial public fields, explicit raw-state labels and no claim of resource verification",
+    "testsPassed": 17,
+    "testScope": "Vivo helper, workspace status integration, local persistence and module preparation DOM",
+    "hardwareRequests": 0
+  }
+}

@@ -35,3 +35,17 @@ test('PocketBase timestamps must carry UTC or an explicit offset', () => {
   assert.equal(pocketbaseTimestamp('2026-11-05 12:00:00'), null);
   assert.equal(pocketbaseTimestamp('nonsense'), null);
 });
+
+
+test('Beszel disk usage validates the provider percentage and keeps unavailable data distinct from zero',()=>{
+ for(const value of [0,42.5,100])assert.equal(beszelMetrics({dp:value}).disk,value);
+ for(const value of [undefined,null,'42',-1,101,NaN,Infinity])assert.equal(beszelMetrics({dp:value}).disk,null);
+ assert.equal(beszelMetrics({d:100,du:50}).disk,null);
+ assert.equal(beszelMetrics({},'constructor').temperature,null);
+});
+
+test('Beszel ZFS pool usage uses pool totals and preserves invalid values as unavailable',()=>{
+ const result=beszelMetrics({dp:4,z:{corehdd:{d:1000,du:987},empty:{d:100,du:0},invalid:{d:0,du:2},over:{d:10,du:11},text:{d:'100',du:2}}});
+ assert.equal(result.disk,4);assert.deepEqual(result.zfsPools,{corehdd:98.7,empty:0,invalid:null,over:null,text:null});
+ assert.deepEqual(beszelMetrics({}).zfsPools,{});assert.deepEqual(beszelMetrics({z:[]}).zfsPools,{});
+});

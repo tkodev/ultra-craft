@@ -1,0 +1,42 @@
+{
+  "date": "2026-11-11",
+  "permission": "Owner enabled Accessibility; event-post preflight and AXIsProcessTrusted both passed",
+  "failure": "Owner confirmed no insertion with original global HID posting. Automated session-tap variants also failed.",
+  "diagnostic": "Direct TextEdit PID delivery inserted expected text. UI automation focus differed from NSWorkspace foreground app; subsequent checks explicitly activated TextEdit through an applied Mac app tile.",
+  "implementation": {
+    "source": "scripts/native-host-text.m",
+    "build": "scripts/build-host-text.mjs",
+    "delivery": "NSWorkspace current foreground application PID, CGEventPostToPid, no fixed app/PID",
+    "diagnostics": "--diagnose reports permission and foreground PID, no field contents",
+    "clipboard": "No clipboard APIs used"
+  },
+  "comparison": {
+    "original": "Blank field after explicit TextEdit activation and tile tap",
+    "corrected": "Exact Ultra Craft test inserted after same activation and tile tap",
+    "unicode": "Exact \u2713 Caf\u00e9 \ud83d\ude0a inserted"
+  },
+  "restoration": {
+    "temporaryProfilesRemoved": [
+      109,
+      112
+    ],
+    "projectAndModulesMatchBaseline": true,
+    "runtimeDisabled": true,
+    "testDocuments": "Saved under ignored artifacts/input-20261111 and closed"
+  },
+  "validation": {
+    "targetedTestsPassed": 15,
+    "nativeBuild": "clang -Wall -Wextra -Werror passed"
+  },
+  "limits": [
+    "TextEdit verified; other apps may handle Unicode differently.",
+    "Posting succeeds without a universal insertion acknowledgement.",
+    "USB HID remains unattached on reported PC-LINK connection."
+  ],
+  "privateEvidence": [
+    "artifacts/input-20261111/text-comparison.rtf",
+    "artifacts/input-20261111/text-foreground.rtf",
+    "artifacts/input-20261111/text-unicode.rtf",
+    "artifacts/input-20261111/session-journal.json"
+  ]
+}

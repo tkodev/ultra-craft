@@ -1,0 +1,334 @@
+{
+  "method": "Ordinary macOS nm -C output, not REA Evidence",
+  "observedAt": "2026-11-08",
+  "target": "/Applications/UltraWorkSpace.app/Contents/MacOS/UltraWorkSpace",
+  "sha256": "ea6b297b39b3c627e3a6aa8100b60a0f657eb5bed65d1d2bd54812541bc6babd",
+  "bundleShortVersion": "1.0.1",
+  "scope": "Selected symbol names only; does not establish reachable UI, parameters, protocol semantics or successful runtime behavior",
+  "symbols": [
+    {
+      "address": "0x000000010013a6bc",
+      "symbol": "UM::CoreBarApi::startEpOTA(std::__1::shared_ptr<UM::CoreBarDevice>, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, int, int, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, std::__1::function<void (UM::BaseResult<int> const&)>)"
+    },
+    {
+      "address": "0x0000000100193f48",
+      "symbol": "UM::CoreBarApi::pairMeshModule(std::__1::shared_ptr<UM::CoreBarDevice>, QString const&, int, std::__1::function<void (UM::BaseResult<void> const&)>)"
+    },
+    {
+      "address": "0x00000001000a14d0",
+      "symbol": "UM::CoreBarApi::setCurrentProfile(std::__1::shared_ptr<UM::CoreBarDevice>, QString const&, std::__1::function<void (UM::BaseResult<void> const&)>)"
+    },
+    {
+      "address": "0x000000010018aca0",
+      "symbol": "UM::CoreBarApi::startDiscoveryModule(std::__1::shared_ptr<UM::CoreBarDevice>, QString const&, std::__1::function<void (UM::BaseResult<void> const&)>)"
+    },
+    {
+      "address": "0x00000001000dd4ac",
+      "symbol": "UM::CoreBarApi::getKnobCtrlDeviceTree(std::__1::shared_ptr<UM::CoreBarDevice>, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, std::__1::function<void (UM::BaseResult<nlohmann::json_abi_v3_11_3::basic_json<std::__1::map, std::__1::vector, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, bool, long long, unsigned long long, double, std::__1::allocator, nlohmann::json_abi_v3_11_3::adl_serializer, std::__1::vector<unsigned char, std::__1::allocator<unsigned char>>, void>> const&)>)"
+    },
+    {
+      "address": "0x00000001000d555c",
+      "symbol": "UM::CoreBarApi::getAppCapabilityActions(std::__1::shared_ptr<UM::CoreBarDevice>, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, std::__1::function<void (UM::BaseResult<nlohmann::json_abi_v3_11_3::basic_json<std::__1::map, std::__1::vector, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, bool, long long, unsigned long long, double, std::__1::allocator, nlohmann::json_abi_v3_11_3::adl_serializer, std::__1::vector<unsigned char, std::__1::allocator<unsigned char>>, void>> const&)>)"
+    },
+    {
+      "address": "0x00000001000ce354",
+      "symbol": "UM::CoreBarApi::getAppCapabilityActionParams(std::__1::shared_ptr<UM::CoreBarDevice>, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, std::__1::function<void (UM::BaseResult<nlohmann::json_abi_v3_11_3::basic_json<std::__1::map, std::__1::vector, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, bool, long long, unsigned long long, double, std::__1::allocator, nlohmann::json_abi_v3_11_3::adl_serializer, std::__1::vector<unsigned char, std::__1::allocator<unsigned char>>, void>> const&)>)"
+    },
+    {
+      "address": "0x00000001000d2944",
+      "symbol": "UM::CoreBarApi::getAppCapabilityActionParamValues(std::__1::shared_ptr<UM::CoreBarDevice>, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, int, nlohmann::json_abi_v3_11_3::basic_json<std::__1::map, std::__1::vector, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, bool, long long, unsigned long long, double, std::__1::allocator, nlohmann::json_abi_v3_11_3::adl_serializer, std::__1::vector<unsigned char, std::__1::allocator<unsigned char>>, void> const&, std::__1::function<void (UM::BaseResult<nlohmann::json_abi_v3_11_3::basic_json<std::__1::map, std::__1::vector, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, bool, long long, unsigned long long, double, std::__1::allocator, nlohmann::json_abi_v3_11_3::adl_serializer, std::__1::vector<unsigned char, std::__1::allocator<unsigned char>>, void>> const&)>)"
+    },
+    {
+      "address": "0x00000001000e0308",
+      "symbol": "UM::MainWindow::createTrayIcon()"
+    },
+    {
+      "address": "0x00000001000e0a74",
+      "symbol": "UM::MainWindow::menuSaveProjectAs()"
+    },
+    {
+      "address": "0x00000001000e11b8",
+      "symbol": "UM::MainWindow::setCurrentProfile(std::__1::shared_ptr<UM::ProjectDbProfileBean>)"
+    },
+    {
+      "address": "0x0000000100183d58",
+      "symbol": "UM::CoreBarWModule::onClickMenuDelete()"
+    },
+    {
+      "address": "0x0000000100183a14",
+      "symbol": "UM::CoreBarWModule::onClickMenuReplace()"
+    },
+    {
+      "address": "0x00000001001b4420",
+      "symbol": "UM::ProjectManager::openProject(QString const&)"
+    },
+    {
+      "address": "0x00000001001b31c0",
+      "symbol": "UM::ProjectManager::openProject(QString const&, bool)"
+    },
+    {
+      "address": "0x00000001001b3cbc",
+      "symbol": "UM::ProjectManager::closeProject()"
+    },
+    {
+      "address": "0x00000001001b29e0",
+      "symbol": "UM::ProjectManager::createProject(QString const&, QString const&)"
+    },
+    {
+      "address": "0x00000001001b45f4",
+      "symbol": "UM::ProjectManager::removeRecentListItem(QString const&)"
+    },
+    {
+      "address": "0x0000000100157f7c",
+      "symbol": "UM::SettingsWindow::createAutoStartItem(QWidget*)"
+    },
+    {
+      "address": "0x000000010014c8e8",
+      "symbol": "UM::CBAppWidgetItem::openDashboard()"
+    },
+    {
+      "address": "0x00000001000f0984",
+      "symbol": "UM::MainDeviceModule::onClickMenuReplace()"
+    },
+    {
+      "address": "0x00000001000ea1d4",
+      "symbol": "UM::MainProfilePanel::onEditProfileIcon()"
+    },
+    {
+      "address": "0x00000001000e5e58",
+      "symbol": "UM::MainProfileWidget::onClickDeleteProfile(std::__1::shared_ptr<UM::ProjectDbProfileBean>)"
+    },
+    {
+      "address": "0x00000001000ad0b4",
+      "symbol": "UM::SceneOSCtrlHotKey::getConfig(bool)"
+    },
+    {
+      "address": "0x00000001000c59e0",
+      "symbol": "UM::SceneOSCtrlExecCmd::getConfig(bool)"
+    },
+    {
+      "address": "0x0000000100137814",
+      "symbol": "UM::ModuleDetailsDialog::onClickOTA()"
+    },
+    {
+      "address": "0x0000000100136b78",
+      "symbol": "UM::ModuleDetailsDialog::onClickRename()"
+    },
+    {
+      "address": "0x00000001001159d4",
+      "symbol": "UM::ModuleVivoCubeLayer::deleteLayer(QListWidgetItem*, UM::VivoCubeLayerItemWidget*, int)"
+    },
+    {
+      "address": "0x0000000100115214",
+      "symbol": "UM::ModuleVivoCubeLayer::renameLayer(UM::VivoCubeLayerItemWidget*, int)"
+    },
+    {
+      "address": "0x0000000100113b28",
+      "symbol": "UM::ModuleVivoCubeLayer::createNewLayer(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, int)"
+    },
+    {
+      "address": "0x00000001001157cc",
+      "symbol": "UM::ModuleVivoCubeLayer::setDefaultLayer(QListWidgetItem*, UM::VivoCubeLayerItemWidget*, int)"
+    },
+    {
+      "address": "0x0000000100116708",
+      "symbol": "UM::ModuleVivoCubeLayer::onClickBtnDeploy()"
+    },
+    {
+      "address": "0x00000001000be4d0",
+      "symbol": "UM::SceneOSCtrlOpenFile::getConfig(bool)"
+    },
+    {
+      "address": "0x00000001000c28c0",
+      "symbol": "UM::SceneOSCtrlStartApp::getConfig(bool)"
+    },
+    {
+      "address": "0x0000000100111d3c",
+      "symbol": "UM::ModuleVivoCubeWidget::deleteWidget(UM::VivoCubeWidgetItem*, int)"
+    },
+    {
+      "address": "0x0000000100119be0",
+      "symbol": "UM::ModuleVivoCubeWidget::getAllUpdatedImages()"
+    },
+    {
+      "address": "0x00000001000c1290",
+      "symbol": "UM::SceneOSCtrlInputText::getConfig(bool)"
+    },
+    {
+      "address": "0x0000000100172c58",
+      "symbol": "UM::CoreBarCardIconEditor::setScaledIconPixmap(int)"
+    },
+    {
+      "address": "0x00000001000fa2b4",
+      "symbol": "UM::ModuleVivoCubeNetwork::configWifi()"
+    },
+    {
+      "address": "0x0000000100104a50",
+      "symbol": "UM::ModuleVivoCubeNetwork::readWifiState()"
+    },
+    {
+      "address": "0x00000001001d55a8",
+      "symbol": "UM::ProjectProfileUseCase::removeProfileAndClearAssociated(long long)"
+    },
+    {
+      "address": "0x000000010017c15c",
+      "symbol": "UM::CoreBarCardPCCtrlGroup::newConfigEditor()"
+    },
+    {
+      "address": "0x0000000100173f48",
+      "symbol": "UM::CoreBarCardMAMultiAction::newConfigEditor()"
+    },
+    {
+      "address": "0x00000001000cdd6c",
+      "symbol": "UM::SceneAppCapabilityConfig::loadParams()"
+    },
+    {
+      "address": "0x00000001000d52e8",
+      "symbol": "UM::SceneAppCapabilityConfig::loadActions(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&)"
+    },
+    {
+      "address": "0x0000000100167198",
+      "symbol": "UM::ProjectIntegrationUseCase::insertOrUpdateAccuWeather(UM::ProjectDbIntegrationBean&)"
+    },
+    {
+      "address": "0x0000000100129418",
+      "symbol": "UM::ModuleCommonKnobConfigPanel::saveCurrentConfig()"
+    },
+    {
+      "address": "0x00000001001314fc",
+      "symbol": "UM::ModuleSenseCubeProfileEditor::getProfileTapConfig(nlohmann::json_abi_v3_11_3::basic_json<std::__1::map, std::__1::vector, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, bool, long long, unsigned long long, double, std::__1::allocator, nlohmann::json_abi_v3_11_3::adl_serializer, std::__1::vector<unsigned char, std::__1::allocator<unsigned char>>, void> const&)"
+    },
+    {
+      "address": "0x000000010016bd0c",
+      "symbol": "UM::CoreBarCardBasicWhiteNoiseEditor::loadSoundList()"
+    },
+    {
+      "address": "0x0000000100160d10",
+      "symbol": "UM::CoreBarCardBasicWorldClockEditor::loadTimeZoneList()"
+    },
+    {
+      "address": "0x0000000100028558",
+      "symbol": "UM::Settings::setAutoStart(bool)"
+    },
+    {
+      "address": "0x000000010002824c",
+      "symbol": "UM::Settings::setThemeFileName(QString const&)"
+    },
+    {
+      "address": "0x00000001001b45f0",
+      "symbol": "UM::ProjectManager::getRecentList() const"
+    },
+    {
+      "address": "0x0000000100028428",
+      "symbol": "UM::Settings::getLanguage() const"
+    },
+    {
+      "address": "0x000000010002853c",
+      "symbol": "UM::Settings::isAutoStart() const"
+    },
+    {
+      "address": "0x000000010002813c",
+      "symbol": "UM::Settings::getThemeFileName() const"
+    },
+    {
+      "address": "0x000000010013b558",
+      "symbol": "UM::CoreBarApi::startEpOTA(std::__1::shared_ptr<UM::CoreBarDevice>, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, int, int, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, std::__1::function<void (UM::BaseResult<int> const&)>)::'lambda'(UM::CoreBarMessage const&)::operator()(UM::CoreBarMessage const&) const"
+    },
+    {
+      "address": "0x0000000100194c38",
+      "symbol": "UM::CoreBarApi::pairMeshModule(std::__1::shared_ptr<UM::CoreBarDevice>, QString const&, int, std::__1::function<void (UM::BaseResult<void> const&)>)::'lambda'(UM::CoreBarMessage const&)::operator()(UM::CoreBarMessage const&) const"
+    },
+    {
+      "address": "0x00000001000a1e98",
+      "symbol": "UM::CoreBarApi::setCurrentProfile(std::__1::shared_ptr<UM::CoreBarDevice>, QString const&, std::__1::function<void (UM::BaseResult<void> const&)>)::'lambda'(UM::CoreBarMessage const&)::operator()(UM::CoreBarMessage const&) const"
+    },
+    {
+      "address": "0x000000010018b888",
+      "symbol": "UM::CoreBarApi::startDiscoveryModule(std::__1::shared_ptr<UM::CoreBarDevice>, QString const&, std::__1::function<void (UM::BaseResult<void> const&)>)::'lambda'(UM::CoreBarMessage const&)::operator()(UM::CoreBarMessage const&) const"
+    },
+    {
+      "address": "0x00000001000dde54",
+      "symbol": "UM::CoreBarApi::getKnobCtrlDeviceTree(std::__1::shared_ptr<UM::CoreBarDevice>, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, std::__1::function<void (UM::BaseResult<nlohmann::json_abi_v3_11_3::basic_json<std::__1::map, std::__1::vector, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, bool, long long, unsigned long long, double, std::__1::allocator, nlohmann::json_abi_v3_11_3::adl_serializer, std::__1::vector<unsigned char, std::__1::allocator<unsigned char>>, void>> const&)>)::'lambda'(UM::CoreBarMessage const&)::operator()(UM::CoreBarMessage const&) const"
+    },
+    {
+      "address": "0x00000001000de47c",
+      "symbol": "UM::CoreBarApi::getKnobCtrlDeviceTree(std::__1::shared_ptr<UM::CoreBarDevice>, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, std::__1::function<void (UM::BaseResult<nlohmann::json_abi_v3_11_3::basic_json<std::__1::map, std::__1::vector, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, bool, long long, unsigned long long, double, std::__1::allocator, nlohmann::json_abi_v3_11_3::adl_serializer, std::__1::vector<unsigned char, std::__1::allocator<unsigned char>>, void>> const&)>)::'lambda'()::operator()() const"
+    },
+    {
+      "address": "0x00000001000d5f04",
+      "symbol": "UM::CoreBarApi::getAppCapabilityActions(std::__1::shared_ptr<UM::CoreBarDevice>, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, std::__1::function<void (UM::BaseResult<nlohmann::json_abi_v3_11_3::basic_json<std::__1::map, std::__1::vector, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, bool, long long, unsigned long long, double, std::__1::allocator, nlohmann::json_abi_v3_11_3::adl_serializer, std::__1::vector<unsigned char, std::__1::allocator<unsigned char>>, void>> const&)>)::'lambda'(UM::CoreBarMessage const&)::operator()(UM::CoreBarMessage const&) const"
+    },
+    {
+      "address": "0x00000001000d6518",
+      "symbol": "UM::CoreBarApi::getAppCapabilityActions(std::__1::shared_ptr<UM::CoreBarDevice>, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, std::__1::function<void (UM::BaseResult<nlohmann::json_abi_v3_11_3::basic_json<std::__1::map, std::__1::vector, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, bool, long long, unsigned long long, double, std::__1::allocator, nlohmann::json_abi_v3_11_3::adl_serializer, std::__1::vector<unsigned char, std::__1::allocator<unsigned char>>, void>> const&)>)::'lambda'()::operator()() const"
+    },
+    {
+      "address": "0x00000001000cee80",
+      "symbol": "UM::CoreBarApi::getAppCapabilityActionParams(std::__1::shared_ptr<UM::CoreBarDevice>, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, std::__1::function<void (UM::BaseResult<nlohmann::json_abi_v3_11_3::basic_json<std::__1::map, std::__1::vector, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, bool, long long, unsigned long long, double, std::__1::allocator, nlohmann::json_abi_v3_11_3::adl_serializer, std::__1::vector<unsigned char, std::__1::allocator<unsigned char>>, void>> const&)>)::'lambda'(UM::CoreBarMessage const&)::operator()(UM::CoreBarMessage const&) const"
+    },
+    {
+      "address": "0x00000001000cf494",
+      "symbol": "UM::CoreBarApi::getAppCapabilityActionParams(std::__1::shared_ptr<UM::CoreBarDevice>, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, std::__1::function<void (UM::BaseResult<nlohmann::json_abi_v3_11_3::basic_json<std::__1::map, std::__1::vector, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, bool, long long, unsigned long long, double, std::__1::allocator, nlohmann::json_abi_v3_11_3::adl_serializer, std::__1::vector<unsigned char, std::__1::allocator<unsigned char>>, void>> const&)>)::'lambda'()::operator()() const"
+    },
+    {
+      "address": "0x00000001000d3710",
+      "symbol": "UM::CoreBarApi::getAppCapabilityActionParamValues(std::__1::shared_ptr<UM::CoreBarDevice>, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, int, nlohmann::json_abi_v3_11_3::basic_json<std::__1::map, std::__1::vector, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, bool, long long, unsigned long long, double, std::__1::allocator, nlohmann::json_abi_v3_11_3::adl_serializer, std::__1::vector<unsigned char, std::__1::allocator<unsigned char>>, void> const&, std::__1::function<void (UM::BaseResult<nlohmann::json_abi_v3_11_3::basic_json<std::__1::map, std::__1::vector, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, bool, long long, unsigned long long, double, std::__1::allocator, nlohmann::json_abi_v3_11_3::adl_serializer, std::__1::vector<unsigned char, std::__1::allocator<unsigned char>>, void>> const&)>)::'lambda'(UM::CoreBarMessage const&)::operator()(UM::CoreBarMessage const&) const"
+    },
+    {
+      "address": "0x00000001000d3d24",
+      "symbol": "UM::CoreBarApi::getAppCapabilityActionParamValues(std::__1::shared_ptr<UM::CoreBarDevice>, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, int, nlohmann::json_abi_v3_11_3::basic_json<std::__1::map, std::__1::vector, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, bool, long long, unsigned long long, double, std::__1::allocator, nlohmann::json_abi_v3_11_3::adl_serializer, std::__1::vector<unsigned char, std::__1::allocator<unsigned char>>, void> const&, std::__1::function<void (UM::BaseResult<nlohmann::json_abi_v3_11_3::basic_json<std::__1::map, std::__1::vector, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, bool, long long, unsigned long long, double, std::__1::allocator, nlohmann::json_abi_v3_11_3::adl_serializer, std::__1::vector<unsigned char, std::__1::allocator<unsigned char>>, void>> const&)>)::'lambda'()::operator()() const"
+    },
+    {
+      "address": "0x0000000100184540",
+      "symbol": "UM::CoreBarWModule::onClickMenuDelete()::'lambda'(UM::BaseDialog&)::operator()(UM::BaseDialog&) const"
+    },
+    {
+      "address": "0x00000001000e6fbc",
+      "symbol": "UM::MainProfileWidget::onClickDeleteProfile(std::__1::shared_ptr<UM::ProjectDbProfileBean>)::'lambda'(UM::BaseDialog&)::operator()(UM::BaseDialog&) const"
+    },
+    {
+      "address": "0x0000000100137330",
+      "symbol": "UM::ModuleDetailsDialog::onClickRename()::'lambda'(UM::BaseDialog&)::operator()(UM::BaseDialog&) const"
+    },
+    {
+      "address": "0x0000000100115e1c",
+      "symbol": "UM::ModuleVivoCubeLayer::renameLayer(UM::VivoCubeLayerItemWidget*, int)::'lambda'(UM::BaseDialog&)::operator()(UM::BaseDialog&) const"
+    },
+    {
+      "address": "0x0000000100117ff8",
+      "symbol": "UM::ModuleVivoCubeLayer::onClickBtnDeploy()::'lambda'(QByteArray const&)::operator()(QByteArray const&) const"
+    },
+    {
+      "address": "0x0000000100118628",
+      "symbol": "UM::ModuleVivoCubeLayer::onClickBtnDeploy()::'lambda'(QString const&)::operator()(QString const&) const"
+    },
+    {
+      "address": "0x00000001000ff9f4",
+      "symbol": "UM::ModuleVivoCubeNetwork::configWifi()::'lambda'()::operator()() const"
+    },
+    {
+      "address": "0x0000000100104f38",
+      "symbol": "UM::ModuleVivoCubeNetwork::readWifiState()::'lambda'(UM::BaseResult<nlohmann::json_abi_v3_11_3::basic_json<std::__1::map, std::__1::vector, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, bool, long long, unsigned long long, double, std::__1::allocator, nlohmann::json_abi_v3_11_3::adl_serializer, std::__1::vector<unsigned char, std::__1::allocator<unsigned char>>, void>>)::operator()(UM::BaseResult<nlohmann::json_abi_v3_11_3::basic_json<std::__1::map, std::__1::vector, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, bool, long long, unsigned long long, double, std::__1::allocator, nlohmann::json_abi_v3_11_3::adl_serializer, std::__1::vector<unsigned char, std::__1::allocator<unsigned char>>, void>>) const"
+    },
+    {
+      "address": "0x000000010017d404",
+      "symbol": "UM::CoreBarCardPCCtrlGroup::newConfigEditor()::'lambda'(std::__1::function<void (UM::BaseResult<void> const&)>, QString const&, QString const&, QPixmap, int)::operator()(std::__1::function<void (UM::BaseResult<void> const&)>, QString const&, QString const&, QPixmap, int) const"
+    },
+    {
+      "address": "0x000000010017602c",
+      "symbol": "UM::CoreBarCardMAMultiAction::newConfigEditor()::'lambda'(std::__1::function<void (UM::BaseResult<void> const&)>, QString const&, QString const&, QPixmap, int, nlohmann::json_abi_v3_11_3::basic_json<std::__1::map, std::__1::vector, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, bool, long long, unsigned long long, double, std::__1::allocator, nlohmann::json_abi_v3_11_3::adl_serializer, std::__1::vector<unsigned char, std::__1::allocator<unsigned char>>, void> const&)::operator()(std::__1::function<void (UM::BaseResult<void> const&)>, QString const&, QString const&, QPixmap, int, nlohmann::json_abi_v3_11_3::basic_json<std::__1::map, std::__1::vector, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, bool, long long, unsigned long long, double, std::__1::allocator, nlohmann::json_abi_v3_11_3::adl_serializer, std::__1::vector<unsigned char, std::__1::allocator<unsigned char>>, void> const&) const"
+    },
+    {
+      "address": "0x00000001000cf9d0",
+      "symbol": "UM::SceneAppCapabilityConfig::loadParams()::'lambda'(UM::BaseResult<nlohmann::json_abi_v3_11_3::basic_json<std::__1::map, std::__1::vector, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, bool, long long, unsigned long long, double, std::__1::allocator, nlohmann::json_abi_v3_11_3::adl_serializer, std::__1::vector<unsigned char, std::__1::allocator<unsigned char>>, void>> const&)::operator()(UM::BaseResult<nlohmann::json_abi_v3_11_3::basic_json<std::__1::map, std::__1::vector, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, bool, long long, unsigned long long, double, std::__1::allocator, nlohmann::json_abi_v3_11_3::adl_serializer, std::__1::vector<unsigned char, std::__1::allocator<unsigned char>>, void>> const&) const"
+    },
+    {
+      "address": "0x00000001000d67d0",
+      "symbol": "UM::SceneAppCapabilityConfig::loadActions(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&)::'lambda'(UM::BaseResult<nlohmann::json_abi_v3_11_3::basic_json<std::__1::map, std::__1::vector, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, bool, long long, unsigned long long, double, std::__1::allocator, nlohmann::json_abi_v3_11_3::adl_serializer, std::__1::vector<unsigned char, std::__1::allocator<unsigned char>>, void>> const&)::operator()(UM::BaseResult<nlohmann::json_abi_v3_11_3::basic_json<std::__1::map, std::__1::vector, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, bool, long long, unsigned long long, double, std::__1::allocator, nlohmann::json_abi_v3_11_3::adl_serializer, std::__1::vector<unsigned char, std::__1::allocator<unsigned char>>, void>> const&) const"
+    },
+    {
+      "address": "0x00000001001024a0",
+      "symbol": "UM::ModuleVivoCubeNetwork::configWifi()::'lambda'()::operator()() const::'lambda'(UM::BaseResult<void> const&)::operator()(UM::BaseResult<void> const&) const"
+    }
+  ]
+}

@@ -81,6 +81,11 @@ test('local server serves workspace and widget views, reports unconfigured sourc
   const base = `http://127.0.0.1:${app.address().port}`;
   assert.match(await (await fetch(base)).text(), /Ultra Craft/);
   assert.equal((await fetch(`${base}/widget?source=beszel`)).status, 200);
+  for (const path of ['/device', '/device-page.mjs', '/navigation.mjs', '/constants/navigation.mjs', '/management.css']) {
+    const asset = await fetch(base + path);
+    assert.equal(asset.status, 200, path);
+    assert.match(asset.headers.get('content-type'), path.endsWith('.mjs') ? /javascript/ : path.endsWith('.css') ? /css/ : /html/);
+  }
   const response = await fetch(`${base}/api/metrics`);
   const body = await response.json(); assert.deepEqual(body.sources.map(source => source.status), ['unconfigured', 'unconfigured']);
   assert.equal((await fetch(`${base}/.env`)).status, 404);

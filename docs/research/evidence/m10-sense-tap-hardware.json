@@ -1,0 +1,54 @@
+{
+  "date": "2026-11-09",
+  "firstPattern": {
+    "editorEvent": "mode1",
+    "wireMode": 0,
+    "target": "original profile",
+    "ownerObservation": "Calculator stayed visible after two taps about half a second apart",
+    "passed": false
+  },
+  "appToHomeReloadRetry": "Calculator remained visible after opening Calculator, returning Home and repeating the tap pattern",
+  "disableAndClearVerified": false,
+  "baselineRestored": true,
+  "baselineProjectAndPublicModulesRestored": true,
+  "temporaryProfileAndBindingRemoved": true,
+  "cleanupStage": "Normal deployment sent removed-scene cleanup before canonical disabled configuration; owner confirmed no profile switch",
+  "correctedActivationTest": {
+    "vendorReference": "https://hub.sanytron.com/news/ultrabarx-v1-0-1-0-released",
+    "gesture": "One tap, pause, two consecutive taps to activate; then assigned action rhythm",
+    "status": "owner confirmed original widgets returned",
+    "passed": true
+  },
+  "disableTest": "Owner confirmed Calculator stayed visible after app-to-Home reload and activation/action gestures",
+  "sensitivityCalibration": {
+    "baseline": 50,
+    "ownerObservationAtBaseline": "Hard taps required to enter tap mode",
+    "trial": null,
+    "trialReadbackVerified": true,
+    "physicalComparison": "Inconclusive; no scale direction or preferred change established",
+    "originalSettingBackedUp": true,
+    "ledObservation": "Owner reports green LED on first tap, double flash for double tap",
+    "trials": [
+      {
+        "value": 75,
+        "readbackVerified": true,
+        "ownerObservation": "Still needs hard taps; continue tuning"
+      },
+      {
+        "value": 25,
+        "readbackVerified": true,
+        "ownerObservation": "Cannot tell a difference"
+      }
+    ],
+    "finalValue": 50,
+    "originalSettingRestoredAndReadbackVerified": true
+  },
+  "disableVerified": true,
+  "clearLimitation": "Owner confirmed the original widgets and Dot Key after removal; no separate tap test against the deleted profile is possible",
+  "nearbyButtonVibration": {
+    "ownerFinding": "Dot Key buttons are close enough that pressing them triggers Sense Cube tap detection",
+    "interpretation": "Mechanical vibration explains LED activation; no evidence of button-event interception",
+    "controlledIsolationTestPerformed": false
+  },
+  "ownerConfirmedBaselineWidgetsAndDotKeyRestored": true
+}

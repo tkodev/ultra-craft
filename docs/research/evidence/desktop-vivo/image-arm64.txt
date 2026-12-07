@@ -1,0 +1,225 @@
+__ZN2UM20PixmapToLVGLBinUtils15pixmapToLVGLBinERK7QPixmap:
+00000001000fde48	sub	sp, sp, #0xa0
+00000001000fde4c	stp	x28, x27, [sp, #0x40]
+00000001000fde50	stp	x26, x25, [sp, #0x50]
+00000001000fde54	stp	x24, x23, [sp, #0x60]
+00000001000fde58	stp	x22, x21, [sp, #0x70]
+00000001000fde5c	stp	x20, x19, [sp, #0x80]
+00000001000fde60	stp	x29, x30, [sp, #0x90]
+00000001000fde64	add	x29, sp, #0x90
+00000001000fde68	mov	x19, x8
+00000001000fde6c	add	x8, sp, #0x10
+00000001000fde70	bl	0x1001f6c68 ; symbol stub for: __ZNK7QPixmap7toImageEv
+00000001000fde74	add	x0, sp, #0x10
+00000001000fde78	mov	w1, #0x11
+00000001000fde7c	mov	x2, #0x0
+00000001000fde80	bl	0x1001f5a14 ; symbol stub for: __ZN6QImage23convertToFormat_inplaceENS_6FormatE6QFlagsIN2Qt19ImageConversionFlagEE
+00000001000fde84	cbz	w0, 0x1000fdeac
+00000001000fde88	add	x0, sp, #0x28
+00000001000fde8c	bl	0x1001f5090 ; symbol stub for: __ZN12QPaintDeviceC2Ev
+00000001000fde90	adrp	x8, 469 ; 0x1002d2000
+00000001000fde94	ldr	x8, [x8, #0x518] ; literal pool symbol address: __ZTV6QImage
+00000001000fde98	add	x8, x8, #0x10
+00000001000fde9c	ldr	x9, [sp, #0x20]
+00000001000fdea0	stp	xzr, x8, [sp, #0x20]
+00000001000fdea4	str	x9, [sp, #0x38]
+00000001000fdea8	b	0x1000fdec0
+00000001000fdeac	add	x8, sp, #0x28
+00000001000fdeb0	add	x0, sp, #0x10
+00000001000fdeb4	mov	w1, #0x11
+00000001000fdeb8	mov	x2, #0x0
+00000001000fdebc	bl	0x1001f6b6c ; symbol stub for: __ZNK6QImage22convertToFormat_helperENS_6FormatE6QFlagsIN2Qt19ImageConversionFlagEE
+00000001000fdec0	add	x0, sp, #0x10
+00000001000fdec4	bl	0x1001f5a5c ; symbol stub for: __ZN6QImageD1Ev
+00000001000fdec8	add	x0, sp, #0x28
+00000001000fdecc	bl	0x1001f6b84 ; symbol stub for: __ZNK6QImage5widthEv
+00000001000fded0	str	w0, [sp, #0x4]
+00000001000fded4	add	x0, sp, #0x28
+00000001000fded8	bl	0x1001f6b90 ; symbol stub for: __ZNK6QImage6heightEv
+00000001000fdedc	mov	x21, x0
+00000001000fdee0	cmp	w0, #0x1
+00000001000fdee4	b.lt	0x1000fdf64
+00000001000fdee8	ldr	w8, [sp, #0x4]
+00000001000fdeec	cmp	w8, #0x0
+00000001000fdef0	b.le	0x1000fdf48
+00000001000fdef4	mov	w22, #0x0
+00000001000fdef8	mov	w23, w8
+00000001000fdefc	add	x0, sp, #0x28
+00000001000fdf00	mov	x1, x22
+00000001000fdf04	bl	0x1001f6b60 ; symbol stub for: __ZNK6QImage13constScanLineEi
+00000001000fdf08	add	x8, x0, #0x3
+00000001000fdf0c	mov	x9, x23
+00000001000fdf10	ldrb	w10, [x8]
+00000001000fdf14	cmp	w10, #0xff
+00000001000fdf18	b.ne	0x1000fdf38
+00000001000fdf1c	add	x8, x8, #0x4
+00000001000fdf20	subs	x9, x9, #0x1
+00000001000fdf24	b.ne	0x1000fdf10
+00000001000fdf28	add	w22, w22, #0x1
+00000001000fdf2c	cmp	w22, w21
+00000001000fdf30	b.lt	0x1000fdefc
+00000001000fdf34	b	0x1000fdf64
+00000001000fdf38	mov	w8, #0x3
+00000001000fdf3c	mov	w22, #0x1
+00000001000fdf40	mov	w23, #0x5
+00000001000fdf44	b	0x1000fdf70
+00000001000fdf48	mov	w22, #0x0
+00000001000fdf4c	add	x0, sp, #0x28
+00000001000fdf50	mov	x1, x22
+00000001000fdf54	bl	0x1001f6b60 ; symbol stub for: __ZNK6QImage13constScanLineEi
+00000001000fdf58	add	w22, w22, #0x1
+00000001000fdf5c	cmp	w21, w22
+00000001000fdf60	b.ne	0x1000fdf4c
+00000001000fdf64	mov	w22, #0x0
+00000001000fdf68	mov	w8, #0x2
+00000001000fdf6c	mov	w23, #0x4
+00000001000fdf70	stp	xzr, xzr, [sp, #0x10]
+00000001000fdf74	str	xzr, [sp, #0x20]
+00000001000fdf78	ldr	w9, [sp, #0x4]
+00000001000fdf7c	mul	w9, w21, w9
+00000001000fdf80	mul	w8, w9, w8
+00000001000fdf84	sxtw	x8, w8
+00000001000fdf88	bic	x1, x8, x8, asr #63
+00000001000fdf8c	add	x0, sp, #0x10
+00000001000fdf90	mov	w2, #0x1
+00000001000fdf94	bl	0x1001f4b38 ; symbol stub for: __ZN10QByteArray11reallocDataExN10QArrayData16AllocationOptionE
+00000001000fdf98	ldr	x8, [sp, #0x10]
+00000001000fdf9c	cbz	x8, 0x1000fdfb4
+00000001000fdfa0	ldr	x9, [x8, #0x8]
+00000001000fdfa4	cbz	x9, 0x1000fdfb4
+00000001000fdfa8	ldr	w9, [x8, #0x4]
+00000001000fdfac	orr	w9, w9, #0x1
+00000001000fdfb0	str	w9, [x8, #0x4]
+00000001000fdfb4	cmp	w21, #0x1
+00000001000fdfb8	b.lt	0x1000fe0e4
+00000001000fdfbc	ldr	w8, [sp, #0x4]
+00000001000fdfc0	cmp	w8, #0x0
+00000001000fdfc4	b.le	0x1000fe054
+00000001000fdfc8	mov	w24, w8
+00000001000fdfcc	tbz	w22, #0x0, 0x1000fe074
+00000001000fdfd0	mov	w22, #0x0
+00000001000fdfd4	add	x0, sp, #0x28
+00000001000fdfd8	mov	x1, x22
+00000001000fdfdc	bl	0x1001f6b60 ; symbol stub for: __ZNK6QImage13constScanLineEi
+00000001000fdfe0	add	x25, x0, #0x3
+00000001000fdfe4	mov	x26, x24
+00000001000fdfe8	ldurb	w8, [x25, #-0x3]
+00000001000fdfec	ldurb	w28, [x25, #-0x2]
+00000001000fdff0	lsr	w9, w28, #2
+00000001000fdff4	ldurb	w20, [x25, #-0x1]
+00000001000fdff8	ldrb	w27, [x25]
+00000001000fdffc	lsl	w8, w8, #8
+00000001000fe000	and	w8, w8, #0xf800
+00000001000fe004	bfi	w8, w9, #5, #6
+00000001000fe008	sbfx	w1, w8, #8, #8
+00000001000fe00c	add	x0, sp, #0x10
+00000001000fe010	bl	0x1001f4b68 ; symbol stub for: __ZN10QByteArray6appendEc
+00000001000fe014	lsl	w8, w28, #3
+00000001000fe018	and	w8, w8, #0x7e0
+00000001000fe01c	orr	w8, w8, w20, lsr #3
+00000001000fe020	sxtb	w1, w8
+00000001000fe024	add	x0, sp, #0x10
+00000001000fe028	bl	0x1001f4b68 ; symbol stub for: __ZN10QByteArray6appendEc
+00000001000fe02c	sxtb	w1, w27
+00000001000fe030	add	x0, sp, #0x10
+00000001000fe034	bl	0x1001f4b68 ; symbol stub for: __ZN10QByteArray6appendEc
+00000001000fe038	add	x25, x25, #0x4
+00000001000fe03c	subs	x26, x26, #0x1
+00000001000fe040	b.ne	0x1000fdfe8
+00000001000fe044	add	w22, w22, #0x1
+00000001000fe048	cmp	w22, w21
+00000001000fe04c	b.ne	0x1000fdfd4
+00000001000fe050	b	0x1000fe0e4
+00000001000fe054	mov	w22, #0x0
+00000001000fe058	add	x0, sp, #0x28
+00000001000fe05c	mov	x1, x22
+00000001000fe060	bl	0x1001f6b60 ; symbol stub for: __ZNK6QImage13constScanLineEi
+00000001000fe064	add	w22, w22, #0x1
+00000001000fe068	cmp	w21, w22
+00000001000fe06c	b.ne	0x1000fe058
+00000001000fe070	b	0x1000fe0e4
+00000001000fe074	mov	w22, #0x0
+00000001000fe078	add	x0, sp, #0x28
+00000001000fe07c	mov	x1, x22
+00000001000fe080	bl	0x1001f6b60 ; symbol stub for: __ZNK6QImage13constScanLineEi
+00000001000fe084	add	x25, x0, #0x2
+00000001000fe088	mov	x26, x24
+00000001000fe08c	ldurb	w8, [x25, #-0x2]
+00000001000fe090	ldurb	w20, [x25, #-0x1]
+00000001000fe094	lsr	w9, w20, #2
+00000001000fe098	ldrb	w27, [x25]
+00000001000fe09c	lsl	w8, w8, #8
+00000001000fe0a0	and	w8, w8, #0xf800
+00000001000fe0a4	bfi	w8, w9, #5, #6
+00000001000fe0a8	sbfx	w1, w8, #8, #8
+00000001000fe0ac	add	x0, sp, #0x10
+00000001000fe0b0	bl	0x1001f4b68 ; symbol stub for: __ZN10QByteArray6appendEc
+00000001000fe0b4	lsl	w8, w20, #3
+00000001000fe0b8	and	w8, w8, #0x7e0
+00000001000fe0bc	orr	w8, w8, w27, lsr #3
+00000001000fe0c0	sxtb	w1, w8
+00000001000fe0c4	add	x0, sp, #0x10
+00000001000fe0c8	bl	0x1001f4b68 ; symbol stub for: __ZN10QByteArray6appendEc
+00000001000fe0cc	add	x25, x25, #0x4
+00000001000fe0d0	subs	x26, x26, #0x1
+00000001000fe0d4	b.ne	0x1000fe08c
+00000001000fe0d8	add	w22, w22, #0x1
+00000001000fe0dc	cmp	w22, w21
+00000001000fe0e0	b.ne	0x1000fe078
+00000001000fe0e4	ldr	w8, [sp, #0x20]
+00000001000fe0e8	ldr	w9, [sp, #0x4]
+00000001000fe0ec	bfi	w23, w9, #10, #11
+00000001000fe0f0	bfi	w23, w21, #21, #11
+00000001000fe0f4	stp	w23, w8, [sp, #0x8]
+00000001000fe0f8	stp	xzr, xzr, [x19, #0x8]
+00000001000fe0fc	str	xzr, [x19]
+00000001000fe100	add	w1, w8, #0x8
+00000001000fe104	mov	x0, x19
+00000001000fe108	mov	w2, #0x1
+00000001000fe10c	bl	0x1001f4b38 ; symbol stub for: __ZN10QByteArray11reallocDataExN10QArrayData16AllocationOptionE
+00000001000fe110	ldr	x8, [x19]
+00000001000fe114	cbz	x8, 0x1000fe12c
+00000001000fe118	ldr	x9, [x8, #0x8]
+00000001000fe11c	cbz	x9, 0x1000fe12c
+00000001000fe120	ldr	w9, [x8, #0x4]
+00000001000fe124	orr	w9, w9, #0x1
+00000001000fe128	str	w9, [x8, #0x4]
+00000001000fe12c	ldr	x1, [x19, #0x10]
+00000001000fe130	add	x3, sp, #0x8
+00000001000fe134	mov	x0, x19
+00000001000fe138	mov	w2, #0x4
+00000001000fe13c	bl	0x1001f4b74 ; symbol stub for: __ZN10QByteArray6insertEx14QByteArrayView
+00000001000fe140	ldr	x1, [x19, #0x10]
+00000001000fe144	add	x3, sp, #0xc
+00000001000fe148	mov	x0, x19
+00000001000fe14c	mov	w2, #0x4
+00000001000fe150	bl	0x1001f4b74 ; symbol stub for: __ZN10QByteArray6insertEx14QByteArrayView
+00000001000fe154	add	x1, sp, #0x10
+00000001000fe158	mov	x0, x19
+00000001000fe15c	bl	0x1001f4b5c ; symbol stub for: __ZN10QByteArray6appendERKS_
+00000001000fe160	ldr	x8, [sp, #0x10]
+00000001000fe164	cbz	x8, 0x1000fe188
+00000001000fe168	mov	w9, #-0x1
+00000001000fe16c	ldaddal	w9, w8, [x8]
+00000001000fe170	cmp	w8, #0x1
+00000001000fe174	b.ne	0x1000fe188
+00000001000fe178	ldr	x0, [sp, #0x10]
+00000001000fe17c	mov	w1, #0x1
+00000001000fe180	mov	w2, #0x8
+00000001000fe184	bl	0x1001f4acc ; symbol stub for: __ZN10QArrayData10deallocateEPS_xx
+00000001000fe188	add	x0, sp, #0x28
+00000001000fe18c	bl	0x1001f5a5c ; symbol stub for: __ZN6QImageD1Ev
+00000001000fe190	ldp	x29, x30, [sp, #0x90]
+00000001000fe194	ldp	x20, x19, [sp, #0x80]
+00000001000fe198	ldp	x22, x21, [sp, #0x70]
+00000001000fe19c	ldp	x24, x23, [sp, #0x60]
+00000001000fe1a0	ldp	x26, x25, [sp, #0x50]
+00000001000fe1a4	ldp	x28, x27, [sp, #0x40]
+00000001000fe1a8	add	sp, sp, #0xa0
+00000001000fe1ac	ret
+00000001000fe1b0	mov	x20, x0
+00000001000fe1b4	b	0x1000fe234
+00000001000fe1b8	b	0x1000fe208
+00000001000fe1bc	mov	x20, x0
+00000001000fe1c0	b	0x1000fe234
+00000001000fe1c4	mov	x20, x0

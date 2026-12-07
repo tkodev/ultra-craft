@@ -1,0 +1,97 @@
+{
+  "date": "2026-11-07",
+  "milestone": "M4",
+  "status": "complete for current hardware and supported controls",
+  "automatedTests": 101,
+  "hardware": {
+    "firmware": "LineOS 1.0.9(9)",
+    "senseCube": {
+      "property": {
+        "deviceId": 15,
+        "propertyId": 1
+      },
+      "sequence": [
+        50,
+        51,
+        50
+      ],
+      "freshSessionVerified": true,
+      "physicalSensitivityCalibration": false,
+      "writeAckQuirk": "QLinkProduct invokes onSuccess(propertyId, propertyId); exact-address readback remains mandatory",
+      "initialAttempts": "Two strict-ack failures recovered to 50 before bounded compatibility fix"
+    },
+    "corebarDefault": {
+      "calculatorProfileVisible": true,
+      "fourWidgetRestoreVisible": true
+    },
+    "dotKey": {
+      "targetEditDeployed": true,
+      "originalTargetRestored": true,
+      "physicalButtonActivation": "Owner confirmed Button 1 switched from the original widgets to Calculator during the follow-up test"
+    },
+    "screensaver": {
+      "baselineReadable": true,
+      "initialBaseline": {
+        "featureEnabled": false,
+        "lockTime": "NEVER",
+        "ver": 0
+      },
+      "selectedPackage": "com.whale.screensaver",
+      "downloadAutoApplied": true,
+      "tested": {
+        "featureEnabled": true,
+        "lockTime": "TIME_30S"
+      },
+      "freshSessionVerified": true,
+      "ownerConfirmedVisibleActivation": true,
+      "restored": {
+        "featureEnabled": false,
+        "lockTime": "NEVER",
+        "ver": 1,
+        "uri": "whale",
+        "packageName": "com.whale.screensaver"
+      },
+      "fullBaselineEqualityVerified": true,
+      "ownerConfirmedStaysOffAfterIdle": true,
+      "exactElapsedTimingMeasured": false
+    }
+  },
+  "finalState": {
+    "profiles": 1,
+    "widgets": [
+      "TIME",
+      "SENSE_CUBE",
+      "SENSE_CUBE_AUDIO",
+      "SENSE_CUBE_RADAR"
+    ],
+    "modulesOnline": 2,
+    "sensitivity": 50,
+    "dirty": false,
+    "websitePackRetained": true,
+    "websiteRuntimeEnabled": false,
+    "ownerConfirmedFourWidgetsAndDotKey": true,
+    "screensaverEnabled": false
+  },
+  "camera": {
+    "device": "Logitech StreamCam",
+    "audioCaptured": false,
+    "images": [
+      {
+        "path": "artifacts/m4/camera-before.jpg",
+        "sha256": "5d2aaaf83c06fbd182f7c14486d086c0d74f830927de6f2f6cbe1aad4de6dd21"
+      },
+      {
+        "path": "artifacts/m4/camera-calculator.jpg",
+        "sha256": "99119ecf50a6681880cc0f385d48c4e29ae9b136f6a39c88b1f50bdc3fd21082"
+      },
+      {
+        "path": "artifacts/m4/camera-restored.jpg",
+        "sha256": "6297d85cccc710c445941caa264e05998d6047170b2ecedd6c258795888091b1"
+      }
+    ]
+  },
+  "constraints": [
+    "Local repository only; no commits or pushes",
+    "Owner returned for Dot Key and screensaver validation"
+  ]
+}

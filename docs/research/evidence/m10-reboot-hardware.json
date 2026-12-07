@@ -1,0 +1,18 @@
+{
+  "date": "2026-11-09",
+  "action": 20100,
+  "userApproved": true,
+  "attempts": 1,
+  "acknowledged": true,
+  "offlineObserved": true,
+  "reconnectedAndAuthenticated": true,
+  "firmware": "1.0.9(9)",
+  "profileLabelsMatched": true,
+  "dotKeyAndSenseCubeOnline": true,
+  "sensitivity": 50,
+  "screensaverEnabled": false,
+  "homeAssistantHttpRecovered": true,
+  "factoryResetSent": false,
+  "publicRestartEndpointImplemented": true,
+  "publicRestartEndpointValidation": "HTTP/DOM/service tests; no additional physical reboot"
+}

@@ -27,6 +27,7 @@ export async function loadSavedConnections(config, file = connectionsFile) {
 export function createConnections(config, { stateFile = connectionsFile, ...dependencies } = {}) {
   let settings = { truenas: config.truenas, beszel: config.beszel }, sources, stopTrueNAS, pollBeszel;
   let saving = Promise.resolve();
+  let telemetryGeneration=0;const systemSources=new Map();
   const fetchImpl = dependencies.fetchImpl ?? fetch;
   sources = [];
   function start(kind) {
@@ -36,6 +37,7 @@ export function createConnections(config, { stateFile = connectionsFile, ...depe
       stopTrueNAS = startTrueNAS(sources[0], settings.truenas, dependencies);
     }
     if (!kind || kind === 'beszel') {
+      telemetryGeneration++;systemSources.clear();
       sources[1] = createSource('beszel', settings.beszel.name, Boolean(settings.beszel.url && settings.beszel.token && settings.beszel.systemId), 180000);
       pollBeszel = createBeszelPoller(sources[1], settings.beszel, dependencies);
     }
@@ -78,6 +80,22 @@ export function createConnections(config, { stateFile = connectionsFile, ...depe
       const result = await response.json();
       if (typeof result.token !== 'string' || !result.token || result.token.length > 16384) throw new Error('Beszel returned an invalid session');
       return update('beszel', { ...next, token: result.token });
+    },
+    async beszelSystemMetrics({systemId,sensor=''}={}) {
+      if(typeof systemId!=='string'||!/^[a-zA-Z0-9]{1,64}$/.test(systemId)||typeof sensor!=='string'||sensor.length>200)throw Error('Invalid Beszel system selection');
+      if(!settings.beszel.url||!settings.beszel.token)throw Error('Sign in to Beszel first');
+      const generation=telemetryGeneration;
+      let entry=systemSources.get(systemId);
+      if(!entry){
+        if(systemSources.size>=32)throw Error('Too many active Beszel systems; reconnect to clear cached selections');
+        const source=createSource('beszel',systemId,true,180000);
+        entry={source,poll:createBeszelPoller(source,{...settings.beszel,systemId,sensor:''},dependencies)};
+        systemSources.set(systemId,entry);
+      }
+      await entry.poll();
+      if(generation!==telemetryGeneration)throw Error('Beszel connection changed; refresh the widget');
+      const result=snapshot(entry.source,dependencies.now?.()??Date.now());
+      return {...result,systemId,sensor,temperature:sensor&&Object.hasOwn(result.sensors,sensor)?result.sensors[sensor]:null};
     },
     async beszelSystems() {
       if (!settings.beszel.url || !settings.beszel.token) throw new Error('Sign in to Beszel first');

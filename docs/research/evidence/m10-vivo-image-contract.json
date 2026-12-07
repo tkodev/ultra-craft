@@ -1,0 +1,97 @@
+{
+  "date": "2026-11-10",
+  "method": "Ordinary retained desktop disassembly inspection, not new REA output or runtime capture",
+  "desktopVersion": "1.0.1.0",
+  "desktopSha256": "ea6b297b39b3c627e3a6aa8100b60a0f657eb5bed65d1d2bd54812541bc6babd",
+  "assemblySha256": "fda8944a4d9bfa488110a02ed7f82d60972692941d66576363fc407a3632e316",
+  "qtEnumSource": "https://raw.githubusercontent.com/qt/qtbase/v6.5.3/src/gui/image/qimage.h",
+  "symbols": {
+    "arm64": "0x1000fde48",
+    "x86_64": "0x100102280"
+  },
+  "format": {
+    "input": "tightly packed unpremultiplied RGBA8888",
+    "opaqueColorFormat": 4,
+    "alphaColorFormat": 5,
+    "header": "little-endian uint32: cf | width << 10 | height << 21; then little-endian uint32 payload length",
+    "pixels": "big-endian RGB565, optional following alpha byte for every pixel if any alpha is not 255",
+    "rowOrder": "top to bottom, left to right"
+  },
+  "retained": [
+    {
+      "path": "docs/research/evidence/desktop-vivo/image-arm64.txt",
+      "sha256": "dcb243a8b614c422109f6013eb62819c0a36341d8e11e6f11a67dc5edd12ce20",
+      "sourceLines": [
+        820266,
+        820490
+      ]
+    },
+    {
+      "path": "docs/research/evidence/desktop-vivo/image-x86_64.txt",
+      "sha256": "6e87027822c73250afe54262bea45aebb3ebaa3afe9a69f93824d7b52693f8a5",
+      "sourceLines": [
+        273117,
+        273365
+      ]
+    },
+    {
+      "path": "docs/research/evidence/desktop-vivo/button-resources-arm64.txt",
+      "sha256": "6ed739499a526aea4a1da00488b0a7fda0f4c5b4b4acea2051db846c8cbbc683",
+      "sourceLines": [
+        819658,
+        819855
+      ]
+    },
+    {
+      "path": "docs/research/evidence/desktop-vivo/archive-config-arm64.txt",
+      "sha256": "7ce71d9ed686582cad8e8ef70699571d81fe7d37473b47512c258eccac54cbf7",
+      "sourceLines": [
+        818061,
+        818290
+      ]
+    },
+    {
+      "path": "docs/research/evidence/desktop-vivo/archive-write-arm64.txt",
+      "sha256": "72b6900442c856f510fdfa45b7e27e605428714e402828ced56b05adda494169",
+      "sourceLines": [
+        818780,
+        818890
+      ]
+    },
+    {
+      "path": "docs/research/evidence/desktop-vivo/archive-tar-arm64.txt",
+      "sha256": "979cefa0cb116195036e5d5efe7a5d69de5c91b545e6fb1549e693f30d9bf6b2",
+      "sourceLines": [
+        820522,
+        820575
+      ]
+    },
+    {
+      "path": "docs/research/evidence/desktop-vivo/archive-visitor-arm64.txt",
+      "sha256": "7ea4bfc676080aee7889dbba42585ac7f20b08875812db900eca37cd3e48d893",
+      "sourceLines": [
+        821020,
+        821265
+      ]
+    }
+  ],
+  "limits": [
+    "Golden byte vectors derive from inspected instructions; converter was not invoked inside desktop process",
+    "Saved PNG state decoding implemented; fresh desktop scaling/rendering equivalence unverified",
+    "No tgz upload, network change, physical Vivo validation or firmware operations",
+    "1 MiB resource cap and 2 MiB decoded-state cap are conservative implementation policies, not measured firmware capacity",
+    "Gateway acknowledgement and online state do not establish complete configuration readback or rollback"
+  ],
+  "archive": {
+    "config": "Root config.json contains projected dataConfig only",
+    "resources": "com_res<widgetId>/default.bin and pressed.bin",
+    "compression": "ustar then gzip; no enclosing config directory",
+    "extraConfig": "Preserve netConfig separately beside projected dataConfig; never include credentials in archive/review"
+  },
+  "implementation": {
+    "png": "Non-interlaced 8-bit RGB/RGBA, all five row filters, CRC validation",
+    "replacement": "Same-product/same-mode CAN with no extra config; stable module ID and known serial references preserved; unknown serial occurrences rejected",
+    "publicUI": "Settings Module preparation; disposable project copy; sanitized candidate diff and downloadable config.tgz; explicitly unapplied",
+    "hardwareRequests": 0
+  }
+}

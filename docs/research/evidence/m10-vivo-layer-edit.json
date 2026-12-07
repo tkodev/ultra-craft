@@ -1,0 +1,20 @@
+{
+  "date": "2026-11-11",
+  "scope": "Disposable Vivo layer candidates for offline archive preparation",
+  "contract": {
+    "source": "docs/research/module-controls.md#vivo-cube-layer-and-asset-projection",
+    "desktopVersion": "UltraWorkspace 1.0.1.0",
+    "createNewLayerArm64": "0x100113b28",
+    "setDefaultLayerArm64": "0x1001157cc",
+    "profileBindingSerializerArm64": "0x100134dc4",
+    "evidenceType": "Previously retained static disassembly; no new runtime capture"
+  },
+  "implemented": ["Add empty layer within six-layer limit", "Choose default layer", "Reorder while preserving IDs", "Remove nondefault layer only when conservative reference scan is clear", "Transactional rollback", "Candidate archive reflects edits without active-project mutation"],
+  "validation": {
+    "passed": 26,
+    "command": "node --test public/module-preparation.test.mjs src/server/native-module-preparation.test.mjs src/server/native-vivo-*.test.mjs src/server/native-gateway.test.mjs",
+    "hardwareRequests": 0
+  },
+  "remaining": ["Fresh button image authoring", "Bound-widget cleanup", "Persist/apply layer editing", "Fresh module add/remove", "Recoverable gateway and Vivo upload", "Wireless reverse pairing", "OTA", "Physical Vivo acceptance"],
+  "limits": ["Reference scan conservatively rejects possible numeric collisions", "Names remain editor-only metadata and are not part of the firmware archive projection", "This does not finish M10"]
+}

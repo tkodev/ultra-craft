@@ -1,0 +1,51 @@
+{
+  "date": "2026-11-07",
+  "status": "complete-for-calculator-and-supported-website-buttons",
+  "catalogs": {
+    "app": "POST /api/v1/base-service/pub/apps/100/fetchListV2",
+    "plugin": "GET /api/v1/base-service/pub/plugin/page?pi=1&ps=20&keyword="
+  },
+  "downloads": {
+    "calculator": {
+      "version": "1.0.2",
+      "bytes": 6105632,
+      "sha256Verified": true
+    },
+    "website": {
+      "version": "v1.0.0",
+      "bytes": 165355,
+      "sha256Verified": true
+    }
+  },
+  "install": {
+    "package": "com.ultrabar.calculator",
+    "terminalInstalledEvent": true,
+    "freshConnectionVersionMatch": true,
+    "installedPackageSetUnchanged": true,
+    "deviceDownloadHashAttested": false,
+    "ownerConfirmedCalculatorOpens": true
+  },
+  "plugin": {
+    "registered": true,
+    "googlePlacementDeployed": true,
+    "runtimeEnabled": false,
+    "physicalTapVerified": true,
+    "heartbeatAdded": true,
+    "defaultBrowserHandler": "Choosy",
+    "ownerConfirmedResult": "Choosy selection dialog opens",
+    "widgetTitle": "Google",
+    "iconScaleTrial": 60,
+    "iconFitVerified": true,
+    "requestedIconScale": 60,
+    "iconScale": 60
+  },
+  "currentHardware": "Verified four-widget baseline reapplied; Calculator and Google test placements removed",
+  "automatedTests": 75,
+  "recovery": {
+    "payloadMatchesVerifiedFourWidgetBaseline": true,
+    "profileLabelsVerifiedAfterReconnect": true,
+    "websitePackRetained": true,
+    "physicalConfirmation": true,
+    "ownerConfirmation": "Everything is restored and working"
+  }
+}

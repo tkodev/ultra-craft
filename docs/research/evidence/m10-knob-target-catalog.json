@@ -1,0 +1,14 @@
+{
+  "date": "2026-11-09",
+  "httpStatus": 200,
+  "loaded": true,
+  "targetCount": 15,
+  "types": [
+    "LIGHT_HS_TEMP"
+  ],
+  "phase": "ready",
+  "dirty": false,
+  "hardwareOperated": false,
+  "physicalKnobAvailable": false,
+  "tests": 320
+}

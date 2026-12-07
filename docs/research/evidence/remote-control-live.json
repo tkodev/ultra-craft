@@ -1,0 +1,62 @@
+{
+  "date": "2026-11-10",
+  "ownerActions": [
+    "Opened native Settings by holding notification gear",
+    "Unlocked Developer options by tapping Build number",
+    "Enabled Wi-Fi ADB"
+  ],
+  "adb": {
+    "connected": true,
+    "model": "CB01",
+    "android": "10",
+    "display": [
+      1424,
+      280
+    ],
+    "mdns": "_adb._tcp"
+  },
+  "verified": [
+    "Native screen capture",
+    "Swipe opens notification panel",
+    "Tap opens Task Manager",
+    "Tap opens Settings",
+    "scrcpy software H264 video"
+  ],
+  "video": {
+    "encoder": "c2.android.avc.encoder",
+    "durationSeconds": 12.716411,
+    "frames": 59,
+    "width": 1424,
+    "height": 280
+  },
+  "limits": [
+    "Default Allwinner encoder stalled",
+    "Forced-forward necessity not isolated",
+    "scrcpy mouse injection not separately tested; ADB input works",
+    "Reboot persistence not tested",
+    "30710 profile read still times out",
+    "Profile95 baseline recovery pending"
+  ],
+  "artifacts": [
+    {
+      "path": "artifacts/remote-control/live/adb-settings.png",
+      "sha256": "18a00937f81584ea103e91082f40de96448e43b5d080ff0f933c8a39471777ca"
+    },
+    {
+      "path": "artifacts/remote-control/live/adb-panel.png",
+      "sha256": "daf9e3274d24e73f6a349d0c8e57c09092f7be8d1041a175615216a9efd1ec66"
+    },
+    {
+      "path": "artifacts/remote-control/live/adb-after-tap.png",
+      "sha256": "2f7eb3cb796e05f5cfbe7d165133b74175e1c5d00e8699ce0cbe05c5676cb576"
+    },
+    {
+      "path": "artifacts/remote-control/live/adb-settings-tap.png",
+      "sha256": "f37695eabe76bde4077c668f7251ac919d00dfc608fa986db807fe9b840f3a37"
+    },
+    {
+      "path": "artifacts/remote-control/live/control-check.mp4",
+      "sha256": "0edf7169fbeb25c6a4ceea506197f0c79308183f5207975718e0f5e2eec88500"
+    }
+  ]
+}

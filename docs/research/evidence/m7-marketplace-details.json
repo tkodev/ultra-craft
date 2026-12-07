@@ -1,0 +1,30 @@
+{
+  "date": "2026-11-09",
+  "catalogSource": "Existing UltraWorkspace vendor endpoints",
+  "liveAppRecords": 15,
+  "livePluginRecords": 9,
+  "validatedAppIcons": 15,
+  "validatedPluginIcons": 9,
+  "validatedPluginPreviews": 9,
+  "imageFailures": 0,
+  "fields": [
+    "name",
+    "description",
+    "version",
+    "author when provided",
+    "official marker when provided",
+    "app changeLog when provided",
+    "icon",
+    "plugin previews"
+  ],
+  "mediaLimits": {
+    "bytes": 524288,
+    "width": 2048,
+    "height": 2048,
+    "format": "PNG",
+    "redirects": false,
+    "concurrentRequests": 8,
+    "cachedImages": 32
+  },
+  "noDeviceWrites": true
+}

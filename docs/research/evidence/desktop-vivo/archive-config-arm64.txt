@@ -1,0 +1,230 @@
+__ZN2UM20ProjectModuleUseCase24buildVivoCubeExtraConfigERNS_19ProjectDbModuleBeanEbR7QString:
+00000001000fbbe8	stp	x28, x27, [sp, #-0x60]!
+00000001000fbbec	stp	x26, x25, [sp, #0x10]
+00000001000fbbf0	stp	x24, x23, [sp, #0x20]
+00000001000fbbf4	stp	x22, x21, [sp, #0x30]
+00000001000fbbf8	stp	x20, x19, [sp, #0x40]
+00000001000fbbfc	stp	x29, x30, [sp, #0x50]
+00000001000fbc00	add	x29, sp, #0x50
+00000001000fbc04	sub	sp, sp, #0x2b0
+00000001000fbc08	str	w2, [sp, #0x54]
+00000001000fbc0c	str	x0, [sp, #0x78]
+00000001000fbc10	mov	x24, x8
+00000001000fbc14	ldr	x8, [x1, #0xb8]
+00000001000fbc18	mov	w9, #0x3
+00000001000fbc1c	movk	w9, #0x1000, lsl #16
+00000001000fbc20	cmp	x8, x9
+00000001000fbc24	b.ne	0x1000fbd18
+00000001000fbc28	mov	x25, x3
+00000001000fbc2c	mov	x26, x1
+00000001000fbc30	sub	x0, x29, #0x70
+00000001000fbc34	mov	x1, #0x0
+00000001000fbc38	mov	x2, #0x0
+00000001000fbc3c	mov	w3, #0x0
+00000001000fbc40	mov	w4, #0x1
+00000001000fbc44	bl	__ZN8nlohmann16json_abi_v3_11_310basic_jsonINSt3__13mapENS2_6vectorENS2_12basic_stringIcNS2_11char_traitsIcEENS2_9allocatorIcEEEEbxydS8_NS0_14adl_serializerENS4_IhNS8_IhEEEEvEC2ESt16initializer_listINS0_6detail8json_refISE_EEEbNSG_7value_tE
+00000001000fbc48	mov	x20, x26
+00000001000fbc4c	ldrb	w8, [x20, #0x90]!
+00000001000fbc50	sturb	wzr, [x29, #-0x80]
+00000001000fbc54	stur	xzr, [x29, #-0x78]
+00000001000fbc58	cmp	w8, #0x1
+00000001000fbc5c	b.ne	0x1000fbd58
+00000001000fbc60	ldr	x21, [x26, #0x98]
+00000001000fbc64	ldr	x23, [x21, #0x8]!
+00000001000fbc68	cbz	x23, 0x1000fbcb8
+00000001000fbc6c	adrp	x19, 454 ; 0x1002c1000
+00000001000fbc70	add	x19, x19, #0x52e ; literal pool for: "netConfig"
+00000001000fbc74	mov	x22, x21
+00000001000fbc78	add	x0, x23, #0x20
+00000001000fbc7c	mov	x1, x19
+00000001000fbc80	bl	0x1001f6fbc ; symbol stub for: __ZNKSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE7compareEPKc
+00000001000fbc84	cmp	w0, #0x0
+00000001000fbc88	csel	x22, x22, x23, lt
+00000001000fbc8c	lsr	w8, w0, #31
+00000001000fbc90	ldr	x23, [x23, w8, uxtw #3]
+00000001000fbc94	cbnz	x23, 0x1000fbc78
+00000001000fbc98	cmp	x22, x21
+00000001000fbc9c	b.eq	0x1000fbcb8
+00000001000fbca0	add	x0, x22, #0x20
+00000001000fbca4	adrp	x1, 454 ; 0x1002c1000
+00000001000fbca8	add	x1, x1, #0x52e ; literal pool for: "netConfig"
+00000001000fbcac	bl	0x1001f6fbc ; symbol stub for: __ZNKSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE7compareEPKc
+00000001000fbcb0	cmp	w0, #0x1
+00000001000fbcb4	b.lt	0x1000fbcbc
+00000001000fbcb8	mov	x22, x21
+00000001000fbcbc	ldr	x8, [x26, #0x98]
+00000001000fbcc0	add	x8, x8, #0x8
+00000001000fbcc4	cmp	x22, x8
+00000001000fbcc8	b.eq	0x1000fbd58
+00000001000fbccc	adrp	x1, 454 ; 0x1002c1000
+00000001000fbcd0	add	x1, x1, #0x52e ; literal pool for: "netConfig"
+00000001000fbcd4	mov	x0, x20
+00000001000fbcd8	bl	__ZNK8nlohmann16json_abi_v3_11_310basic_jsonINSt3__13mapENS2_6vectorENS2_12basic_stringIcNS2_11char_traitsIcEENS2_9allocatorIcEEEEbxydS8_NS0_14adl_serializerENS4_IhNS8_IhEEEEvE2atIRA10_KcLi0EEERKSE_OT_
+00000001000fbcdc	mov	x1, x0
+00000001000fbce0	sub	x19, x29, #0xb0
+00000001000fbce4	sub	x0, x29, #0xb0
+00000001000fbce8	bl	__ZN8nlohmann16json_abi_v3_11_310basic_jsonINSt3__13mapENS2_6vectorENS2_12basic_stringIcNS2_11char_traitsIcEENS2_9allocatorIcEEEEbxydS8_NS0_14adl_serializerENS4_IhNS8_IhEEEEvEC2ERKSE_
+00000001000fbcec	ldurb	w1, [x29, #-0x80]
+00000001000fbcf0	ldurb	w8, [x29, #-0xb0]
+00000001000fbcf4	sturb	w8, [x29, #-0x80]
+00000001000fbcf8	sturb	w1, [x29, #-0xb0]
+00000001000fbcfc	add	x0, x19, #0x8
+00000001000fbd00	ldur	x8, [x29, #-0x78]
+00000001000fbd04	ldur	x9, [x29, #-0xa8]
+00000001000fbd08	stur	x9, [x29, #-0x78]
+00000001000fbd0c	stur	x8, [x29, #-0xa8]
+00000001000fbd10	bl	__ZN8nlohmann16json_abi_v3_11_310basic_jsonINSt3__13mapENS2_6vectorENS2_12basic_stringIcNS2_11char_traitsIcEENS2_9allocatorIcEEEEbxydS8_NS0_14adl_serializerENS4_IhNS8_IhEEEEvE10json_value7destroyENS0_6detail7value_tE
+00000001000fbd14	b	0x1000fbe08
+00000001000fbd18	adrp	x1, 448 ; 0x1002bb000
+00000001000fbd1c	add	x1, x1, #0x958 ; literal pool for: ""
+00000001000fbd20	add	x8, sp, #0xe0
+00000001000fbd24	mov	x0, #0x0
+00000001000fbd28	bl	0x1001f5e7c ; symbol stub for: __ZN7QString8fromUtf8E14QByteArrayView
+00000001000fbd2c	ldr	q0, [sp, #0xe0]
+00000001000fbd30	ldr	x8, [sp, #0xf0]
+00000001000fbd34	mov	w9, #0x3e9
+00000001000fbd38	adrp	x10, 451 ; 0x1002be000
+00000001000fbd3c	add	x10, x10, #0x732 ; literal pool for: "Logic error"
+00000001000fbd40	stp	x9, x10, [x24]
+00000001000fbd44	strb	wzr, [x24, #0x10]
+00000001000fbd48	strb	wzr, [x24, #0x20]
+00000001000fbd4c	stur	q0, [x24, #0x28]
+00000001000fbd50	str	x8, [x24, #0x38]
+00000001000fbd54	b	0x1000fc00c
+00000001000fbd58	stp	xzr, xzr, [x29, #-0x90]
+00000001000fbd5c	adrp	x1, 448 ; 0x1002bb000
+00000001000fbd60	add	x1, x1, #0x958 ; literal pool for: ""
+00000001000fbd64	sub	x21, x29, #0x90
+00000001000fbd68	sub	x0, x29, #0x90
+00000001000fbd6c	bl	__ZN8nlohmann16json_abi_v3_11_36detail20external_constructorILNS1_7value_tE3EE9constructINS0_10basic_jsonINSt3__13mapENS7_6vectorENS7_12basic_stringIcNS7_11char_traitsIcEENS7_9allocatorIcEEEEbxydSD_NS0_14adl_serializerENS9_IhNSD_IhEEEEvEEA1_cLi0EEEvRT_RKT0_
+00000001000fbd70	adrp	x1, 454 ; 0x1002c1000
+00000001000fbd74	add	x1, x1, #0x520 ; literal pool for: "ssid"
+00000001000fbd78	sub	x0, x29, #0x80
+00000001000fbd7c	bl	__ZN8nlohmann16json_abi_v3_11_310basic_jsonINSt3__13mapENS2_6vectorENS2_12basic_stringIcNS2_11char_traitsIcEENS2_9allocatorIcEEEEbxydS8_NS0_14adl_serializerENS4_IhNS8_IhEEEEvEixIKcEERSE_PT_
+00000001000fbd80	ldrb	w1, [x0]
+00000001000fbd84	ldurb	w8, [x29, #-0x90]
+00000001000fbd88	strb	w8, [x0]
+00000001000fbd8c	sturb	w1, [x29, #-0x90]
+00000001000fbd90	sub	x8, x29, #0x90
+00000001000fbd94	add	x8, x8, #0x8
+00000001000fbd98	ldr	x9, [x0, #0x8]
+00000001000fbd9c	ldur	x10, [x29, #-0x88]
+00000001000fbda0	str	x10, [x0, #0x8]
+00000001000fbda4	stur	x9, [x29, #-0x88]
+00000001000fbda8	mov	x0, x8
+00000001000fbdac	bl	__ZN8nlohmann16json_abi_v3_11_310basic_jsonINSt3__13mapENS2_6vectorENS2_12basic_stringIcNS2_11char_traitsIcEENS2_9allocatorIcEEEEbxydS8_NS0_14adl_serializerENS4_IhNS8_IhEEEEvE10json_value7destroyENS0_6detail7value_tE
+00000001000fbdb0	stp	xzr, xzr, [x29, #-0xa0]
+00000001000fbdb4	adrp	x1, 448 ; 0x1002bb000
+00000001000fbdb8	add	x1, x1, #0x958 ; literal pool for: ""
+00000001000fbdbc	sub	x21, x29, #0xa0
+00000001000fbdc0	sub	x0, x29, #0xa0
+00000001000fbdc4	bl	__ZN8nlohmann16json_abi_v3_11_36detail20external_constructorILNS1_7value_tE3EE9constructINS0_10basic_jsonINSt3__13mapENS7_6vectorENS7_12basic_stringIcNS7_11char_traitsIcEENS7_9allocatorIcEEEEbxydSD_NS0_14adl_serializerENS9_IhNSD_IhEEEEvEEA1_cLi0EEEvRT_RKT0_
+00000001000fbdc8	adrp	x1, 454 ; 0x1002c1000
+00000001000fbdcc	add	x1, x1, #0x525 ; literal pool for: "password"
+00000001000fbdd0	sub	x0, x29, #0x80
+00000001000fbdd4	bl	__ZN8nlohmann16json_abi_v3_11_310basic_jsonINSt3__13mapENS2_6vectorENS2_12basic_stringIcNS2_11char_traitsIcEENS2_9allocatorIcEEEEbxydS8_NS0_14adl_serializerENS4_IhNS8_IhEEEEvEixIKcEERSE_PT_
+00000001000fbdd8	ldrb	w1, [x0]
+00000001000fbddc	ldurb	w8, [x29, #-0xa0]
+00000001000fbde0	strb	w8, [x0]
+00000001000fbde4	sturb	w1, [x29, #-0xa0]
+00000001000fbde8	sub	x8, x29, #0xa0
+00000001000fbdec	add	x8, x8, #0x8
+00000001000fbdf0	ldr	x9, [x0, #0x8]
+00000001000fbdf4	ldur	x10, [x29, #-0x98]
+00000001000fbdf8	str	x10, [x0, #0x8]
+00000001000fbdfc	stur	x9, [x29, #-0x98]
+00000001000fbe00	mov	x0, x8
+00000001000fbe04	bl	__ZN8nlohmann16json_abi_v3_11_310basic_jsonINSt3__13mapENS2_6vectorENS2_12basic_stringIcNS2_11char_traitsIcEENS2_9allocatorIcEEEEbxydS8_NS0_14adl_serializerENS4_IhNS8_IhEEEEvE10json_value7destroyENS0_6detail7value_tE
+00000001000fbe08	sub	x0, x29, #0xc0
+00000001000fbe0c	sub	x1, x29, #0x80
+00000001000fbe10	bl	__ZN8nlohmann16json_abi_v3_11_310basic_jsonINSt3__13mapENS2_6vectorENS2_12basic_stringIcNS2_11char_traitsIcEENS2_9allocatorIcEEEEbxydS8_NS0_14adl_serializerENS4_IhNS8_IhEEEEvEC2ERKSE_
+00000001000fbe14	adrp	x1, 454 ; 0x1002c1000
+00000001000fbe18	add	x1, x1, #0x52e ; literal pool for: "netConfig"
+00000001000fbe1c	sub	x0, x29, #0x70
+00000001000fbe20	bl	__ZN8nlohmann16json_abi_v3_11_310basic_jsonINSt3__13mapENS2_6vectorENS2_12basic_stringIcNS2_11char_traitsIcEENS2_9allocatorIcEEEEbxydS8_NS0_14adl_serializerENS4_IhNS8_IhEEEEvEixIKcEERSE_PT_
+00000001000fbe24	ldrb	w1, [x0]
+00000001000fbe28	ldurb	w8, [x29, #-0xc0]
+00000001000fbe2c	strb	w8, [x0]
+00000001000fbe30	sturb	w1, [x29, #-0xc0]
+00000001000fbe34	sub	x8, x29, #0xc0
+00000001000fbe38	add	x8, x8, #0x8
+00000001000fbe3c	ldr	x9, [x0, #0x8]
+00000001000fbe40	ldur	x10, [x29, #-0xb8]
+00000001000fbe44	str	x10, [x0, #0x8]
+00000001000fbe48	stur	x9, [x29, #-0xb8]
+00000001000fbe4c	mov	x0, x8
+00000001000fbe50	bl	__ZN8nlohmann16json_abi_v3_11_310basic_jsonINSt3__13mapENS2_6vectorENS2_12basic_stringIcNS2_11char_traitsIcEENS2_9allocatorIcEEEEbxydS8_NS0_14adl_serializerENS4_IhNS8_IhEEEEvE10json_value7destroyENS0_6detail7value_tE
+00000001000fbe54	add	x27, sp, #0x168
+00000001000fbe58	ldrb	w8, [x20]
+00000001000fbe5c	cmp	w8, #0x1
+00000001000fbe60	b.ne	0x1000fbf8c
+00000001000fbe64	ldr	x21, [x26, #0x98]
+00000001000fbe68	ldr	x23, [x21, #0x8]!
+00000001000fbe6c	cbz	x23, 0x1000fbebc
+00000001000fbe70	adrp	x19, 453 ; 0x1002c0000
+00000001000fbe74	add	x19, x19, #0x409 ; literal pool for: "dataConfig"
+00000001000fbe78	mov	x22, x21
+00000001000fbe7c	add	x0, x23, #0x20
+00000001000fbe80	mov	x1, x19
+00000001000fbe84	bl	0x1001f6fbc ; symbol stub for: __ZNKSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE7compareEPKc
+00000001000fbe88	cmp	w0, #0x0
+00000001000fbe8c	csel	x22, x22, x23, lt
+00000001000fbe90	lsr	w8, w0, #31
+00000001000fbe94	ldr	x23, [x23, w8, uxtw #3]
+00000001000fbe98	cbnz	x23, 0x1000fbe7c
+00000001000fbe9c	cmp	x22, x21
+00000001000fbea0	b.eq	0x1000fbebc
+00000001000fbea4	add	x0, x22, #0x20
+00000001000fbea8	adrp	x1, 453 ; 0x1002c0000
+00000001000fbeac	add	x1, x1, #0x409 ; literal pool for: "dataConfig"
+00000001000fbeb0	bl	0x1001f6fbc ; symbol stub for: __ZNKSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE7compareEPKc
+00000001000fbeb4	cmp	w0, #0x1
+00000001000fbeb8	b.lt	0x1000fbec0
+00000001000fbebc	mov	x22, x21
+00000001000fbec0	ldr	x8, [x26, #0x98]
+00000001000fbec4	add	x8, x8, #0x8
+00000001000fbec8	cmp	x22, x8
+00000001000fbecc	b.eq	0x1000fbf8c
+00000001000fbed0	sub	x0, x29, #0xe0
+00000001000fbed4	mov	x1, #0x0
+00000001000fbed8	mov	x2, #0x0
+00000001000fbedc	mov	w3, #0x0
+00000001000fbee0	mov	w4, #0x1
+00000001000fbee4	bl	__ZN8nlohmann16json_abi_v3_11_310basic_jsonINSt3__13mapENS2_6vectorENS2_12basic_stringIcNS2_11char_traitsIcEENS2_9allocatorIcEEEEbxydS8_NS0_14adl_serializerENS4_IhNS8_IhEEEEvEC2ESt16initializer_listINS0_6detail8json_refISE_EEEbNSG_7value_tE
+00000001000fbee8	adrp	x1, 453 ; 0x1002c0000
+00000001000fbeec	add	x1, x1, #0x409 ; literal pool for: "dataConfig"
+00000001000fbef0	sub	x0, x29, #0x70
+00000001000fbef4	bl	__ZN8nlohmann16json_abi_v3_11_310basic_jsonINSt3__13mapENS2_6vectorENS2_12basic_stringIcNS2_11char_traitsIcEENS2_9allocatorIcEEEEbxydS8_NS0_14adl_serializerENS4_IhNS8_IhEEEEvEixIKcEERSE_PT_
+00000001000fbef8	ldrb	w1, [x0]
+00000001000fbefc	ldurb	w8, [x29, #-0xe0]
+00000001000fbf00	strb	w8, [x0]
+00000001000fbf04	sturb	w1, [x29, #-0xe0]
+00000001000fbf08	sub	x8, x29, #0xe0
+00000001000fbf0c	add	x8, x8, #0x8
+00000001000fbf10	ldr	x9, [x0, #0x8]
+00000001000fbf14	ldur	x10, [x29, #-0xd8]
+00000001000fbf18	str	x10, [x0, #0x8]
+00000001000fbf1c	stur	x9, [x29, #-0xd8]
+00000001000fbf20	mov	x0, x8
+00000001000fbf24	bl	__ZN8nlohmann16json_abi_v3_11_310basic_jsonINSt3__13mapENS2_6vectorENS2_12basic_stringIcNS2_11char_traitsIcEENS2_9allocatorIcEEEEbxydS8_NS0_14adl_serializerENS4_IhNS8_IhEEEEvE10json_value7destroyENS0_6detail7value_tE
+00000001000fbf28	adrp	x1, 453 ; 0x1002c0000
+00000001000fbf2c	add	x1, x1, #0x409 ; literal pool for: "dataConfig"
+00000001000fbf30	sub	x0, x29, #0x70
+00000001000fbf34	bl	__ZN8nlohmann16json_abi_v3_11_310basic_jsonINSt3__13mapENS2_6vectorENS2_12basic_stringIcNS2_11char_traitsIcEENS2_9allocatorIcEEEEbxydS8_NS0_14adl_serializerENS4_IhNS8_IhEEEEvE2atIRA11_KcLi0EEERSE_OT_
+00000001000fbf38	str	x0, [sp, #0x18]
+00000001000fbf3c	adrp	x1, 453 ; 0x1002c0000
+00000001000fbf40	add	x1, x1, #0x409 ; literal pool for: "dataConfig"
+00000001000fbf44	mov	x0, x20
+00000001000fbf48	bl	__ZNK8nlohmann16json_abi_v3_11_310basic_jsonINSt3__13mapENS2_6vectorENS2_12basic_stringIcNS2_11char_traitsIcEENS2_9allocatorIcEEEEbxydS8_NS0_14adl_serializerENS4_IhNS8_IhEEEEvE2atIRA11_KcLi0EEERKSE_OT_
+00000001000fbf4c	adrp	x1, 453 ; 0x1002c0000
+00000001000fbf50	add	x1, x1, #0x414 ; literal pool for: "layers"
+00000001000fbf54	bl	__ZNK8nlohmann16json_abi_v3_11_310basic_jsonINSt3__13mapENS2_6vectorENS2_12basic_stringIcNS2_11char_traitsIcEENS2_9allocatorIcEEEEbxydS8_NS0_14adl_serializerENS4_IhNS8_IhEEEEvE2atIRA7_KcLi0EEERKSE_OT_
+00000001000fbf58	mov	x19, x0
+00000001000fbf5c	ldrb	w8, [x0]
+00000001000fbf60	cbz	w8, 0x1000fc038
+00000001000fbf64	cmp	w8, #0x1
+00000001000fbf68	b.eq	0x1000fc02c
+00000001000fbf6c	cmp	w8, #0x2
+00000001000fbf70	b.ne	0x1000fc09c
+00000001000fbf74	ldr	x8, [x19, #0x8]
+00000001000fbf78	ldp	x9, x8, [x8]

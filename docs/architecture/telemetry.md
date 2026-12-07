@@ -20,7 +20,7 @@ Uses PocketBase user authentication. The local connection form posts identity/pa
 
 Request `/api/collections/system_stats/records` with filter `system="<id>" && type="1m"`, sort `-created`, perPage 1, fields created/stats. Authorization carries the user's token. Concurrent requests share a pending poll; attempts are at least five seconds apart, triggered by metrics reads, with a ten-second timeout.
 
-- CPU: stats.cpu; RAM: stats.mp, each validated in 0–100.
+- CPU: stats.cpu; RAM: stats.mp; disk usage: stats.dp, each validated in 0–100. Missing percentages remain unavailable rather than inferred from totals.
 - Temperatures: finite values in stats.t. An exact sensor is required. Do not assume a disk sensor is CPU temperature.
 - Observation time: record created, requiring UTC or an explicit offset. Successful refetch of an old record does not refresh it.
 
@@ -31,3 +31,11 @@ References pinned to source revision 826b52b655f4c7651f97d01b778f656dd7c1503a: [
 Status precedence is unconfigured, error, waiting, stale, live. A sample is stale when older than 15 seconds for TrueNAS or three minutes for Beszel, or more than five seconds in the future. A source error retains previous readings and observation time. Browser cards display state and age so retained data is not presented as current.
 
 Upstream error bodies, authentication material, and request URLs are not forwarded to the browser. HTTPS is preferred for Beszel; configuration currently permits HTTP. TrueNAS requires WSS. Private CA trust uses NODE_EXTRA_CA_CERTS; certificate verification remains enabled.
+
+## Per-widget Beszel system selection
+
+`GET /api/connections/beszel/metrics?systemId=<id>&sensor=<key>` reads one system using the configured hub credentials. It does not change the dashboard’s selected system. Samples and the five-second polling limit are shared by system ID, while temperature selection is per request. The cache admits up to 32 systems per connection and is cleared when the Beszel connection changes. In-flight samples from a previous connection are rejected. PocketBase permissions remain authoritative; no token reaches the browser.
+
+This is the data path for upcoming custom widgets, not a device renderer. It currently supports several monitored systems in one hub, not separate hub credentials. Live validation awaits hub configuration.
+
+Disk field verified against [Beszel’s system schema](https://github.com/henrygd/beszel/blob/main/internal/entities/system/system.go) on 2026-12-05. The initial custom-device display target is CoreBAR with CPU, memory, disk usage and an explicitly selected temperature sensor. Browser preview includes all four; device rendering is still pending.

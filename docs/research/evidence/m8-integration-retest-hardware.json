@@ -1,0 +1,20 @@
+{
+  "date": "2026-11-09",
+  "afterNormalRestart": true,
+  "providerLoggedIn": true,
+  "webUiFormOwnerVerified": true,
+  "ownerSensorObservation": "One or both temperature/humidity tiles still show zero/unavailable",
+  "liveReadingsVerified": true,
+  "temporaryProfileRemoved": true,
+  "baselineProjectAndPublicModulesRestored": true,
+  "selectedEntitiesReportedOffline": true,
+  "statusReadAction": 1300,
+  "onlinePairRetest": "Owner confirmed both online sensor tiles show readings",
+  "pickerAvailabilityImplemented": true,
+  "pickerLiveStatusCheckPassed": true,
+  "onlinePairTypes": [
+    "TEMPERATURE_SENSOR",
+    "HUMIDITY_SENSOR"
+  ],
+  "independentSensorAccuracyVerified": false
+}

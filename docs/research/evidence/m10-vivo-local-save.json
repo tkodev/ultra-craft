@@ -1,0 +1,46 @@
+{
+  "date": "2026-11-11",
+  "scope": "Active working-project Vivo layer/button resource editing and export; no device deployment",
+  "implemented": [
+    "Explicit Save Vivo edits locally persists the prepared layer/button batch into the working project",
+    "Immutable pre-edit backup, revision/source/recovery checks, copy validation and atomic replacement",
+    "Current versus applied Vivo configuration/resource comparison survives server restart",
+    "Pending local resources block ordinary profile Apply before opening a hardware session",
+    "Configuration export includes saved layers and button images",
+    "Discard saved Vivo edits restores applied resources while retaining unrelated profile edits and module labels",
+    "Binding changes or identity mismatches block resource discard rather than losing unknown configuration",
+    "Explicit removal of recognized button/profile binding pairs with a candidate count; ambiguous, mismatched or unknown references remain protected",
+    "Layer removal deletes only the removed buttons' module-owned image attachments",
+    "Discard restores binding removals implied by removed original buttons, while rejecting unrelated later binding changes"
+  ],
+  "verification": {
+    "latestFocusedTests": 29,
+    "earlierWorkspaceSettingsRegressionTests": 64,
+    "failures": 0,
+    "sourceAndAppliedPreserved": true,
+    "hardwareSessionsInPersistenceFixtures": 0,
+    "cases": [
+      "save/export/restart",
+      "image attachment export/discard",
+      "stale revision",
+      "unconfirmed save",
+      "invalid batch rollback",
+      "source change",
+      "recovery lock",
+      "binding-protected discard",
+      "UI save/discard requests and revision updates",
+      "profile Apply disabled with local Vivo changes",
+      "bound removal export and restart",
+      "bound removal discard restores exact images and bindings",
+      "unknown external references and mismatch rejection",
+      "image and metadata transaction rollback"
+    ],
+    "fullSuiteTests": 459
+  },
+  "limits": [
+    "Vivo gateway/resource upload, completion/readback and rollback remain unavailable",
+    "Only exact uniqueId editor/keyCode widgetType1 pairs are removed; unknown bindings are never migrated.",
+    "No physical Vivo Cube is available for runtime acceptance",
+    "Importing an exported file still requires the existing explicit source-authority confirmation"
+  ]
+}

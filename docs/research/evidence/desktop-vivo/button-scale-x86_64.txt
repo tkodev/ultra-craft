@@ -1,0 +1,76 @@
+0000000100111d54	movq	0x88(%r15), %rbx
+0000000100111d5b	leaq	0x48(%rbx), %r12
+0000000100111d5f	movq	%r12, %rdi
+0000000100111d62	callq	0x100200bf6                     ## symbol stub for: __ZNK7QPixmap6isNullEv
+0000000100111d67	testb	%al, %al
+0000000100111d69	je	0x100111d79
+0000000100111d6b	leaq	-0xf8(%rbp), %rdi
+0000000100111d72	callq	0x100200482                     ## symbol stub for: __ZN7QPixmapC1Ev
+0000000100111d77	jmp	0x100111db6
+0000000100111d79	cvtsi2sdl	0x60(%rbx), %xmm0
+0000000100111d7e	divsd	0x119b52(%rip), %xmm0
+0000000100111d86	mulsd	0x122fea(%rip), %xmm0
+0000000100111d8e	cvttsd2si	%xmm0, %eax
+0000000100111d92	movl	%eax, -0x40(%rbp)
+0000000100111d95	movl	%eax, -0x3c(%rbp)
+0000000100111d98	leaq	-0xf8(%rbp), %rdi
+0000000100111d9f	leaq	-0x40(%rbp), %rdx
+0000000100111da3	movq	%r12, %rsi
+0000000100111da6	movl	$0x1, %ecx
+0000000100111dab	movl	$0x1, %r8d
+0000000100111db1	callq	0x100200bfc                     ## symbol stub for: __ZNK7QPixmap6scaledERK5QSizeN2Qt15AspectRatioModeENS3_18TransformationModeE
+0000000100111db6	leaq	-0x128(%rbp), %rdi
+0000000100111dbd	callq	0x100200bf6                     ## symbol stub for: __ZNK7QPixmap6isNullEv
+0000000100111dc2	leaq	0x40(%r15), %r12
+0000000100111dc6	testb	%al, %al
+0000000100111dc8	jne	0x100111dda
+0000000100111dca	leaq	-0xf8(%rbp), %rdi
+0000000100111dd1	callq	0x100200bf6                     ## symbol stub for: __ZNK7QPixmap6isNullEv
+0000000100111dd6	testb	%al, %al
+0000000100111dd8	je	0x100111e3b
+0000000100111dda	movq	0x1c649f(%rip), %rsi            ## literal pool symbol address: __ZN7QWidget16staticMetaObjectE
+0000000100111de1	leaq	0x1b851c(%rip), %rdx            ## literal pool for: "Unconfigured button image"
+0000000100111de8	leaq	-0x40(%rbp), %rdi
+0000000100111dec	xorl	%ecx, %ecx
+0000000100111dee	movl	$0xffffffff, %r8d               ## imm = 0xFFFFFFFF
+0000000100111df4	callq	0x1002009aa                     ## symbol stub for: __ZNK11QMetaObject2trEPKcS1_i
+0000000100111df9	leaq	-0x40(%rbp), %rdi
+0000000100111dfd	movl	$0x1, %esi
+0000000100111e02	movq	%r15, %rdx
+0000000100111e05	xorl	%ecx, %ecx
+0000000100111e07	callq	__ZN2UM13MessageDialog15makeErrorDialogERK7QStringbP7QWidgeti ## UM::MessageDialog::makeErrorDialog(QString const&, bool, QWidget*, int)
+0000000100111e0c	movq	-0x40(%rbp), %rax
+0000000100111e10	testq	%rax, %rax
+0000000100111e13	je	0x100112408
+0000000100111e19	lock
+0000000100111e1a	subl	$0x1, (%rax)
+0000000100111e1d	jne	0x100112408
+0000000100111e23	movq	-0x40(%rbp), %rdi
+0000000100111e27	movl	$0x2, %esi
+0000000100111e2c	movl	$0x8, %edx
+0000000100111e31	callq	0x1001ffb34                     ## symbol stub for: __ZN10QArrayData10deallocateEPS_xx
+0000000100111e36	jmp	0x100112408
+0000000100111e3b	leaq	-0xf8(%rbp), %rdi
+0000000100111e42	callq	0x100200bea                     ## symbol stub for: __ZNK7QPixmap5widthEv
+0000000100111e47	movl	%eax, %ebx
+0000000100111e49	leaq	-0xf8(%rbp), %rdi
+0000000100111e50	callq	0x100200bf0                     ## symbol stub for: __ZNK7QPixmap6heightEv
+0000000100111e55	xorps	%xmm0, %xmm0
+0000000100111e58	cvtsi2sd	%ebx, %xmm0
+0000000100111e5c	movsd	0x122f0c(%rip), %xmm1
+0000000100111e64	mulsd	%xmm1, %xmm0
+0000000100111e68	cvttsd2si	%xmm0, %ecx
+0000000100111e6c	xorps	%xmm0, %xmm0
+0000000100111e6f	cvtsi2sd	%eax, %xmm0
+0000000100111e73	mulsd	%xmm1, %xmm0
+0000000100111e77	cvttsd2si	%xmm0, %eax
+0000000100111e7b	movl	%ecx, -0x40(%rbp)
+0000000100111e7e	movl	%eax, -0x3c(%rbp)
+0000000100111e81	leaq	-0x140(%rbp), %rdi
+0000000100111e88	leaq	-0xf8(%rbp), %rsi
+0000000100111e8f	leaq	-0x40(%rbp), %rdx
+0000000100111e93	movl	$0x1, %ecx
+0000000100111e98	movl	$0x1, %r8d
+0000000100111e9e	callq	0x100200bfc                     ## symbol stub for: __ZNK7QPixmap6scaledERK5QSizeN2Qt15AspectRatioModeENS3_18TransformationModeE
+0000000100111ea3	movl	0x2c(%r15), %ebx
+0000000100111ea7	leaq	0x1b8470(%rip), %rdx            ## literal pool for: "rawIcon"

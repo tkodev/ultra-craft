@@ -1,0 +1,21 @@
+{
+  "recordedAt": "2026-11-09T15:00:33.986Z",
+  "ownerConfirmedVisible": [
+    "WORLD_TIME",
+    "TIMER",
+    "SENSE_CUBE_TEMP",
+    "SENSE_CUBE_HUM",
+    "SENSE_CUBE_ALS"
+  ],
+  "ownerConfirmedTimerStarts": true,
+  "originalProjectRestored": true,
+  "profileNamesVerifiedAfterReconnect": true,
+  "remainingTestProfiles": 0,
+  "remainingAutomationRules": 0,
+  "pendingEdits": false,
+  "limitations": [
+    "Timer completion and alarm behavior were not checked",
+    "Sensor accuracy and response to changing conditions were not separately checked",
+    "World Clock daylight-saving changes are not automatic"
+  ]
+}

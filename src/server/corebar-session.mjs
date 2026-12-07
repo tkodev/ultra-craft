@@ -11,6 +11,7 @@ export class CorebarSession {
     this.socket = socket;
     this.timeoutMs = timeoutMs;
     this.pending = new Map();
+    this.listeners = new Set();
     this.buffer = Buffer.alloc(0);
     this.authenticated = false;
     this.closed = false;
@@ -31,6 +32,10 @@ export class CorebarSession {
       let message;
       try { message = JSON.parse(line); } catch { return this.close(new Error('Invalid CoreBAR response')); }
       if (!message || typeof message !== 'object' || Array.isArray(message)) return this.close(new Error('Invalid CoreBAR response'));
+      if ([30102, 30104, 30601, 1000000].includes(message.act)) {
+        for (const listener of this.listeners) listener(message);
+        continue;
+      }
       const request = this.pending.get(message.id);
       if (!request) continue;
       if (message.code !== 200) { request.reject(new Error('CoreBAR rejected the request')); continue; }
@@ -55,6 +60,15 @@ export class CorebarSession {
       });
     });
   }
+  subscribe(listener) {
+    if (typeof listener !== 'function' || this.closed) throw new Error('Cannot subscribe to CoreBAR');
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  }
+  reply(message, code = 200, data) {
+    if (this.closed || typeof message.id !== 'string' || message.id.length > 200) return;
+    this.socket.write(`${JSON.stringify({id:message.id,act:message.act,code,...(data===undefined?{}:{data})})}\n`);
+  }
   async pair(clientId, name, onPending) {
     const result = await this.request(101, { id: clientId, name }, { pairing: true, onPending });
     if (result.data?.state !== 1 || typeof result.data.token !== 'string' || !result.data.token) throw new Error('CoreBAR returned an invalid pairing response');
@@ -68,6 +82,7 @@ export class CorebarSession {
   close(error = new Error('CoreBAR session closed')) {
     if (this.closed) return;
     this.closed = true; this.authenticated = false;
+    this.listeners.clear();
     for (const request of this.pending.values()) request.reject(error);
     this.socket.destroy();
   }

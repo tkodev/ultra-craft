@@ -1,0 +1,35 @@
+{
+  "date": "2026-11-06",
+  "desktopVersion": "1.0.1.0",
+  "transport": "TLS and HTTP on 127.0.0.1 only",
+  "renamedAdapterExportReopened": true,
+  "hostOverride": "synthetic loopback host only",
+  "nonHostContentAndAttachmentsUnchanged": true,
+  "visibleProfile": "M1 recovery verification",
+  "visiblePlugins": [
+    "ZOOM Hotkey Plugin",
+    "OBS Hotkey Plugin"
+  ],
+  "profilePayloadMatches": true,
+  "gatewayPayloadMatches": true,
+  "capturedActions": [
+    30300,
+    1108,
+    30500,
+    1103
+  ],
+  "allCapturedResponsesAccepted": true,
+  "assetUpload": {
+    "method": "POST",
+    "path": "/upload/zip",
+    "file": "core_bar_assets.zip",
+    "zipBytes": 22,
+    "entries": 0
+  },
+  "originalProjectSha256": "8ecf85ad07274fdfafc2b6c862001d426cde5b49852e035c39aac076e9a4e566",
+  "physicalRestoreVerified": false,
+  "limitations": [
+    "Simulator acknowledgements do not prove device acceptance, persistence, or recovery.",
+    "Only this baseline was compared; other project schemas and nonempty asset uploads are unverified."
+  ]
+}

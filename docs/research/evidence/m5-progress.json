@@ -1,0 +1,57 @@
+{
+  "date": "2026-11-07",
+  "milestone": "M5",
+  "status": "complete for bounded local MVP",
+  "automatedTests": 104,
+  "browser": {
+    "widths": [
+      390,
+      1280
+    ],
+    "horizontalOverflow": false,
+    "keyboardSkipToMain": true,
+    "visibleFocus": true,
+    "freshSetup": "isolated preview without project or hardware requests",
+    "livePairing": "first timeout, second success; fresh-session and restarted-server authentication passed",
+    "liveCatalogDownload": "Calculator verified; installation confirmation remained required",
+    "profileWalkthrough": [
+      "create",
+      "new profile selected",
+      "set default",
+      "read installed apps",
+      "add Calculator",
+      "confirm",
+      "deploy"
+    ],
+    "ownerConfirmedCalculatorLaunch": true
+  },
+  "restoration": {
+    "nativeFileByteEquality": true,
+    "profiles": 1,
+    "widgets": 4,
+    "dotKey": "Default Profile",
+    "modulesOnline": 2,
+    "senseCubeSensitivity": 50,
+    "screensaverEnabled": false,
+    "whaleSelected": true,
+    "websitePackRetained": true,
+    "websiteRuntimeEnabled": false,
+    "ownerConfirmed": true
+  },
+  "fixes": [
+    "shared navigation and keyboard result focus",
+    "correct new-profile selection",
+    "sequential store/workspace refresh",
+    "fresh-settings setup guidance",
+    "invalid sensitivity input validation",
+    "canonical project path",
+    "hide unhandled catalog action"
+  ],
+  "limits": [
+    "no hardware factory reset",
+    "failure injection uses fixtures",
+    "package installation and Website action use M3 hardware evidence",
+    "not a screen-reader certification",
+    "larger visual redesign deferred by owner"
+  ]
+}

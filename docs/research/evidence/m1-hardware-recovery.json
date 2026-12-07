@@ -1,0 +1,50 @@
+{
+  "date": "2026-11-06",
+  "firmware": "1.0.9(9)",
+  "scope": "One existing profile: temporary name, reconnect, restore, reconnect",
+  "baselineSha256": "8ecf85ad07274fdfafc2b6c862001d426cde5b49852e035c39aac076e9a4e566",
+  "planSha256": "7ae5be4ba85a2650d445d9eaac200d0ebe4a9824a6111e48b134ae503c9a8561",
+  "deviceWriteActions": [
+    1108,
+    1103
+  ],
+  "temporaryName": "M1 recovery check",
+  "restoredName": "Default Profile",
+  "holdSeconds": 30,
+  "preflightMatched": true,
+  "temporaryNameReadAfterReconnect": true,
+  "originalNameReadAfterReconnect": true,
+  "processExitCode": 0,
+  "physicalBehaviorConfirmedByOwner": true,
+  "events": [
+    {
+      "time": "2026-11-06T11:31:43.784Z",
+      "event": "Preflight identity, baseline hash, and profile labels match."
+    },
+    {
+      "time": "2026-11-06T11:31:44.513Z",
+      "event": "Temporary profile name confirmed after reconnect. Observe CoreBAR for 30 seconds."
+    },
+    {
+      "time": "2026-11-06T11:32:15.233Z",
+      "event": "Baseline sent and original profile name confirmed after reconnect. Physical widget/module behavior still requires owner observation."
+    }
+  ],
+  "privateRunLogSha256": "5b7a557f791a3f6e88a6b12896841860328b51039581fe4437c1acb226d8e55a",
+  "limitations": [
+    "Label readback is not complete configuration readback.",
+    "Device-only album/player state is outside the imported native project and may reset.",
+    "This test did not write gateway settings, integrations, apps, assets, or automation; their restoration is not demonstrated."
+  ],
+  "ownerConfirmation": {
+    "baselineCurrent": true,
+    "hardwareTestApproved": true,
+    "physicalBehavior": "Everything looks and works as before",
+    "checked": [
+      "clock",
+      "Sense Cube temperature/humidity widget",
+      "Sense Cube presence widget",
+      "Dot Key"
+    ]
+  }
+}

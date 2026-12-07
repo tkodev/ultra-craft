@@ -1,0 +1,28 @@
+{
+  "date": "2026-11-09",
+  "scope": "Mac host action tiles and authenticated CoreBAR-to-Mac execution",
+  "reference": "UltraWorkspace macOS 1.0.1.0; LineOS 1.0.9(9)",
+  "method": "Three native PC_CONTROL tiles were applied to a temporary profile. A temporary PROFILE rule sent the same output-10 payloads through the firmware's PcControlAction. The Mac runtime admitted only exact applied payloads with file/app and command options explicitly enabled for this test.",
+  "results": {
+    "tiles": "Camera showed three labeled tiles using the shipped scene icon.",
+    "openFile": "TextEdit accessibility state showed the named disposable RTF and its expected text.",
+    "startApp": "Mac Calculator was running and its window was visible after the test, using launchMode 2.",
+    "execCmd": "A bounded printf command wrote the exact expected content to a unique private marker file.",
+    "restoration": "Temporary rule and profile removed. Project and module summaries equal the saved baseline. Camera showed clock, temperature/humidity, decibels and presence. Runtime stopped."
+  },
+  "privateArtifacts": [
+    "artifacts/m11/manual-host-actions.mjs",
+    "artifacts/m11/before-host-actions.json",
+    "artifacts/m11/host-actions-journal.json",
+    "artifacts/m11/host-tiles.jpg",
+    "artifacts/m11/host-restored.jpg"
+  ],
+  "limits": [
+    "No physical tile tap or remote touch injection was performed.",
+    "File/app and command behavior was tested through firmware automation with matching applied tile payloads.",
+    "Launch mode 0, imported desktop editor hydration and third-party app behavior were not hardware-tested.",
+    "Text input still needs Accessibility access and a focused-field acceptance check.",
+    "USB keyboard output is separate from this TCP host runtime.",
+    "UltraWorkspace was later found connected during this earlier test. Ultra Craft executor results were observed, but app/file openings were not isolated from a second listener. The subsequent ordered-command test passed with UltraWorkspace quit; see m9-host-sequences-hardware.json."
+  ]
+}
