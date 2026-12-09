@@ -2,59 +2,6 @@
   "capturedOn": "2026-11-05",
   "files": [
     {
-      "path": "v1.0.1.0/UltraWorkSpace-V1.0.1.0-Windows.zip",
-      "bytes": 16462053,
-      "sha256": "e2e36f727733daf3de5e93d100c440cc1e994109750fe7937d2be9fd8636bedb",
-      "source": "https://github.com/Qinkunex/UltraWorkspace/releases/tag/v1.0.1.0"
-    },
-    {
-      "path": "v1.0.1.0/bridge.1.0.4.4.apk",
-      "bytes": 22006908,
-      "sha256": "a6394bcad5938275fdcaf0774f68f87ee83c6a19ee831e704321f784704a77f2",
-      "source": "https://github.com/Qinkunex/UltraWorkspace/releases/tag/v1.0.1.0"
-    },
-    {
-      "path": "v1.0.1.0/LineOS.V1.0.9.9.apk",
-      "bytes": 72371659,
-      "sha256": "3cc2325501b66fe6a7d653de23a1424dda3e6a5e91c005e3bea6a1d49c8c5f2e",
-      "source": "https://github.com/Qinkunex/UltraWorkspace/releases/tag/v1.0.1.0"
-    },
-    {
-      "path": "plugin-packs/zoom-v1.0.0.zip",
-      "bytes": 99112,
-      "sha256": "a45d7a5afdcd02b20f03b3e91513bdb32f4623289676eaeac0a2806031f5b858",
-      "source": "UltraWorkSpace Cloud Plugin store; pack extracted from local project file_store",
-      "name": "ZOOM Hotkey Plugin"
-    },
-    {
-      "path": "plugin-packs/obs-v1.0.0.zip",
-      "bytes": 20256,
-      "sha256": "b2db2a4501e6f69ab5da564012705e26bae9fbb6368754cb12d3c6af17534472",
-      "source": "UltraWorkSpace Cloud Plugin store; pack extracted from local project file_store",
-      "name": "OBS Hotkey Plugin"
-    },
-    {
-      "path": "plugin-packs/excel-v1.0.0.zip",
-      "bytes": 58251,
-      "sha256": "eb4eeca9f52f1a9d105192615db1799dc82f7221c13b5bf9e1634943b892f497",
-      "source": "UltraWorkSpace Cloud Plugin store; downloaded through hash-validated catalog on 2026-11-09",
-      "name": "excel"
-    },
-    {
-      "path": "plugin-packs/word-v1.0.0.zip",
-      "bytes": 55797,
-      "sha256": "e8e705eef55caa87aca0da60d87658db713de442e9b46e5cde96a6bbe319f768",
-      "source": "UltraWorkSpace Cloud Plugin store; downloaded through hash-validated catalog on 2026-11-09",
-      "name": "word"
-    },
-    {
-      "path": "plugin-packs/photoshop-v1.0.0.zip",
-      "bytes": 59302,
-      "sha256": "97c59f7f7e6e8480c5a7afe92bd173b8b8fa67f418de4d01b28b2abeeab6124d",
-      "source": "UltraWorkSpace Cloud Plugin store; downloaded through hash-validated catalog on 2026-11-09",
-      "name": "photoshop"
-    },
-    {
       "path": "plugin-packs/ai-website-v1.0.0.zip",
       "bytes": 93540,
       "sha256": "6ebd58cfe1656bf3fa47047fd68027ccfac671c60fe28c37f2fe9fda2deca5ab",
@@ -69,11 +16,200 @@
       "name": "emoji"
     },
     {
+      "path": "plugin-packs/excel-v1.0.0.zip",
+      "bytes": 58251,
+      "sha256": "eb4eeca9f52f1a9d105192615db1799dc82f7221c13b5bf9e1634943b892f497",
+      "source": "UltraWorkSpace Cloud Plugin store; downloaded through hash-validated catalog on 2026-11-09",
+      "name": "excel"
+    },
+    {
+      "path": "plugin-packs/obs-v1.0.0.zip",
+      "bytes": 20256,
+      "sha256": "b2db2a4501e6f69ab5da564012705e26bae9fbb6368754cb12d3c6af17534472",
+      "source": "UltraWorkSpace Cloud Plugin store; pack extracted from local project file_store",
+      "name": "OBS Hotkey Plugin"
+    },
+    {
+      "path": "plugin-packs/photoshop-v1.0.0.zip",
+      "bytes": 59302,
+      "sha256": "97c59f7f7e6e8480c5a7afe92bd173b8b8fa67f418de4d01b28b2abeeab6124d",
+      "source": "UltraWorkSpace Cloud Plugin store; downloaded through hash-validated catalog on 2026-11-09",
+      "name": "photoshop"
+    },
+    {
       "path": "plugin-packs/windows-v1.0.0.zip",
       "bytes": 1972,
       "sha256": "e19838c677ea1926427ff1683a3bc3b3ac6974ca7d4f6febb177703819476f9e",
       "source": "UltraWorkSpace Cloud Plugin store; downloaded through hash-validated catalog on 2026-11-09",
       "name": "windows"
+    },
+    {
+      "path": "plugin-packs/word-v1.0.0.zip",
+      "bytes": 55797,
+      "sha256": "e8e705eef55caa87aca0da60d87658db713de442e9b46e5cde96a6bbe319f768",
+      "source": "UltraWorkSpace Cloud Plugin store; downloaded through hash-validated catalog on 2026-11-09",
+      "name": "word"
+    },
+    {
+      "path": "plugin-packs/zoom-v1.0.0.zip",
+      "bytes": 99112,
+      "sha256": "a45d7a5afdcd02b20f03b3e91513bdb32f4623289676eaeac0a2806031f5b858",
+      "source": "UltraWorkSpace Cloud Plugin store; pack extracted from local project file_store",
+      "name": "ZOOM Hotkey Plugin"
+    },
+    {
+      "path": "v1.0.0/CoreBridge_v1.0.3.apk",
+      "bytes": 22006890,
+      "sha256": "c4a9f35c4b1ec10a1278f7b9fd5372878bc4f63f1fdaf69a6c223f42e805fdf6",
+      "source": "https://github.com/Qinkunex/UltraWorkspace/releases/tag/v1.0.0",
+      "downloadUrl": "https://github.com/Qinkunex/UltraWorkspace/releases/download/v1.0.0/CoreBridge_v1.0.3.apk",
+      "releaseTag": "v1.0.0",
+      "assetId": 511258232,
+      "verifiedAgainstGitHubDigestOn": "2026-12-09"
+    },
+    {
+      "path": "v1.0.0/LineOS_v1.0.8.apk",
+      "bytes": 78490117,
+      "sha256": "95b1b16dc55a563fc7d0f8028cde5e9e5b12540402d801de46f08c72705dc514",
+      "source": "https://github.com/Qinkunex/UltraWorkspace/releases/tag/v1.0.0",
+      "downloadUrl": "https://github.com/Qinkunex/UltraWorkspace/releases/download/v1.0.0/LineOS_v1.0.8.apk",
+      "releaseTag": "v1.0.0",
+      "assetId": 511258752,
+      "verifiedAgainstGitHubDigestOn": "2026-12-09"
+    },
+    {
+      "path": "v1.0.0/UltraWorkSpace-v1.0.0-win-x64.zip",
+      "bytes": 16764204,
+      "sha256": "6ca5e3d27b710fad01cfa4b5c339580546464c7a1f0ee36aafd95f740fdcacc5",
+      "source": "https://github.com/Qinkunex/UltraWorkspace/releases/tag/v1.0.0",
+      "downloadUrl": "https://github.com/Qinkunex/UltraWorkspace/releases/download/v1.0.0/UltraWorkSpace-v1.0.0-win-x64.zip",
+      "releaseTag": "v1.0.0",
+      "assetId": 511260116,
+      "verifiedAgainstGitHubDigestOn": "2026-12-09"
+    },
+    {
+      "path": "v1.0.0/UltraWorkSpace_Setup_v1.0.0.exe",
+      "bytes": 13754733,
+      "sha256": "bc9f7ec4eef5c9f8e869fc9ca72893a988adc834c53fdba52ded03bd5967969a",
+      "source": "https://github.com/Qinkunex/UltraWorkspace/releases/tag/v1.0.0",
+      "downloadUrl": "https://github.com/Qinkunex/UltraWorkspace/releases/download/v1.0.0/UltraWorkSpace_Setup_v1.0.0.exe",
+      "releaseTag": "v1.0.0",
+      "assetId": 511257757,
+      "verifiedAgainstGitHubDigestOn": "2026-12-09"
+    },
+    {
+      "path": "v1.0.0/VivoCube_V2_20260728_ota.bin",
+      "bytes": 24964,
+      "sha256": "4eb6d0cf18443d7e42a69e2b3a51ae6debf16bfeb5aa38ebbe90f60584e11251",
+      "source": "https://github.com/Qinkunex/UltraWorkspace/releases/tag/v1.0.0",
+      "downloadUrl": "https://github.com/Qinkunex/UltraWorkspace/releases/download/v1.0.0/VivoCube_V2_20260728_ota.bin",
+      "releaseTag": "v1.0.0",
+      "assetId": 511258465,
+      "verifiedAgainstGitHubDigestOn": "2026-12-09"
+    },
+    {
+      "path": "v1.0.1.0/LineOS.V1.0.9.9.apk",
+      "bytes": 72371659,
+      "sha256": "3cc2325501b66fe6a7d653de23a1424dda3e6a5e91c005e3bea6a1d49c8c5f2e",
+      "source": "https://github.com/Qinkunex/UltraWorkspace/releases/tag/v1.0.1.0",
+      "downloadUrl": "https://github.com/Qinkunex/UltraWorkspace/releases/download/v1.0.1.0/LineOS.V1.0.9.9.apk",
+      "releaseTag": "v1.0.1.0",
+      "assetId": 661060492,
+      "verifiedAgainstGitHubDigestOn": "2026-12-09"
+    },
+    {
+      "path": "v1.0.1.0/Sence.Cube_V2_ota.bin",
+      "bytes": 38884,
+      "sha256": "bc850913bf2e8412b31fb91f0c4fdb2d1ecc9553844f5c2d7053204a944df826",
+      "source": "https://github.com/Qinkunex/UltraWorkspace/releases/tag/v1.0.1.0",
+      "downloadUrl": "https://github.com/Qinkunex/UltraWorkspace/releases/download/v1.0.1.0/Sence.Cube_V2_ota.bin",
+      "releaseTag": "v1.0.1.0",
+      "assetId": 661060905,
+      "verifiedAgainstGitHubDigestOn": "2026-12-09"
+    },
+    {
+      "path": "v1.0.1.0/UltraWorkSpace-V1.0.1.0-MacOS-Installer.dmg",
+      "bytes": 34574806,
+      "sha256": "38cebd8bfb4557ffb7303e37eea483a21b6797810388712676e49376fe75ac5b",
+      "source": "https://github.com/Qinkunex/UltraWorkspace/releases/tag/v1.0.1.0",
+      "downloadUrl": "https://github.com/Qinkunex/UltraWorkspace/releases/download/v1.0.1.0/UltraWorkSpace-V1.0.1.0-MacOS-Installer.dmg",
+      "releaseTag": "v1.0.1.0",
+      "assetId": 661059584,
+      "verifiedAgainstGitHubDigestOn": "2026-12-09"
+    },
+    {
+      "path": "v1.0.1.0/UltraWorkSpace-V1.0.1.0-Windows.zip",
+      "bytes": 16462053,
+      "sha256": "e2e36f727733daf3de5e93d100c440cc1e994109750fe7937d2be9fd8636bedb",
+      "source": "https://github.com/Qinkunex/UltraWorkspace/releases/tag/v1.0.1.0",
+      "downloadUrl": "https://github.com/Qinkunex/UltraWorkspace/releases/download/v1.0.1.0/UltraWorkSpace-V1.0.1.0-Windows.zip",
+      "releaseTag": "v1.0.1.0",
+      "assetId": 661161265,
+      "verifiedAgainstGitHubDigestOn": "2026-12-09"
+    },
+    {
+      "path": "v1.0.1.0/bridge.1.0.4.4.apk",
+      "bytes": 22006908,
+      "sha256": "a6394bcad5938275fdcaf0774f68f87ee83c6a19ee831e704321f784704a77f2",
+      "source": "https://github.com/Qinkunex/UltraWorkspace/releases/tag/v1.0.1.0",
+      "downloadUrl": "https://github.com/Qinkunex/UltraWorkspace/releases/download/v1.0.1.0/bridge.1.0.4.4.apk",
+      "releaseTag": "v1.0.1.0",
+      "assetId": 661060424,
+      "verifiedAgainstGitHubDigestOn": "2026-12-09"
+    },
+    {
+      "path": "v1.0.2.1/UltraWorkSpace-V1.0.2.1-win-x64.zip",
+      "bytes": 35645445,
+      "sha256": "d11c904050ecb81b42a72cadd045a2e59e87fecf21affe22997a1a65243dcf13",
+      "source": "https://github.com/Qinkunex/UltraWorkspace/releases/tag/v1.0.2.1",
+      "downloadUrl": "https://github.com/Qinkunex/UltraWorkspace/releases/download/v1.0.2.1/UltraWorkSpace-V1.0.2.1-win-x64.zip",
+      "releaseTag": "v1.0.2.1",
+      "assetId": 849090827,
+      "verifiedAgainstGitHubDigestOn": "2026-12-09"
+    },
+    {
+      "path": "v1.0.2.1/corebar-1.0.10.10010500.apk",
+      "bytes": 70387737,
+      "sha256": "daf6999177daa565f6fbf43e5bfddf9ff876ebaf1b2910b4bff9b45d08d2dec9",
+      "source": "https://github.com/Qinkunex/UltraWorkspace/releases/tag/v1.0.2.1",
+      "downloadUrl": "https://github.com/Qinkunex/UltraWorkspace/releases/download/v1.0.2.1/corebar-1.0.10.10010500.apk",
+      "releaseTag": "v1.0.2.1",
+      "assetId": 849098821,
+      "verifiedAgainstGitHubDigestOn": "2026-12-09"
+    },
+    {
+      "path": "v1.0.2.1/hub-1.0.5.apk",
+      "bytes": 21941381,
+      "sha256": "35ce7003128ade44eedbfc86d44533a531275fefb68cd29daaebf8d1415c6f59",
+      "source": "https://github.com/Qinkunex/UltraWorkspace/releases/tag/v1.0.2.1",
+      "downloadUrl": "https://github.com/Qinkunex/UltraWorkspace/releases/download/v1.0.2.1/hub-1.0.5.apk",
+      "releaseTag": "v1.0.2.1",
+      "assetId": 849099254,
+      "verifiedAgainstGitHubDigestOn": "2026-12-09"
+    }
+  ],
+  "updatedOn": "2026-12-09",
+  "releases": [
+    {
+      "tag": "v1.0.0",
+      "name": "UltraWorkspace v1.0.0 & VivoCube System Release",
+      "publishedAt": "2026-08-12T07:58:27Z",
+      "url": "https://github.com/Qinkunex/UltraWorkspace/releases/tag/v1.0.0",
+      "assetCount": 5
+    },
+    {
+      "tag": "v1.0.1.0",
+      "name": "UltraBARX Software & Firmware v1.0.1.0",
+      "publishedAt": "2026-10-21T02:44:03Z",
+      "url": "https://github.com/Qinkunex/UltraWorkspace/releases/tag/v1.0.1.0",
+      "assetCount": 5
+    },
+    {
+      "tag": "v1.0.2.1",
+      "name": "\ud83d\ude80 UltraBARX Software & Firmware v1.0.2.1",
+      "publishedAt": "2026-12-08T06:42:42Z",
+      "url": "https://github.com/Qinkunex/UltraWorkspace/releases/tag/v1.0.2.1",
+      "assetCount": 3
     }
   ]
 }

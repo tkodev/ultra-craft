@@ -1,5 +1,15 @@
 # Marketplace and network observations
 
+Latest custom-card investigation (2026-12-07): downloaded UltraPulse 1.0.346 and
+UltraRadio 1.7.1 with verified hashes. UltraPulse publishes A2UI layouts and live
+data, but the installed LineOS 1.0.9 lacks that protocol. See
+[custom-card findings](android-launcher-replacement.md#marketplace-custom-cards-2026-12-07)
+before treating the historical inventories below as current capabilities.
+
+Follow-up 2026-12-09: official LineOS 1.0.10 includes the native card renderer.
+Our original Beszel layout passed local Android rendering and data-update checks;
+CoreBAR is not updated. See [native prototype](../../tools/beszel-provider/README.md#native-a2ui-prototype-2026-12-09).
+
 Observed in native UltraWorkSpace v1.0.1.0 on 2026-11-05. The store separates Installed/Cloud and APP/Plugin. Do not use Plugin as a synonym for every installable integration.
 
 ## Initial plugin inventory (2026-11-05)

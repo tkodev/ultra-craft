@@ -1,0 +1,70 @@
+{
+  "recorded": "2026-12-07",
+  "method": "Marketplace APK download with SHA-256 verification; read-only installed APK acquisition; local JADX static analysis. No installation or device configuration changes. Not REA Evidence.",
+  "packages": {
+    "UltraPulse": {
+      "package": "com.ultrapulse.app",
+      "version": "1.0.346",
+      "sha256": "a6e6dd3fe8b97235bc220976852dea21a1c07e1a542d5c4d6acec2803ee3dff3"
+    },
+    "UltraRadio": {
+      "package": "com.ultrabar.radio",
+      "version": "1.7.1",
+      "sha256": "fbe3b06d5d3d1ff7b3e571650c2d2d3127e732fd83a75d4294d31948b9a51210"
+    },
+    "installedLauncher": {
+      "package": "com.ultrabar.launch",
+      "version": "1.0.9",
+      "versionCode": 9,
+      "sha256": "3cc2325501b66fe6a7d653de23a1424dda3e6a5e91c005e3bea6a1d49c8c5f2e",
+      "matches": "vendor/sanytron/v1.0.1.0/LineOS.V1.0.9.9.apk"
+    }
+  },
+  "findings": [
+    {
+      "claim": "UltraPulse actively registers custom cards and publishes declarative layout, data updates and action callbacks.",
+      "sources": [
+        "pulse/com/ultrapulse/app/plugin/PluginService.java:onStartCommand",
+        "pulse/A0/q.java:onA2UIDataRequest,onA2UIRender,onA2UIActionCall",
+        "pulse/Y1/H.java:j (layout builder), data update call",
+        "pulse/com/ultrabar/plugin/model/A2UIItem.java",
+        "pulse/com/ultrabar/plugin/PluginClient.java:sendA2UIUpdateDataModel,refreshA2UI"
+      ]
+    },
+    {
+      "claim": "UltraPulse subscribes to Dot Key and Knob Key; its callback recognizes button and signed rotation events.",
+      "sources": [
+        "pulse/com/ultrapulse/app/plugin/PluginService.java:onStartCommand",
+        "pulse/A0/q.java:onModuleEvent",
+        "pulse/com/ultrabar/plugin/model/ModuleEventPayload.java"
+      ]
+    },
+    {
+      "claim": "Installed launcher lacks A2UI and module-event registration handling. Unknown message types are dropped.",
+      "sources": [
+        "launcher/source/com/ultrabar/plugin/model/MessageType.java:fromWire",
+        "launcher/source/com/ultrabar/plugin/model/EnvelopeDeserializer.java",
+        "launcher/source/com/ultrabar/server/PluginServer.java:dispatch",
+        "launcher/source/com/ultrabar/plugin/model/RegisterPayload.java",
+        "launcher/source/com/ultrabar/launch/common/adapter/HomeAdapter.java",
+        "launcher/source/com/ultrabar/launch/common/enums/WidgetType.java"
+      ],
+      "additionalCheck": "All five DEX files have no A2UI/a2ui, supportsA2UI or module_event_register/MODULE_EVENT_REGISTER strings."
+    },
+    {
+      "claim": "UltraRadio supplies action capabilities and an Activity WebView; no custom homescreen publication found in inspected app classes.",
+      "sources": [
+        "radio/source/com/ultrabar/radio/plugin/UltraBarPluginBridge.java",
+        "radio/source/com/ultrabar/radio/MainActivity.java"
+      ]
+    }
+  ],
+  "privateSourceRoot": "artifacts/widget-provider-20261207",
+  "limits": [
+    "Static code paths have not been exercised on a compatible host.",
+    "Minimum compatible LineOS version and availability are unknown.",
+    "Negative Radio searches are bounded to extracted app-specific code.",
+    "JADX emits Kotlin/decompilation warnings; exact rotation units and event routing remain unverified."
+  ],
+  "next": "Identify and inspect a compatible vendor launcher before attempting an independent Beszel A2UI provider."
+}

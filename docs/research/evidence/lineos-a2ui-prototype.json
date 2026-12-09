@@ -1,0 +1,66 @@
+{
+  "observed": "2026-12-09",
+  "release": "https://github.com/Qinkunex/UltraWorkspace/releases/tag/v1.0.2.1",
+  "releaseDate": "2026-12-08",
+  "updatePath": "CoreBAR Settings > About; normal update entries for LineOS and CoreBridge. No beta codes needed for normal channel.",
+  "recommendedVersions": {
+    "LineOS": "1.0.10",
+    "CoreBridge": "1.0.5"
+  },
+  "launcher": {
+    "file": "corebar-1.0.10.10010500.apk",
+    "package": "com.ultrabar.launch",
+    "versionName": "1.0.10",
+    "versionCode": 10010500,
+    "minSdk": 29,
+    "targetSdk": 34,
+    "sha256": "daf6999177daa565f6fbf43e5bfddf9ff876ebaf1b2910b4bff9b45d08d2dec9",
+    "releaseAssetDigestMatches": true,
+    "apkSignatureVerified": true,
+    "signerMatchesInstalledVersion": true,
+    "certificateSha256": "cc6796707f7e2c981c7134eaedfa6dccd671b4b323a1855556226b6bfe3995ae"
+  },
+  "compatibilityEvidence": [
+    "source/com/ultrabar/launch/common/adapter/HomeAdapter.java: item type130 uses A2UIHolder and A2UIController; updateDataModel, refresh and action callbacks wired",
+    "source/com/ultrabar/server/PluginServer.java: A2UI pull/render/refresh/data updates and module event registration handlers",
+    "source/com/ultrabar/launch/common/enums/WidgetType.java: A2UI",
+    "source/org/a2ui/android/v0_9_1/BasicCatalogRenderer.java: native18 component renderer"
+  ],
+  "sdkDocs": "https://open.ultrabarx.sanytron.com/docs/lineos-plugin-sdk",
+  "sdkVersion": "ultrabarIntegrated1.1.0 protocol2",
+  "sdkRepo": "https://github.com/yaobin-kid/ultrabarIntegrated",
+  "rendererRepo": "https://github.com/yaobin-kid/a2ui-android",
+  "docsAvailability": "Live portal serves full SDK docs embedded in assets/SdkDocView-DbVSQcsa.js. Direct raw main README fetches returned404; historical web index SDK page is old1.0.2. Read local sdk-README-from-portal.md for current published docs.",
+  "limitations": [
+    "No device installation, update command, or device configuration change performed.",
+    "Settings > About rollout availability on this specific device not checked.",
+    "Official support hub still lists old release1.0.9; use newerGitHubrelease.",
+    "Renderer executes locally, but plugin registration, device migration and deployment are not hardware-verified.",
+    "Sample readings in preview are synthetic, not current telemetry."
+  ],
+  "method": "Official release download, SHA-256 and APK-signature checks, ordinary local JADX inspection, and actual renderer execution in an isolated Android emulator. Not REA Evidence.",
+  "privateSourceRoot": "artifacts/lineos-update-20261209",
+  "prototype": {
+    "source": "src/providers/beszel-a2ui.mjs",
+    "sharedDataModel": "src/providers/beszel-card-model.mjs",
+    "harness": "tools/beszel-provider/android-preview",
+    "fixtures": "Synthetic Arcturus, Regulus, Sirius readings; no credentials or live system IDs",
+    "renderer": "org.a2ui.android.v0_9_1.A2uiView loaded from the verified official 1.0.10 APK by DexClassLoader; no launcher installation",
+    "hostSizing": "A2UIController.fillSurface sizing mirrored at 261x240 per card",
+    "emulatorDisplay": "1424x280, density160",
+    "checks": [
+      "Three cards render with CPU, memory, disk/corehdd and temperature",
+      "Native data-only updates show zero CPU and zero temperature",
+      "Stale inputs replace all four values with dashes and UNAVAILABLE",
+      "All 33 text views visible without wrapping; no native renderer errors",
+      "531 repository tests pass; npm run check and git diff --check pass"
+    ],
+    "privateArtifacts": "artifacts/beszel-a2ui-prototype",
+    "notImplemented": [
+      "Android Beszel fetcher and secure configuration",
+      "Background plugin service and discovery/registration handshake",
+      "Ultra Craft native card authoring/deployment",
+      "CoreBAR update and physical-device reconnect/reboot acceptance"
+    ]
+  }
+}

@@ -12,6 +12,7 @@ Start with [the plan](plan.md). It is the only active roadmap and owns prioritie
 
 ## Technical references
 
+- [Installed hardware versions](operations/hardware-versions.md): verified versions, owner-reported updates and firmware not yet applied.
 - [Android launcher replacement](research/android-launcher-replacement.md): owner intent, hardware findings and a reversible migration approach.
 
 - [CoreBAR protocol](architecture/corebar-protocol.md): discovery, pairing and deployment.

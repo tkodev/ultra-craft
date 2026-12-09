@@ -1,21 +1,34 @@
 # Sanytron research inputs
 
-Retained on 2026-11-05 and 2026-11-09 from the official v1.0.1.0 release and the native UltraWorkSpace marketplace. These are third-party research inputs, not Ultra Craft builds. Original archives/APKs are preserved byte-for-byte; they have not been patched or installed by this documentation pass. Upstream ownership and licensing remain with their respective authors.
+Official release assets and marketplace packs retained for Ultra Craft research.
+These are third-party binaries, not Ultra Craft builds. Original bytes and names
+are preserved; ownership and licensing remain with their respective authors.
 
-[manifest.json](manifest.json) records exact byte sizes, SHA-256 hashes, and source provenance. Individual release assets are named as downloaded, including the APK names that differ from release-note prose.
+## GitHub releases
 
-| Path | Purpose |
-| --- | --- |
-| v1.0.1.0/UltraWorkSpace-V1.0.1.0-Windows.zip | Native desktop artifact; Qt libraries and EXE |
-| v1.0.1.0/bridge.1.0.4.4.apk | CoreBridge transport/service analysis |
-| v1.0.1.0/LineOS.V1.0.9.9.apk | Home renderers, discovery, profile/deploy analysis |
-| plugin-packs/zoom-v1.0.0.zip | Downloaded PC-control template pack |
-| plugin-packs/obs-v1.0.0.zip | Downloaded PC-control template pack |
-| plugin-packs/{excel,word,photoshop,ai-website,emoji,windows}-v1.0.0.zip | Actual vendor packs for per-button capability and asset tests |
-| plugin-packs/*.config.json | Exact Zoom and OBS config.json extracted for review |
+All 13 assets published across these three releases are retained. On 2026-12-09,
+every file matched its GitHub release asset size and SHA-256 digest. The Downloads
+copies were organized into the same release folders. An extra identical Sense Cube
+firmware download remains in Downloads only; unrelated files were not imported.
 
-Release source: https://github.com/Qinkunex/UltraWorkspace/releases/tag/v1.0.1.0. Pack provenance and remaining collection work are in [marketplace research](../../docs/research/marketplace.md).
+| Folder | Release date | Contents |
+| --- | --- | --- |
+| [v1.0.0](https://github.com/Qinkunex/UltraWorkspace/releases/tag/v1.0.0) | 2026-08-12 | Windows installer and portable ZIP, LineOS 1.0.8, CoreBridge 1.0.3, Vivo Cube V2 firmware |
+| [v1.0.1.0](https://github.com/Qinkunex/UltraWorkspace/releases/tag/v1.0.1.0) | 2026-10-21 | Windows ZIP, macOS DMG, LineOS 1.0.9, CoreBridge 1.0.4, Sense Cube V2 firmware |
+| [v1.0.2.1](https://github.com/Qinkunex/UltraWorkspace/releases/tag/v1.0.2.1) | 2026-12-08 | Windows ZIP, LineOS 1.0.10, CoreBridge 1.0.5 |
 
-The macOS DMG, Sense Cube V2 firmware, and vendor guides are now retained alongside the earlier inputs. The Website desktop pack and standalone marketplace APP APKs are not included. The analysis JAR is a tooling dependency, documented separately. No screenshot files were available in the retained artifact directory; none were invented or captured by raising the user's apps during this pass.
+[manifest.json](manifest.json) records byte sizes, hashes, release tags, asset IDs
+and download URLs. Asset filenames sometimes differ from release-note prose.
+The v1.0.1.0 guides directory is retained documentation, not a release attachment.
 
-The retained binaries include the earlier roughly 107 MiB of inputs plus the macOS installer and additional plugin packs. They are present as normal working-tree files; no Git LFS configuration was added. The application does not serve vendor/ over HTTP. Do not add private .umpf projects, host tokens, or session captures here.
+## Marketplace packs
+
+`plugin-packs/` contains the downloaded Zoom, OBS, Excel, Word, Photoshop,
+AI Website, Emoji and Windows template packs. The extracted Zoom and OBS
+`config.json` files are also retained. See [marketplace research](../../docs/research/marketplace.md)
+for provenance and capability checks. The Website pack and standalone marketplace
+APP APKs are not included here.
+
+These files use ordinary Git storage, consistent with the existing archive.
+The application does not serve `vendor/` over HTTP. Private projects, credentials,
+device backups and session captures belong under ignored `artifacts/`.

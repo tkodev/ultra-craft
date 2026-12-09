@@ -1,5 +1,74 @@
 # Beszel on the stock CoreBAR homescreen
 
+## Native A2UI prototype (2026-12-09)
+
+`src/providers/beszel-a2ui.mjs` now builds native card layouts based on UltraPulse's
+contract: one 261-pixel card for each host with a two-by-two CPU, memory, storage
+and temperature grid. It emits initial `A2UIItem` definitions and full data-model
+updates addressed to the host's render instance. `corehdd` preference and stale,
+missing and paused handling share the current image tile's data model.
+
+The prototype was executed in a local Android emulator using the actual renderer
+from the official LineOS 1.0.10 APK. All three cards rendered without errors;
+data-only updates, zero readings and unavailable states passed. All 33 text views
+remained visible on one line. This validates the layout and bindings, not the full
+plugin handshake or hardware deployment. Fixtures are synthetic.
+
+**Still needed:** an Android plugin service, secure Beszel configuration and
+on-device polling, registration and card placement in Ultra Craft, and hardware
+checks for refresh, reconnect and reboot. The emulator preview APK is a test
+harness, not a Beszel integration. The existing image tiles remain the deployed
+implementation. No CoreBAR installation or update was performed.
+
+Generate the reusable layout and update examples:
+
+```sh
+node tools/beszel-provider/export-a2ui.mjs
+```
+
+Output is `artifacts/beszel-a2ui-prototype/cards.json`. For native verification,
+use an emulator with a 1424×280 display at density 160. The helper loads the
+downloaded vendor APK as a class source without installing its launcher:
+
+```sh
+python3 tools/beszel-provider/android-preview/build.py \
+  --renderer-apk artifacts/lineos-update-20261209/corebar-1.0.10.10010500.apk \
+  --cards artifacts/beszel-a2ui-prototype/cards.json \
+  --out artifacts/beszel-a2ui-prototype/android
+adb -s emulator-5582 install -r artifacts/beszel-a2ui-prototype/android/preview.apk
+python3 tools/beszel-provider/android-preview/verify.py \
+  --serial emulator-5582 --out artifacts/beszel-a2ui-prototype
+```
+
+Use the serial of your isolated emulator. The verifier rejects physical device
+serials. Build options allow a different SDK, JDK, platform or build-tools version.
+Vendor APKs, debug signing keys, native screenshots and generated bundles stay in
+ignored `artifacts/`. No network permission is requested by the harness.
+
+### Updating LineOS
+
+The official December 8 release provides **LineOS 1.0.10** and **CoreBridge 1.0.5**.
+Both update on CoreBAR through **Settings → About**. Keep the two components at
+the matching release versions. The new UltraWorkspace desktop release is Windows
+only for now; the device update channel is separate. See the
+[official release](https://github.com/Qinkunex/UltraWorkspace/releases/tag/v1.0.2.1)
+and [current SDK guide](https://open.ultrabarx.sanytron.com/docs/lineos-plugin-sdk).
+
+Before updating this unit, stop sharing and take a fresh project/device backup.
+Use its normal update entries, allow each update to finish, and verify both version
+numbers afterward. If About is outside the visible settings row, earlier owner
+reports describe holding an icon while dragging horizontally. This is separate
+from Android Developer options. The exact update offer on this unit is not yet
+checked. Preserve the current profile/modules and check them after updating; schema
+migration and rollback have not been verified.
+
+The downloaded 1.0.10 APK's checksum matches its GitHub release asset digest and
+its verified signing certificate matches installed 1.0.9. Static inspection confirms
+native A2UI widget type 130, render/update/action routing and module-event support.
+See [release and renderer evidence](../../docs/research/evidence/lineos-a2ui-prototype.json).
+
+## Current image implementation
+
 The combined tile displays CPU, memory, disk usage and CPU temperature in one
 homescreen slot. In Profiles, load Beszel systems, choose a system and temperature
 sensor, add the tile, then apply the configuration. In Marketplace → Your library,

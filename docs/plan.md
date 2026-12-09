@@ -1,12 +1,28 @@
 # Ultra Craft plan
 
-Updated 2026-12-05. This is the only active plan: priorities, product decisions, milestone status and completion criteria live here. Completed M1–M5 work is retained in [MVP acceptance history](history/mvp-acceptance.md); discovery findings live in the [gap audit](research/desktop-parity-gaps.md).
+Updated 2026-12-09. This is the only active plan: priorities, product decisions, milestone status and completion criteria live here. Completed M1–M5 work is retained in [MVP acceptance history](history/mvp-acceptance.md); discovery findings live in the [gap audit](research/desktop-parity-gaps.md).
+
+**Hardware update, 2026-12-09:** the owner confirms Vivo Cube is updated to V2.
+Sense Cube is disconnected and its downloaded firmware has not been applied.
+LineOS/CoreBridge manual update completion and Vivo's exact version string still
+need readback. The earlier hardware baseline below predates these updates; use
+the [installed-version record](operations/hardware-versions.md) for current evidence.
+Recheck Vivo resources before relying on its earlier cached archive for Apply/Restore.
 
 **Current hardware state:** Servers is the active CoreBAR profile: three tiles show live Beszel CPU, memory, disk usage and CPU temperature for Arcturus, Regulus and Sirius. The earlier four-tile Arcturus profile is retained. The original four-widget profile is preserved. Knob Key and Vivo Cube are registered alongside the disconnected Dot Key and Sense Cube; successful CAN joins were verified. Vivo required a normal module restart before its display processor answered reads. The owner confirmed Vivo shows the uploaded white terminal symbol. Upload acknowledgement and guarded restore still need verification. Host actions remain off; metrics sharing is on. ADB screenshots/touch work. Native USB remains unattached after the owner's OTG cable checks.
 
 **Latest completion pass:** all 528 automated tests pass. Desktop exchange passed for all five Mac-action editors and all 16 native widget types, with representative edit/save/reimport checks. Fixes include host PNG attachments, app launch modes and exact World Clock preset labels. Vivo edits now save/export/discard locally, including guarded bound-button removal and read-only device status. Owned image journals are integrated into normal deployment; hardware rendering, replacement and cleanup passed. Wired module discovery is implemented and verified on Dot Key and Sense Cube without changing configuration. M8–M11 remain partial for the engineering and acceptance gaps below. Custom Beszel-backed widgets are now a priority, following the owner’s 2026-12-05 direction.
 
 Replacement direction discussed on 2026-12-06 is recorded in [Android launcher replacement findings](research/android-launcher-replacement.md). The architecture is proposed; its launcher, event bridge and independent widget proof remain unimplemented.
+
+2026-12-09: the official LineOS 1.0.10 release contains the A2UI renderer and module-event
+handlers found in UltraPulse. A three-host Beszel layout now passes local Android
+renderer checks for initial display, data updates and unavailable readings. CoreBAR
+has not been updated. Next: back up its current state, update LineOS/CoreBridge
+through Settings → About, then implement the Android Beszel fetcher and plugin
+service and verify placement, reconnect and reboot on hardware. Prefer this native
+card route before replacing the launcher solely for Beszel. See
+[prototype and update instructions](../tools/beszel-provider/README.md#native-a2ui-prototype-2026-12-09).
 
 ## Current priority: module features and Beszel widgets
 
