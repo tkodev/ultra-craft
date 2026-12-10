@@ -42,6 +42,29 @@ The root catalog includes `sys.widget.apps` and `sys.widget.iot`. Browser respon
 
 A separate CoreBridge WebSocket handshake includes clientId/serverTime/needAuth/RSA public key and a different authentication acknowledgement convention. Do not mix it with the verified native TLS action protocol.
 
+## Profile deployment limits on LineOS 1.0.10
+
+Static inspection of the LineOS 1.0.10 APK (build 10010500) found these contracts. A read-only check on 2026-12-10 returned four profile entries and an active-profile ID on two consecutive authenticated reads; no configuration was written. [DEX evidence](../research/evidence/lineos-1.0.10-profile-limits.json)
+
+| Action | Contract |
+| --- | --- |
+| 1002 | Reads the available widget catalog by parent ID. |
+| 1003 | Returns the current profile's `{id, name}`. The handler ignores request data. |
+| 1103 | Selects an existing profile by ID. |
+| 1108 | Converts a complete profile DTO array and replaces `AppData.profiles`. Profiles omitted from the array are removed. |
+| 30710 | Lists profile IDs and names as `value` and `label`. |
+| 30770 / 30771 | Read and write the allowed application properties `fahrenheit`, `dateFormat`, and `screensaver`. |
+
+The inspected command registry contains no incremental profile save or delete and no read of full installed profile bodies. The inspected LineOS HTTP routes serve uploads and assets. This finding is limited to the inspected firmware registry and HTTP routes. [DEX evidence](../research/evidence/lineos-1.0.10-profile-limits.json)
+
+CoreBAR receives a complete list even for a selected-profile save. **Sync from
+device** refreshes names, IDs and the active profile when available. Full profile
+bodies, including widgets, actions and module bindings, come from an
+UltraWorkspace desktop `.umpf` export. Import a complete export to preserve
+device-only profiles. **Sync to device** can remove them through an explicit
+full-library review. Recovery uses locally retained profile bodies.
+[Desktop deployment contract](desktop-deployment.md) · [Profile sync API](http-api.md#profile-sync).
+
 ## Evidence
 
 See [retained REA records](../research/evidence/), especially lineos-announcer*, lineos-port-constants, lineos-batch*, lineos-profile-save-lambda, lineos-upload-config, and lineos-uploadzip-impl. Native TLS and pairing class dumps were ordinary JADX output. Automated session tests cover framing, request IDs, denial, timeout, certificate pinning, and private persistence; live checks separately established pairing/auth/catalog success.

@@ -24,7 +24,6 @@ const automationBase = {
 
 const providerBase = {
   truenas: { url: '', name: 'TrueNAS', sensor: '', hasCredential: false },
-  beszel: { url: '', name: 'Beszel', sensor: '', hasCredential: false, systemId: '' },
 };
 
 const packageEntry = {
@@ -44,7 +43,7 @@ const storeBase = {
   job: null,
   active: false,
   runtime: { enabled: false, working: false, textEntryEnabled: false, localFilesEnabled: false, commandsEnabled: false, volumeEnabled: false, lastResult: null },
-  metrics: { enabled: false, working: false, source: null, systemId: null, temperatureAvailable: false },
+  metrics: { enabled: false, working: false },
   macVolumeAvailable: false,
   hostActions: [],
   downloads: [],
@@ -58,7 +57,7 @@ async function intercept(page: Page, pattern: RegExp, handler: (route: Route, pa
   });
 }
 
-test('saves an automation draft and requires a separate confirmation to send it', async ({ page }) => {
+test('applies the device-wide rule draft with pending profile edits', async ({ page }) => {
   const base = await mockBridge(page);
   const writes: { path: string; body: unknown }[] = [];
   let state = automationSchema.parse(automationBase);
@@ -72,6 +71,7 @@ test('saves an automation draft and requires a separate confirmation to send it'
         ...automationBase,
         revision: 'automation-draft',
         dirty: true,
+        profilesDirty: true,
         rules: [{
           id: 3,
           name: 'Office brightness',
@@ -195,15 +195,13 @@ test('persists appearance and disables unavailable Mac runtimes', async ({ page 
   let theme = 'dark';
   const preferenceWrites: unknown[] = [];
   const metricWrites: unknown[] = [];
-  let status = storeStatusSchema.parse(storeBase);
-  await intercept(page, /\/api\/(?:preferences|runtime|connections(?:\/beszel\/systems)?|store\/(?:status|enable-metrics))$/, async (route, path, method) => {
+  const status = storeStatusSchema.parse(storeBase);
+  await intercept(page, /\/api\/(?:preferences|runtime|connections|store\/(?:status|enable-metrics))$/, async (route, path, method) => {
     if (path === '/api/runtime') return route.fulfill({ json: { mode: 'docker', authRequired: false, capabilities: { macHostActions: false } } });
-    if (path === '/api/connections') return route.fulfill({ json: connectionsSchema.parse({ ...providerBase, beszel: { ...providerBase.beszel, url: 'https://fixture.example', hasCredential: true } }) });
-    if (path === '/api/connections/beszel/systems') return route.fulfill({ json: { systems: [{ id: 'fixture', name: 'Fixture system' }] } });
+    if (path === '/api/connections') return route.fulfill({ json: providerBase });
     if (path === '/api/store/status') return route.fulfill({ json: status });
     if (path === '/api/store/enable-metrics' && method === 'POST') {
       metricWrites.push(route.request().postDataJSON());
-      status = { ...status, metrics: { ...status.metrics, enabled: true, source: 'beszel', systemId: 'fixture' } };
       return route.fulfill({ json: status.metrics });
     }
     if (path === '/api/preferences' && method === 'POST') {
@@ -217,15 +215,9 @@ test('persists appearance and disables unavailable Mac runtimes', async ({ page 
   await page.goto('/settings');
   await expect(page.getByRole('button', { name: 'Enable Mac actions' })).toBeDisabled();
   await expect(page.getByRole('heading', { name: 'Metrics Source', exact: true })).toBeVisible();
-  await expect(page.getByText('Use aggregate metrics from sources for eligible applied widgets.', { exact: true })).toBeVisible();
-  await expect(page.getByLabel('Metrics source')).toHaveValue('beszel');
-  await expect(page.getByLabel('Metrics source').locator('option')).toHaveCount(1);
-  await page.getByRole('button', { name: 'Start sharing metrics' }).click();
-  const dialog = page.getByRole('dialog', { name: 'Start sharing metrics' });
+  await expect(page.getByRole('button', { name: 'Start sharing metrics' })).toBeDisabled();
+  await expect(page.getByLabel('Editing profile')).toHaveCount(0);
   expect(metricWrites).toEqual([]);
-  await dialog.getByRole('button', { name: 'Start sharing metrics' }).click();
-  await expect(page.getByRole('button', { name: 'Stop sharing' })).toBeVisible();
-  expect(metricWrites).toEqual([{ enabled: true, confirm: true, source: 'beszel', systemId: 'fixture', temperature: false }]);
   await page.getByRole('button', { name: 'Light', exact: true }).click();
   await page.getByRole('button', { name: 'Save preferences' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
@@ -248,13 +240,11 @@ test('populated secondary screens fit a 375px viewport', async ({ page }) => {
   });
   await intercept(page, /\/api\/(?:automation|store\/(?:catalog|status)|connections)(?:\?.*)?$/, async (route, path) => {
     if (path === '/api/automation') return route.fulfill({ json: automation });
+    if (path === '/api/connections') return route.fulfill({ json: { truenas: { ...providerBase.truenas, hasCredential: true } } });
     if (path === '/api/store/status') return route.fulfill({ json: storeStatusSchema.parse(storeBase) });
     if (path === '/api/store/catalog') return route.fulfill({ json: storeCatalogSchema.parse({ page: 1, total: 1, items: [{
       ...packageEntry, name: 'Fixture desktop integration', description: 'A compatible integration app with a configuration page and a launcher placement.', icon: null, previews: [],
     }] }) });
-    if (path === '/api/connections') return route.fulfill({ json: connectionsSchema.parse({ ...providerBase,
-      beszel: { ...providerBase.beszel, url: 'https://fixture.example', hasCredential: true },
-    }) });
     return route.fallback();
   });
   await intercept(page, /\/api\/runtime$/, (route) => route.fulfill({ json: { mode: 'local', authRequired: false, capabilities: { macHostActions: true } } }));
@@ -337,100 +327,61 @@ test('scopes hardware settings to the selected device and keeps navigation read-
   await page.setViewportSize({ width: 375, height: 820 });
 
   const nav = page.getByRole('navigation', { name: 'Main navigation' });
-  const editor = page.getByRole('tablist', { name: 'Module editor' });
-  const hardware = editor.getByRole('tab', { name: 'Hardware settings' });
   const readSettings = page.getByRole('button', { name: 'Read current settings', exact: true });
-  const screensaver = page.getByRole('heading', { name: 'Screensaver', exact: true });
-  const sensitivity = page.getByRole('slider', { name: 'Tap sensitivity' });
-  const recovery = page.getByRole('heading', { name: 'Sensitivity recovery' });
-  const maintenance = page.getByRole('heading', { name: 'CoreBAR maintenance' });
-  const weather = page.getByText('Weather settings for export', { exact: true });
-
   await page.goto('/devices');
-  await expect(nav.getByRole('link')).toHaveText(['Devices', 'Profiles', 'Configuration', 'Automations', 'Marketplace', 'Settings']);
+  await expect(nav.getByRole('link')).toHaveText(['Devices', 'Profiles', 'Automations', 'Marketplace', 'Settings']);
   await expect(page.getByRole('button', { name: 'Check connection' })).toBeEnabled();
-  await expect(page.getByRole('heading', { name: 'Saved modules' })).toHaveCount(0);
-  await expect(readSettings).toHaveCount(0);
+  await expect(page.getByText('Find and pair your CoreBAR, and manage hardware settings.', { exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Choose a profile', exact: true })).toHaveCount(0);
+  await expect(readSettings).toBeVisible();
+  await expect(page.getByText('Module inventory', { exact: true })).toBeVisible();
+  await expect(page.getByLabel('Editing profile')).toHaveCount(0);
 
-  await nav.getByRole('link', { name: 'Configuration', exact: true }).click();
-  const widgets = editor.getByRole('tab', { name: 'Widgets', exact: true });
-  await expect(widgets).toHaveAttribute('aria-selected', 'true');
+  await nav.getByRole('link', { name: 'Profiles', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'CoreBAR layout' })).toBeVisible();
-  await hardware.click();
-  await expect(page).toHaveURL(url => url.searchParams.get('panel') === 'settings');
-  await expect(page.getByRole('heading', { name: 'CoreBAR layout' })).toHaveCount(0);
-  await expect(readSettings).toBeEnabled();
-  expect(reads).toBe(0);
-  await readSettings.click();
-  await expect(screensaver).toBeVisible();
-  await expect(sensitivity).toHaveCount(0);
-  await expect(recovery).toHaveCount(0);
-  await expect(maintenance).toHaveCount(0);
-  await expect(weather).toHaveCount(0);
-
-  await widgets.click();
+  await expect(readSettings).toHaveCount(0);
   const rail = page.getByRole('navigation', { name: 'Module selection' });
-  await rail.getByRole('button', { name: /Desk Vivo/ }).click();
-  await expect(editor.getByRole('tab', { name: 'Widgets and actions' })).toHaveAttribute('aria-selected', 'true');
   await rail.getByRole('button', { name: /Desk Sense/ }).click();
-  const actions = editor.getByRole('tab', { name: 'Actions', exact: true });
-  await expect(actions).toHaveAttribute('aria-selected', 'true');
-  await hardware.click();
-  await expect(page).toHaveURL(url => url.searchParams.get('module') === '6' && url.searchParams.get('panel') === 'settings');
-  await page.reload();
-  await expect(hardware).toHaveAttribute('aria-selected', 'true');
   await expect(rail.getByRole('button', { name: /Desk Sense/ })).toHaveAttribute('aria-current', 'true');
-  await expect(readSettings).toBeEnabled();
-  expect(reads).toBe(1);
-  await readSettings.click();
-  await expect(sensitivity).toHaveCount(1);
-  await expect(sensitivity).toHaveAttribute('aria-valuenow', '68');
-  await expect(recovery).toBeVisible();
-  await expect(page.getByText(/Desk Sense · 60 → 68/)).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Restore previous sensitivity' })).toHaveCount(1);
-  await expect(screensaver).toHaveCount(0);
-  await expect(maintenance).toHaveCount(0);
-  await expect(weather).toHaveCount(0);
-  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+  await expect(page.getByRole('region', { name: 'Desk Sense', exact: true })).toBeVisible();
+  await expect(readSettings).toHaveCount(0);
+  expect(reads).toBe(0);
 
   await nav.getByRole('link', { name: 'Settings', exact: true }).click();
-  await expect(readSettings).toBeEnabled();
-  expect(reads).toBe(2);
+  await expect(page.getByLabel('Editing profile')).toHaveCount(0);
+  await expect(readSettings).toHaveCount(0);
+  await expect(page.getByText('Module inventory', { exact: true })).toHaveCount(0);
+  expect(reads).toBe(0);
+  await nav.getByRole('link', { name: 'Devices', exact: true }).click();
   await readSettings.click();
-  await expect(maintenance).toBeVisible();
-  await expect(weather).toBeVisible();
-  await expect(screensaver).toHaveCount(0);
-  await expect(sensitivity).toHaveCount(0);
-  await expect(recovery).toHaveCount(0);
-  await expect.poll(() => reads).toBe(3);
+  await expect(page.getByRole('heading', { name: 'CoreBAR maintenance' })).toBeVisible();
+  await expect(page.getByText('Weather settings for export', { exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Screensaver', exact: true })).toBeVisible();
+  await expect(page.getByRole('slider', { name: 'Tap sensitivity' })).toHaveCount(2);
+  await expect(page.getByRole('heading', { name: 'Sensitivity recovery' })).toBeVisible();
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+  expect(reads).toBe(1);
   expect(base.writes).toEqual([]);
   expect(base.unexpected).toEqual([]);
 });
 
-test('stores provider credentials through POST and clears the password input', async ({ page }) => {
-  const base = await mockBridge(page);
-  const writes: { url: string; body: unknown }[] = [];
+test('stores the TrueNAS credential through POST and clears the API key input', async ({ page }) => {
+  await mockBridge(page);
+  const writes: unknown[] = [];
   let state = connectionsSchema.parse(providerBase);
-
-  await intercept(page, /\/api\/connections(?:\/[^?]+)?(?:\?.*)?$/, async (route, path, method) => {
-    if (method === 'GET' && path === '/api/connections') return route.fulfill({ json: state });
-    if (method === 'GET' && path === '/api/connections/beszel/systems') return route.fulfill({ json: { systems: [{ id: 'fixture', name: 'Fixture system' }] } });
-    if (method === 'POST' && path === '/api/connections/beszel/login') {
-      writes.push({ url: route.request().url(), body: route.request().postDataJSON() });
-      state = { ...state, beszel: { ...state.beszel, url: 'https://fixture.example', hasCredential: true } };
-      return route.fulfill({ json: state });
+  await intercept(page, /\/api\/connections(?:\/truenas)?$/, (route, path, method) => {
+    if (method === 'POST' && path === '/api/connections/truenas') {
+      writes.push(route.request().postDataJSON());
+      state = { truenas: { url: 'https://fixture.example', name: 'TrueNAS', sensor: '', hasCredential: true } };
     }
-    return route.fulfill({ status: 500, json: { error: 'Unexpected provider operation in fixture.' } });
+    return route.fulfill({ json: state });
   });
-
-  await page.goto('/providers/beszel');
+  await page.goto('/providers/truenas');
   await page.getByLabel('Server URL').fill('https://fixture.example');
-  await page.getByLabel('Account email').fill('fixture@example.test');
-  await page.getByLabel('Password', { exact: true }).fill('fixture-password');
-  await page.getByRole('button', { name: 'Save connection' }).click();
+  const key = page.getByLabel('TrueNAS API key');
+  await key.fill('fixture-api-key');
+  await page.getByRole('button', { name: 'Save connection', exact: true }).click();
   await expect(page.getByText('Connection settings saved.', { exact: true })).toBeVisible();
-  await expect(page.getByLabel('Password', { exact: true })).toHaveValue('');
-  await expect(page.getByLabel('System', { exact: true })).toHaveValue('fixture');
-  expect(writes).toEqual([{ url: new URL('/api/connections/beszel/login', page.url()).href, body: { url: 'https://fixture.example', name: 'Beszel', identity: 'fixture@example.test', password: 'fixture-password' } }]);
-  expect(base.writes).toEqual([]);
+  await expect(key).toHaveValue('');
+  expect(writes).toEqual([{ url: 'https://fixture.example', name: 'TrueNAS', sensor: '', key: 'fixture-api-key' }]);
 });

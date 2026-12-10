@@ -6,18 +6,18 @@ uses PGlite; Docker uses PostgreSQL. Both web modes require owner sign-in.
 
 ## Supported workflow
 
-- Import/export native `.umpf` configurations and edit profiles with review/recovery.
-- Configure widgets, module controls and Vivo images, retaining unsupported records.
+- Import and export native `.umpf` workspaces in Settings. Edit widgets, module
+  controls and Vivo images while retaining unsupported records.
+- Use Save to checkpoint the local draft. Use Sync to device to send the library
+  to CoreBAR and optionally activate the editing profile.
 - Browse the vendor marketplace, install apps/plugins and open app configuration.
-- Edit automation triggers and ordered actions independently from profiles.
-- Display Mac metrics or multi-host Beszel tiles with CPU, memory, disk and temperature.
-- Manage supported connection, screensaver and sensitivity settings.
+- Edit and deploy devicewide automation rules in Automations.
+- Share aggregate Mac metrics with supported native widgets.
+- Pair CoreBAR, manage hardware settings and capture its screen from Devices.
 
 Start native editing from a current UltraWorkspace export. Hardware parity remains
-incomplete; see [open work](docs/plan.md#tracked-follow-up-work) and
-[installed hardware](docs/operations/hardware-versions.md). Beszel still needs its
-existing update runtime; the on-CoreBAR service is follow-up work.
-[Metrics setup](tools/beszel-provider/README.md).
+incomplete. See [open work](docs/plan.md#tracked-follow-up-work) and
+[installed hardware](docs/operations/hardware-versions.md).
 
 ## Repository structure
 
@@ -27,7 +27,7 @@ existing update runtime; the on-CoreBAR service is follow-up work.
 | `packages/` | Shared API, query, UI, auth, storage, CoreBAR, metrics, and TypeScript configuration |
 | `tests/` | Browser integration tests. Unit tests live in their owning workspaces. |
 | `scripts/` | Developer commands for inspection, backups and macOS helper builds |
-| `tools/` | Separate Android helper and Beszel renderer/provider experiments |
+| `helpers/` | Standalone Android diagnostics |
 | `docker/` | Container startup support; Dockerfile and Compose live at the root |
 | `docs/` | One active plan, architecture, design, operations and research evidence |
 | `vendor/` | Retained third-party firmware, installers and plugin packs for research |
@@ -48,7 +48,7 @@ pnpm dev
 ```
 
 Open http://127.0.0.1:3140, create the first owner account, then sign in. Set the
-device address under Devices and import a `.umpf` under Profiles. For production
+device address under Devices and import a `.umpf` under Settings. For production
 assets, use `pnpm build` followed by `pnpm start`.
 
 Existing installations must [import private state](docs/operations/local-development.md#existing-installation-import)

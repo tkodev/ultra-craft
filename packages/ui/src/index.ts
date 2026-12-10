@@ -12,5 +12,6 @@ export * from "./components/atoms/tabs";
 export * from "./components/atoms/textarea";
 export * from "./components/atoms/tooltip";
 export * from "./components/molecules/field";
+export * from "./components/molecules/heading";
 export * from "./components/templates/section";
 export { cn, cva, type VariantProps } from "./utils/theme";

@@ -4,20 +4,19 @@ import { useEffect, useState, type ReactNode } from 'react';
 import Image from 'next/image';
 import { Camera } from 'lucide-react';
 import { useMutation } from '@tanstack/react-query';
-import { Button, cn, cva } from '@ultra-craft/ui';
+import { Heading, Button, cn, cva } from '@ultra-craft/ui';
 import { editorCopy as copy } from '@/constants/editor';
 
 const styles = {
   root: cva('overflow-hidden rounded-lg border border-border bg-surface'),
-  toolbar: cva('flex flex-wrap items-center justify-between gap-3 p-3 sm:px-4'),
-  heading: cva('flex items-center gap-2 text-sm font-medium'),
+  toolbar: cva('px-3 pb-3 sm:px-4'),
+  heading: cva('flex items-center gap-2'),
   icon: cva('size-4 text-muted-foreground'),
   image: cva('h-auto w-full bg-background'),
   capture: cva('border-t border-border'),
   note: cva('text-xs leading-relaxed text-muted-foreground'),
   error: cva('px-4 pb-3 text-sm text-destructive'),
   timestamp: cva('p-3 text-xs text-muted-foreground sm:px-4'),
-  titleGroup: cva('space-y-1'),
   saved: cva('max-h-full max-w-full object-contain'),
 };
 
@@ -54,15 +53,11 @@ export function DevicePreview() {
   // jsx
   return (
     <section aria-label={copy.screenTitle} className={cn(styles.root())}>
-      <div className={cn(styles.toolbar())}>
-        <div className={cn(styles.titleGroup())}>
-          <h2 className={cn(styles.heading())}><Camera aria-hidden="true" className={cn(styles.icon())} />{copy.screenTitle}</h2>
-          <p className={cn(styles.note())}>{copy.captureNote}</p>
-        </div>
+      <Heading size="subsection" className={cn(styles.toolbar())} titleClassName={cn(styles.heading())} description={copy.captureNote} actions={
         <Button variant="secondary" disabled={capture.isPending} onClick={() => capture.mutate()}>
           {capture.isPending ? copy.capturing : copy.capture}
         </Button>
-      </div>
+      }><Camera aria-hidden="true" className={cn(styles.icon())} />{copy.screenTitle}</Heading>
       {capture.error && <p role="alert" className={cn(styles.error())}>{capture.error.message}</p>}
       {url && (
         <figure className={cn(styles.capture())}>

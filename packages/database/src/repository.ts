@@ -47,7 +47,7 @@ export function createRepository(db: Database, { workspaceId, ownerId, encryptio
     if (!isManagedStatePath(path)) throw new Error('Unsupported bridge state file');
   }
 
-  async function readState(path: string): Promise<unknown> {
+  async function readState(path: string, { includeLegacyConnections = true } = {}): Promise<unknown> {
     assertOwner();
     assertPath(path);
     if (path === 'corebar-device.json') {
@@ -60,7 +60,10 @@ export function createRepository(db: Database, { workspaceId, ownerId, encryptio
       return row ? crypto.open(row.ciphertext, scope(path)) : undefined;
     }
     if (path === 'connections.json') {
-      const rows = await db.select().from(providerConnections).where(eq(providerConnections.workspaceId, workspaceId));
+      const rows = await db.select().from(providerConnections).where(and(
+        eq(providerConnections.workspaceId, workspaceId),
+        includeLegacyConnections ? undefined : eq(providerConnections.kind, 'truenas'),
+      ));
       if (!rows.length) {
         const [marker] = await db.select({ path: stateFiles.path }).from(stateFiles)
           .where(and(eq(stateFiles.workspaceId, workspaceId), eq(stateFiles.path, path)));
@@ -114,7 +117,6 @@ export function createRepository(db: Database, { workspaceId, ownerId, encryptio
       return;
     }
     if (path === 'connections.json') {
-      await tx.delete(providerConnections).where(eq(providerConnections.workspaceId, workspaceId));
       for (const kind of kinds) {
         const connection = value[kind];
         if (connection === undefined) continue;
@@ -127,8 +129,10 @@ export function createRepository(db: Database, { workspaceId, ownerId, encryptio
           if (typeof fieldValue !== 'string') throw new Error('Invalid provider connection setting');
           return [[field, fieldValue]];
         }));
-        await tx.insert(providerConnections).values({
-          workspaceId, kind, settings, ciphertext: crypto.seal(credential, scope(`${path}/${kind}`)),
+        const ciphertext = crypto.seal(credential, scope(`${path}/${kind}`));
+        await tx.insert(providerConnections).values({ workspaceId, kind, settings, ciphertext }).onConflictDoUpdate({
+          target: [providerConnections.workspaceId, providerConnections.kind],
+          set: { settings, ciphertext, updatedAt: sql`now()` },
         });
       }
       await saveFile(tx, path, {});

@@ -1,46 +1,26 @@
 import { expect, test } from '@playwright/test';
 import { initialRevision, mockBridge } from './bridge-fixture';
 
-test('clears provider secrets after changing authentication method or a rejected write', async ({ page }) => {
+test('clears the TrueNAS API key after a rejected credential write', async ({ page }) => {
   await mockBridge(page);
   const writes: unknown[] = [];
   await page.route('**/api/connections', (route) => route.fulfill({ json: {
-    truenas: { url: '', name: 'TrueNAS', sensor: '', hasCredential: false },
-    beszel: { url: 'https://fixture.example', name: 'Beszel', sensor: '', hasCredential: true, systemId: '' },
+    truenas: { url: 'https://fixture.example', name: 'TrueNAS', sensor: '', hasCredential: true },
   } }));
-  await page.route('**/api/connections/beszel', (route) => {
+  await page.route('**/api/connections/truenas', (route) => {
     writes.push(route.request().postDataJSON());
     return route.fulfill({ status: 400, json: { error: 'Fixture credential rejected.' } });
   });
 
-  await page.goto('/providers/beszel');
-  const password = page.getByLabel('Password', { exact: true });
-  const email = page.getByLabel('Account email');
-  const method = page.getByLabel('Authentication method');
-  const token = page.getByLabel('Beszel API token');
-  const save = page.getByRole('button', { name: 'Save connection' });
-  await password.fill('fixture-password');
-  await save.click();
-  await expect(page.getByText('Enter the account email for this password.')).toBeVisible();
-  await expect(email).toHaveAttribute('aria-invalid', 'true');
-  expect(writes).toEqual([]);
-
-  await email.fill('fixture@example.test');
-  await method.selectOption('token');
-  await expect(token).toHaveValue('');
-  await token.fill('discarded-fixture-token');
-  await method.selectOption('account');
-  await expect(password).toHaveValue('');
-  await expect(email).toHaveValue('');
-
-  await method.selectOption('token');
+  await page.goto('/providers/truenas');
+  const key = page.getByLabel('TrueNAS API key');
   await page.getByLabel('Display name').fill('Fixture server');
-  await token.fill('rejected-fixture-token');
-  await save.click();
+  await key.fill('rejected-fixture-key');
+  await page.getByRole('button', { name: 'Save connection' }).click();
   await expect(page.getByText('Fixture credential rejected.')).toBeVisible();
-  await expect(token).toHaveValue('');
+  await expect(key).toHaveValue('');
   await expect(page.getByLabel('Display name')).toHaveValue('Fixture server');
-  expect(writes).toEqual([{ url: 'https://fixture.example', name: 'Fixture server', token: 'rejected-fixture-token' }]);
+  expect(writes).toEqual([{ url: 'https://fixture.example', name: 'Fixture server', sensor: '', key: 'rejected-fixture-key' }]);
 });
 
 test('keeps the host widget scale preview and revisioned save payload in sync', async ({ page }) => {
@@ -77,6 +57,6 @@ test('keeps the host widget scale preview and revisioned save payload in sync', 
   await expect(number).toHaveValue('72');
   await expect(inspector.locator('[style*="--widget-preview-scale"]')).toHaveCSS('--widget-preview-scale', '72%');
   await inspector.getByRole('button', { name: 'Update draft', exact: true }).click();
-  await expect(inspector.getByText('Draft updated. Review to save or apply.')).toBeVisible();
+  await expect(inspector.getByText('Draft updated locally.')).toBeVisible();
   expect(writes).toEqual([{ revision: initialRevision, id: widget.id, name: widget.name, iconScale: 72, payload }]);
 });

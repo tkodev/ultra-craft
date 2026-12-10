@@ -1,15 +1,18 @@
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
-import { once } from 'node:events';
 import { mkdtemp, rm, stat } from 'node:fs/promises';
-import { createServer, request } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { bootstrapOwner, createOwnerAuth, localOwnerId, readOwner, resetOwnerPassword, workspaceId } from '@ultra-craft/auth';
 import { createRepository, openDatabase } from '@ultra-craft/database';
+import Fastify from 'fastify';
+import { createApp } from './app';
+import { readConfig } from './config.mjs';
 import { readServerConfig } from './config';
-import { installHttpPolicy } from './http';
+import { createCorebarManager } from './modules/device/corebar-manager.mjs';
+import { executeDomainRoute, installHttpPolicy } from './http';
+import { createNativeWorkspace } from './modules/workspace/native-workspace.mjs';
 import { authenticationSecret, openWorkspaceStorage } from './storage';
 
 const publicOrigin = new URL('https://craft.example');
@@ -30,6 +33,13 @@ const hostedEnv = {
   DATABASE_URL: 'postgresql://example:fixture@database:5432/example',
 };
 
+function createPolicyFixture() {
+  const app = Fastify({ exposeHeadRoutes: false });
+  app.removeAllContentTypeParsers();
+  app.addContentTypeParser('*', { parseAs: 'buffer' }, (_request, body, done) => done(null, body));
+  return app;
+}
+
 test('Docker startup rejects missing secrets, missing PostgreSQL and non-HTTPS origins', () => {
   for (const part of Object.keys(hostedEnv).filter((name) => name !== 'ULTRA_CRAFT_MODE')) {
     assert.throws(() => readServerConfig({ ...hostedEnv, [part]: '' }), new RegExp(part));
@@ -45,7 +55,7 @@ test('Docker startup rejects missing secrets, missing PostgreSQL and non-HTTPS o
   assert.throws(() => readServerConfig({ ULTRA_CRAFT_PUBLIC_ORIGIN: 'https://craft.example' }), /loopback/);
 });
 
-test('hosted auth gates exports and assets, closes signup, revokes sessions and throttles sign-ins', async () => {
+test('hosted auth gates exports and assets, closes signup, revokes sessions and throttles sign-ins', async (t) => {
   const directory = await mkdtemp(join(tmpdir(), 'ultra-hosted-http-'));
   try {
     const database = await openDatabase({ mode: 'local', directory });
@@ -60,57 +70,42 @@ test('hosted auth gates exports and assets, closes signup, revokes sessions and 
       await repository.initialize();
 
       let hardwareRequests = 0;
-      const server = createServer(async (incoming, response) => {
-        hardwareRequests++;
-        assert.match(incoming.headers.host ?? '', /^127\.0\.0\.1:/);
-        assert.equal(incoming.headers.cookie, undefined);
-        assert.equal(incoming.headers['x-ultra-craft-proxy'], undefined);
-        if (incoming.url === '/api/workspace/prepare-module') {
-          const chunks: Buffer[] = [];
-          for await (const chunk of incoming) chunks.push(chunk);
-          const input = JSON.parse(Buffer.concat(chunks).toString());
+      const app = createPolicyFixture();
+      app.post('/api/workspace/prepare-module', { bodyLimit: 4 * 1024 * 1024 }, (request, reply) =>
+        executeDomainRoute(request, reply, async () => {
+          hardwareRequests++;
+          assert.ok(Buffer.isBuffer(request.body));
+          const input = JSON.parse(request.body.toString());
           if (input.operation === 'verify-vivo' && !input.confirm) {
-            response.writeHead(400);
-            return response.end('{"error":"Confirm the display"}');
+            reply.code(400);
+            return { error: 'Confirm the display' };
           }
           const vivoDeployment = input.operation === 'verify-vivo' ? null : { phase: 'verification-required' };
-          return response.end(JSON.stringify({ vivoDeployment }));
-        }
-        response.writeHead(200, { 'Content-Type': 'application/octet-stream', 'Content-Disposition': 'attachment; filename="project.umpf"' });
-        response.end(exportBytes);
+          return { vivoDeployment };
+        }));
+      app.get('/api/workspace/export', async (request, reply) => {
+        hardwareRequests++;
+        assert.equal(request.headers.host, publicOrigin.host);
+        assert.equal(request.headers.cookie, undefined);
+        assert.equal(request.headers['x-ultra-craft-proxy'], undefined);
+        reply.type('application/octet-stream').header('Content-Disposition', 'attachment; filename="project.umpf"');
+        return exportBytes;
       });
       const config = readServerConfig(hostedEnv);
       assert.equal(config.mode, 'docker');
-      installHttpPolicy(server, { ...config, auth, ownerId: owner.id, repository });
-      server.listen(0, '127.0.0.1');
-      await once(server, 'listening');
-      const address = server.address();
-      assert.ok(address && typeof address !== 'string');
-      const port = address.port;
+      installHttpPolicy(app, { ...config, auth, ownerId: owner.id, repository });
 
-      async function send(path: string, options: { method?: string; cookie?: string; origin?: string; direct?: boolean; fakeForwardedIP?: string; data?: object } = {}) {
+      async function send(path: string, options: { method?: 'GET' | 'POST'; cookie?: string; origin?: string; direct?: boolean; fakeForwardedIP?: string; data?: object | string } = {}) {
         const method = options.method ?? 'GET';
         const headers: Record<string, string> = { host: publicOrigin.host };
         if (!options.direct) headers['x-ultra-craft-proxy'] = proxySecret;
         if (options.cookie) headers.cookie = options.cookie;
         if (options.fakeForwardedIP) headers['x-forwarded-for'] = options.fakeForwardedIP;
         if (method === 'POST' || options.origin) headers.origin = options.origin ?? publicOrigin.origin;
-        const body = options.data ? JSON.stringify(options.data) : undefined;
-        if (body) headers['content-type'] = 'application/json';
-
-        return new Promise<{ status: number; body: Buffer; headers: import('node:http').IncomingHttpHeaders }>((resolve, reject) => {
-          const exchange = request({ port, hostname: '127.0.0.1', method, path, headers, agent: false }, async (response) => {
-            try {
-              const chunks: Buffer[] = [];
-              for await (const chunk of response) chunks.push(chunk);
-              resolve({ status: response.statusCode ?? 0, body: Buffer.concat(chunks), headers: response.headers });
-            } catch (error) {
-              reject(error);
-            }
-          });
-          exchange.on('error', reject);
-          exchange.end(body);
-        });
+        const payload = typeof options.data === 'string' ? options.data : JSON.stringify(options.data);
+        if (payload !== undefined) headers['content-type'] = 'application/json';
+        const response = await app.inject({ method, url: path, headers, payload });
+        return { status: response.statusCode, body: response.rawPayload, headers: response.headers };
       }
 
       try {
@@ -131,13 +126,22 @@ test('hosted auth gates exports and assets, closes signup, revokes sessions and 
         const crossorigin = await send('/api/auth/sign-in/email', { method: 'POST', origin: 'https://other.example', data: { email, password } });
         assert.equal(crossorigin.status, 403);
         assert.equal(crossorigin.headers['access-control-allow-origin'], undefined);
+        const signInPath = '/api/auth/sign-in/email';
+        const oversized = JSON.stringify({ email, password: 'x'.repeat(10_000) });
+        assert.equal((await send(signInPath, { method: 'POST', data: oversized })).status, 413);
+        assert.equal((await send(signInPath, { method: 'POST', data: oversized, direct: true })).status, 403);
+        assert.deepEqual(JSON.parse((await send(signInPath, { method: 'POST', data: '{' })).body.toString()), {
+          error: 'Invalid JSON request',
+        });
         assert.equal(hardwareRequests, 0);
 
         const signIn = async () => {
           const result = await send('/api/auth/sign-in/email', { method: 'POST', data: { email, password } });
           assert.equal(result.status, 200, result.body.toString());
           assert.deepEqual(JSON.parse(result.body.toString()), { ok: true });
-          const sessionCookie = result.headers['set-cookie']?.find((entry) => entry.includes('session_token='));
+          const cookies = result.headers['set-cookie'];
+          assert.ok(Array.isArray(cookies));
+          const sessionCookie = cookies.find((entry) => entry.includes('session_token='));
           assert.ok(sessionCookie);
           assert.match(sessionCookie, /; Secure/i);
           assert.match(sessionCookie, /; HttpOnly/i);
@@ -146,6 +150,51 @@ test('hosted auth gates exports and assets, closes signup, revokes sessions and 
         };
         const cookie = await signIn();
         assert.equal(await auth.session(new Headers({ cookie }), 'other-workspace-owner'), null);
+
+        await t.test('the app authenticates before dispatch and retains uncertain deployment leases', async () => {
+          const deployCalls: unknown[] = [];
+          const artifactsDirectory = join(directory, 'fixture');
+          const source = join(artifactsDirectory, 'source.umpf');
+          const corebarManager = createCorebarManager('', {
+            stateFile: join(artifactsDirectory, 'corebar-auth.json'),
+            discover: async () => { throw new Error('Unexpected device discovery'); },
+            connect: async () => { throw new Error('Unexpected device connection'); },
+          });
+          const nativeWorkspace = createNativeWorkspace({
+            source,
+            workingCopy: join(artifactsDirectory, 'working.umpf'),
+            directory: join(artifactsDirectory, 'workspace'),
+            device: corebarManager,
+            openUrl: undefined,
+            ownedAssetsTransport: undefined,
+          });
+          nativeWorkspace.deploy = async (input: unknown) => {
+            deployCalls.push(input);
+            return { phase: 'verification-required' };
+          };
+          const domainApp = createApp(readConfig({ NATIVE_PROJECT_FILE: source }), {
+            artifactsDirectory, nativeWorkspace, corebarManager,
+          });
+          installHttpPolicy(domainApp, { ...config, auth, ownerId: owner.id, repository });
+          try {
+            const headers = { host: publicOrigin.host, origin: publicOrigin.origin, 'x-ultra-craft-proxy': proxySecret };
+            const deploy = { method: 'POST' as const, url: '/api/workspace/deploy', payload: { revision: 'fixture' } };
+            assert.equal((await domainApp.inject({ ...deploy, headers })).statusCode, 401);
+            assert.deepEqual(deployCalls, []);
+            const authenticated = { ...deploy, headers: { ...headers, cookie } };
+            assert.equal((await domainApp.inject(authenticated)).statusCode, 200);
+            assert.equal((await domainApp.inject(authenticated)).statusCode, 409);
+            assert.deepEqual(deployCalls, [deploy.payload]);
+            const oversized = await domainApp.inject({
+              method: 'POST', url: '/api/workspace/prepare-module', headers: authenticated.headers,
+              payload: 'x'.repeat(4 * 1024 * 1024 + 1),
+            });
+            assert.equal(oversized.statusCode, 413);
+          } finally {
+            await domainApp.close();
+          }
+        });
+
         const sessionResponse = JSON.parse((await send('/api/auth/get-session', { cookie })).body.toString());
         assert.equal(sessionResponse.user.email, email);
         assert.deepEqual(Object.keys(sessionResponse.session), ['expiresAt']);
@@ -161,6 +210,8 @@ test('hosted auth gates exports and assets, closes signup, revokes sessions and 
         const vivo = (operation: string, confirm: boolean) => send('/api/workspace/prepare-module', {
           method: 'POST', cookie, data: { operation, confirm },
         });
+        assert.equal((await send('/api/workspace/prepare-module', { method: 'POST', cookie, data: '{' })).status, 400);
+        assert.equal(hardwareRequests, 1);
         assert.equal((await vivo('verify-vivo', false)).status, 400);
         assert.equal((await vivo('apply-vivo', true)).status, 200);
         assert.equal((await vivo('apply-vivo', true)).status, 409);
@@ -190,7 +241,7 @@ test('hosted auth gates exports and assets, closes signup, revokes sessions and 
         assert.ok(statuses.includes(401));
         assert.ok(statuses.includes(429));
       } finally {
-        await new Promise<void>((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
+        await app.close();
       }
     } finally {
       await database.close();
@@ -219,47 +270,37 @@ test('local owner setup preserves the workspace and gates every API until sign-i
       assert.equal(await authenticationSecret(config), secret);
       const auth = createOwnerAuth(database.db, config.origin.origin, secret);
       let forwarded = 0;
-      const server = createServer((request, response) => {
+      const app = createPolicyFixture();
+      app.get('/api/workspace/export', async (request, reply) => {
         forwarded++;
-        assert.equal(request.headers.host, `127.0.0.1:${config.port}`);
+        assert.equal(request.headers.host, config.origin.host);
         assert.equal(request.headers.cookie, undefined);
-        response.writeHead(200, { 'Content-Type': 'application/octet-stream' });
-        response.end(exportBytes);
+        reply.type('application/octet-stream');
+        return exportBytes;
       });
-      installHttpPolicy(server, {
+      installHttpPolicy(app, {
         ...config, repository, auth, ownerId: owner.id,
         setup: {
           required: async () => (await readOwner(database.db)) === null,
           provision: (email, secret) => bootstrapOwner(database.db, email, secret, 'local'),
         },
       });
-      server.listen(0, '127.0.0.1');
-      await once(server, 'listening');
-      const address = server.address();
-      assert.ok(address && typeof address !== 'string');
-      const port = address.port;
-      const send = (path: string, { body, cookie, headers }: { body?: object; cookie?: string; headers?: HeadersInit } = {}) => {
+      const send = async (path: string, { body, cookie, headers }: { body?: object; cookie?: string; headers?: HeadersInit } = {}) => {
         const supplied = new Headers(headers);
         if (!supplied.has('host')) supplied.set('host', config.origin.host);
         if (cookie) supplied.set('cookie', cookie);
         if (body && !supplied.has('origin')) supplied.set('origin', config.origin.origin);
-        return new Promise<Response>((resolve, reject) => {
-          const exchange = request({ hostname: '127.0.0.1', port, path, method: body ? 'POST' : 'GET', headers: Object.fromEntries(supplied) }, async response => {
-            try {
-              const chunks: Buffer[] = [];
-              for await (const chunk of response) chunks.push(chunk);
-              const returned = new Headers();
-              for (let index = 0; index < response.rawHeaders.length; index += 2) {
-                returned.append(response.rawHeaders[index], response.rawHeaders[index + 1]);
-              }
-              resolve(new Response(Buffer.concat(chunks), { status: response.statusCode, headers: returned }));
-            } catch (error) {
-              reject(error);
-            }
-          });
-          exchange.on('error', reject);
-          exchange.end(body && JSON.stringify(body));
+        const response = await app.inject({
+          method: body ? 'POST' : 'GET', url: path, headers: Object.fromEntries(supplied),
+          payload: JSON.stringify(body),
         });
+        const returned = new Headers();
+        for (const [name, values] of Object.entries(response.headers)) {
+          for (const value of [values].flat()) {
+            if (value !== undefined) returned.append(name, String(value));
+          }
+        }
+        return new Response(new Uint8Array(response.rawPayload), { status: response.statusCode, headers: returned });
       };
       const setup = '/api/auth/setup';
       const exportPath = '/api/workspace/export';
@@ -267,7 +308,7 @@ test('local owner setup preserves the workspace and gates every API until sign-i
       try {
         assert.equal((await (await send('/api/runtime')).json()).setupRequired, true);
         assert.equal((await send('/api/runtime', { headers: { host: 'localhost:3140' } })).status, 403);
-        assert.equal((await send('/api/runtime', { headers: { host: `127.0.0.1:${address.port}` } })).status, 403);
+        assert.equal((await send('/api/runtime', { headers: { host: `127.0.0.1:${config.port}` } })).status, 403);
         assert.equal(await (await send('/api/auth/get-session')).json(), null);
         assert.equal((await send('/')).status, 404);
         assert.equal((await send('/app.mjs')).status, 404);
@@ -320,7 +361,7 @@ test('local owner setup preserves the workspace and gates every API until sign-i
         assert.equal((await send(exportPath, { cookie: expired })).status, 401);
         assert.equal((await send(exportPath, { cookie: await signIn(replacement) })).status, 200);
       } finally {
-        await new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
+        await app.close();
       }
     } finally {
       await database.close();

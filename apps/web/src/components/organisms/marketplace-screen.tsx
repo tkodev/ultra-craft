@@ -9,6 +9,7 @@ import { useQuery } from '@tanstack/react-query';
 import { bridgeApi, type ConfiguredWorkspace, type PackageKind, type StoreCatalog, type StoreStatus } from '@ultra-craft/api';
 import { bridgeInvalidations, bridgeQueries, useBridgeMutation, useWorkspace } from '@ultra-craft/query';
 import {
+  Heading,
   Badge, Button, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger,
   Panel, Section, Tabs, TabsContent, TabsList, TabsTrigger, cn, cva,
 } from '@ultra-craft/ui';
@@ -17,8 +18,6 @@ import { marketplaceCopy as copy } from '@/constants/marketplace';
 
 const styles = {
   root: cva('grid gap-5'),
-  title: cva('text-page font-medium tracking-tight'),
-  subtitle: cva('text-section font-medium tracking-tight'),
   name: cva('wrap-break-word font-medium'),
   help: cva('wrap-break-word text-sm text-muted-foreground'),
   error: cva('text-sm text-destructive'),
@@ -74,10 +73,7 @@ const MarketplaceScreen = forwardRef<MarketplaceScreenRef, MarketplaceScreenProp
   // jsx
   return (
     <Section ref={ref} {...rest} className={cn(className)} innerClassName={cn(styles.root())}>
-      <header>
-        <h1 className={cn(styles.title())}>{copy.marketplace}</h1>
-        <p className={cn(styles.help())}>{copy.discoverAppsAndPluginsThen}</p>
-      </header>
+      <Heading as="h1" variant="page" description={copy.discoverAppsAndPluginsThen}>{copy.marketplace}</Heading>
       {status.error && <p role="alert" className={cn(styles.error())}>{status.error.message}</p>}
       <Tabs defaultValue={defaultTab}>
         <TabsList aria-label="Marketplace views">
@@ -143,7 +139,7 @@ function Discover({ status }: { status?: StoreStatus }) {
                     : <Icon aria-hidden="true" className={cn(styles.icon())} />}
                 </div>
                 <div className={cn(styles.packageIntro())}>
-                  <h2 className={cn(styles.name())}>{item.name}</h2>
+                  <Heading as="h2" variant="plain" size="item" className={cn(styles.name())}>{item.name}</Heading>
                   <div className={cn(styles.packageMeta())}>
                     <span className={cn(styles.help())}>{[item.versionName, item.author].filter(Boolean).join(' · ')}</span>
                   </div>
@@ -237,13 +233,10 @@ function Library({ workspace, status, initialProfile, refetchStatus }: { workspa
       {placement.error && <p role="alert" className={cn(styles.error())}>{placement.error.message}</p>}
       {open.error && <p role="alert" className={cn(styles.error())}>{open.error.message}</p>}
       <Panel className={cn(styles.card())}>
-        <div className={cn(styles.split())}>
-          <h2 className={cn(styles.identity(), styles.subtitle())}><Activity className={cn(styles.identityIcon())} aria-hidden="true" />{copy.deviceOperation}</h2>
-          <div className={cn(styles.inline())}>
+        <Heading as="h2" variant="section" titleClassName={cn(styles.identity())} actions={<><div className={cn(styles.inline())}>
             <Button variant="secondary" onClick={refetchStatus}>{copy.refreshStatus}</Button>
             {status?.job && <Button variant="secondary" disabled={active || busy} onClick={() => operation.mutate({ action: 'inspect' })}>{copy.checkDeviceStatus}</Button>}
-          </div>
-        </div>
+          </div></>}> <Activity className={cn(styles.identityIcon())} aria-hidden="true" />{copy.deviceOperation}</Heading>
         {status?.job ? <div className={cn(styles.detailContent())}>
           <div role="status" className={cn(styles.inline())}>
             <Badge variant={unresolved ? 'warning' : 'secondary'}>{status.job.state}</Badge>
@@ -255,10 +248,7 @@ function Library({ workspace, status, initialProfile, refetchStatus }: { workspa
         </div> : <p className={cn(styles.help())}>{copy.noRecentAppOperation}</p>}
       </Panel>
       <Panel className={cn(styles.card())}>
-        <div className={cn(styles.split())}>
-          <h2 className={cn(styles.identity(), styles.subtitle())}><AppWindow className={cn(styles.identityIcon())} aria-hidden="true" />{copy.installedCorebarApps}</h2>
-          <Button variant="secondary" disabled={!workspace || active || apps.isFetching} onClick={() => { if (readApps) void apps.refetch(); else setReadApps(true); }}>{copy.readInstalledApps}</Button>
-        </div>
+        <Heading as="h2" variant="section" titleClassName={cn(styles.identity())} actions={<><Button variant="secondary" disabled={!workspace || active || apps.isFetching} onClick={() => { if (readApps) void apps.refetch(); else setReadApps(true); }}>{copy.readInstalledApps}</Button></>}> <AppWindow className={cn(styles.identityIcon())} aria-hidden="true" />{copy.installedCorebarApps}</Heading>
         {profile && <ChoiceField label={copy.profileForNewPlacements} options={profiles.map((entry) => ({ value: String(entry.id), label: entry.name }))} value={String(profile.id)} disabled={busy} onChange={(event) => setSelected(Number(event.target.value))} />}
         {initialProfile > 0 && profile && <div className={cn(styles.inline())}><Button asChild variant="secondary"><Link href={`/?profile=${profile.id}`}>{copy.returnToProfile}</Link></Button></div>}
         {profile && !canPlace && <p className={cn(styles.help())}>{copy.thisProfileCannotAcceptAnother}</p>}
@@ -267,7 +257,7 @@ function Library({ workspace, status, initialProfile, refetchStatus }: { workspa
         {apps.data?.apps.map((app) => (
           <div key={app.application} className={cn(styles.row())}>
             <div className={cn(styles.inline())}>
-              <h3 className={cn(styles.name())}>{app.appName}</h3>
+              <Heading as="h3" variant="plain" size="item" className={cn(styles.name())}>{app.appName}</Heading>
               {app.versionName && <span className={cn(styles.help())}>{app.versionName}</span>}
               {app.systemApp && <Badge variant="secondary">{copy.systemApp}</Badge>}
             </div>
@@ -295,7 +285,7 @@ function Library({ workspace, status, initialProfile, refetchStatus }: { workspa
         ))}
       </Panel>
       <Panel className={cn(styles.card())}>
-        <h2 className={cn(styles.identity(), styles.subtitle())}><Box className={cn(styles.identityIcon())} aria-hidden="true" />{copy.downloadedPackages}</h2>
+        <Heading as="h2" variant="section" titleClassName={cn(styles.identity())}><Box className={cn(styles.identityIcon())} aria-hidden="true" />{copy.downloadedPackages}</Heading>
         {!status?.downloads.length && <p className={cn(styles.help())}>{copy.packagesDownloadedFromDiscoverAppear}</p>}
         {status?.downloads.map((entry) => {
           const existing = status.plugins.find((plugin) => plugin.identifier === entry.id);
@@ -303,7 +293,7 @@ function Library({ workspace, status, initialProfile, refetchStatus }: { workspa
           const canUpdate = existing?.versionCode != null && entry.versionCode > existing.versionCode;
           return (
             <div key={`${entry.kind}:${entry.id}`} className={cn(styles.row())}>
-              <div className={cn(styles.inline())}><h3 className={cn(styles.name())}>{entry.name}</h3><span className={cn(styles.help())}>{entry.versionName}</span></div>
+              <div className={cn(styles.inline())}><Heading as="h3" variant="plain" size="item" className={cn(styles.name())}>{entry.name}</Heading><span className={cn(styles.help())}>{entry.versionName}</span></div>
               {typeof entry.support?.reason === 'string' && <p className={cn(styles.help())}>{entry.support.reason}</p>}
               <div className={cn(styles.inline())}>
                 {entry.kind === 'app' ? <ConfirmOperation label={copy.installOnCorebar} explanation={`Install ${entry.name} ${entry.versionName} on the paired CoreBAR. CoreBAR downloads its vendor copy.`} disabled={busy || active || unresolved || !workspace} onConfirm={async () => {
@@ -319,11 +309,11 @@ function Library({ workspace, status, initialProfile, refetchStatus }: { workspa
         })}
       </Panel>
       <Panel className={cn(styles.card())}>
-        <h2 className={cn(styles.identity(), styles.subtitle())}><Puzzle className={cn(styles.identityIcon())} aria-hidden="true" />{copy.pluginTemplates}</h2>
+        <Heading as="h2" variant="section" titleClassName={cn(styles.identity())}><Puzzle className={cn(styles.identityIcon())} aria-hidden="true" />{copy.pluginTemplates}</Heading>
         {status?.plugins.length === 0 && <p className={cn(styles.help())}>{copy.noPluginTemplatesRegistered}</p>}
         {status?.plugins.map((plugin) => (
           <div key={plugin.identifier} className={cn(styles.row())}>
-            <h3 className={cn(styles.name())}>{plugin.name}</h3>
+            <Heading as="h3" variant="plain" size="item" className={cn(styles.name())}>{plugin.name}</Heading>
             {plugin.buttons.map((button, index) => {
               const buttonId = readText(button.id);
               return <div key={buttonId || index} className={cn(styles.split())}>
@@ -339,9 +329,8 @@ function Library({ workspace, status, initialProfile, refetchStatus }: { workspa
         ))}
       </Panel>
       <Panel className={cn(styles.card())}>
-        <h2 className={cn(styles.subtitle())}>{copy.telemetryProviders}</h2>
+        <Heading as="h2" variant="section">{copy.telemetryProviders}</Heading>
         <div className={cn(styles.inline())}>
-          <Button asChild variant="secondary"><Link href="/providers/beszel?from=marketplace">{copy.beszelConnectionSettings}</Link></Button>
           <Button asChild variant="secondary"><Link href="/providers/truenas?from=marketplace">{copy.truenasConnectionSettings}</Link></Button>
         </div>
       </Panel>

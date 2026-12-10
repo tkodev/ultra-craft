@@ -1,5 +1,6 @@
 /** Copy for Configure operations with separate review and confirmation steps. */
 export const editorPayloadCopy = {
+  modulesAdded: 'Modules added to the draft.',
   macVolume: 'Mac volume (requires Mac actions)',
   reviewReplacement: 'Review a wired replacement',
   replacementScope: 'Prepare a replacement candidate to inspect its address and dependencies.',
@@ -27,9 +28,5 @@ export const editorPayloadCopy = {
   vivoBodyTooLarge: 'The prepared changes exceed the bridge request limit. Save the current changes before adding another image.',
   vivoStatusIncomplete: 'Some device status fields were unavailable.',
   vivoStatusUnavailable: 'Device status is unavailable.',
-  currentBeszelSelection: 'Saved telemetry settings',
-  beszelSelectionScope: 'This tile retains its selected system and sensor. Add a replacement tile to use a different selection.',
-  beszelAppearance: 'The Beszel renderer controls the tile appearance. The preview shows the saved image for this placement.',
-  beszelSharing: 'Manage CPU, memory, disk and temperature updates in Metrics Source.',
   metricsSharing: 'Metrics Source',
 } as const;

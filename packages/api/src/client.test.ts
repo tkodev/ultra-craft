@@ -147,3 +147,16 @@ test("waits for the current configuration request and skips a canceled read", as
   await assert.rejects(workspace, { kind: "aborted" })
   assert.deepEqual(seen.sort(), ["/api/configuration", "/api/device/status"])
 })
+
+test("profile sync reads metadata without returning private fields", async () => {
+  const observation = {
+    revision: "local", deviceRevision: "device", checkedAt: "2026-12-10T00:00:00.000Z",
+    profiles: [{ id: "profile_1", name: "Home" }], activeProfileId: "profile_1", changes: [],
+  }
+  const api = createBridgeClient({ fetch: async (input, init) => {
+    assert.equal(input, "/api/workspace/profile-sync")
+    assert.notEqual(init?.method, "POST")
+    return Response.json({ ...observation, token: "private", serialNo: "private" })
+  } })
+  assert.deepEqual(await api.profileSync(), observation)
+})

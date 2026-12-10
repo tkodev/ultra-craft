@@ -1,6 +1,6 @@
 # Domain services and native workspace
 
-Ultra Craft uses a Next.js frontend and an authenticated Node backend. Start with
+Ultra Craft uses a Next.js frontend and an authenticated Fastify backend. Start with
 [the monorepo map](monorepo.md#repository-layout) for process/package boundaries.
 The same hardware and native-project services run in local and Docker deployments.
 
@@ -8,22 +8,11 @@ The same hardware and native-project services run in local and Docker deployment
 
 | Source path | Responsibility |
 | --- | --- |
-| [`apps/server/src/index.mjs`](../../apps/server/src/index.mjs) | Domain HTTP routes |
-| [`apps/server/src/config.mjs`](../../apps/server/src/config.mjs) | Hardware and provider environment validation |
-| [`apps/server/src/configuration.mjs`](../../apps/server/src/configuration.mjs) | Private upload validation, atomic selection, and shared operation guard |
-| [`apps/server/src/connections.mjs`](../../apps/server/src/connections.mjs) | Private provider settings and connector lifecycle |
-| [`apps/server/src/connectors.mjs`](../../apps/server/src/connectors.mjs) | TrueNAS stream and Beszel polling |
-| [`apps/server/src/providers/`](../../apps/server/src/providers/) | Beszel sampling and Home Assistant temperature publication |
-| [`apps/server/src/corebar-manager.mjs`](../../apps/server/src/corebar-manager.mjs) | Pairing and address state, authentication checks, and sanitized catalog reads |
-| [`apps/server/src/native-workspace.mjs`](../../apps/server/src/native-workspace.mjs) | Revision checks, snapshots, deployment, and rollback |
-| [`apps/server/src/corebar-profile-refresh.mjs`](../../apps/server/src/corebar-profile-refresh.mjs) | Incremental PNG upload and homescreen reload |
-| [`apps/server/src/workspace-owned-assets.mjs`](../../apps/server/src/workspace-owned-assets.mjs) | Private image journals, transport paths, and reference cleanup |
-| [`apps/server/src/corebar-owned-assets.mjs`](../../apps/server/src/corebar-owned-assets.mjs) | Bounded owned-directory upload, cleanup, and restore |
-| [`packages/corebar/src/corebar.mjs`](../../packages/corebar/src/corebar.mjs) | Directed UDP discovery |
-| [`packages/corebar/src/corebar-session.mjs`](../../packages/corebar/src/corebar-session.mjs) | Pinned TLS transport, frames, pairing, and authentication |
-| [`packages/corebar/src/corebar-inspection.mjs`](../../packages/corebar/src/corebar-inspection.mjs) | Read-only authenticated inventory |
-| [`packages/corebar/src/native-project.mjs`](../../packages/corebar/src/native-project.mjs) | Native SQLite working copy, widget edits, and cleaned export |
-| [`packages/metrics/src/metrics.mjs`](../../packages/metrics/src/metrics.mjs) | Normalization, temperature selection, and freshness |
+| [Server startup](../../apps/server/src/start.ts) and [service composition](../../apps/server/src/services.ts) | Runtime configuration, state adapters, provider connections and configuration-scoped services |
+| [Fastify application](../../apps/server/src/app.ts), [HTTP policy](../../apps/server/src/http.ts) and [route helpers](../../apps/server/src/route.ts) | Controller registration, ingress and owner checks, hardware leases and configuration scoping |
+| [Feature modules](../../apps/server/src/modules/) | TypeScript controllers and colocated JavaScript domain services for workspace, device, configuration, connections, marketplace, settings and automation. Hardware, host actions, metrics and Vivo have supporting modules. |
+| [CoreBAR package](../../packages/corebar/src/) | Directed discovery, pinned TLS transport, native project editing, inspection and backups |
+| [Metrics package](../../packages/metrics/src/) | Reading normalization and freshness |
 
 ## State and boundaries
 
@@ -37,16 +26,37 @@ web modes require sign-in. Private preview images and exports pass through the
 protected API; they do not belong in `apps/web/public`. The retired root frontend,
 static route allowlist and browser-only profile editor are no longer served.
 
-TrueNAS streams into in-memory source state. Beszel metrics reads use deduplicated
-polling. Responses contain sanitized settings/readings, never stored credentials.
-See [telemetry](telemetry.md) for data and freshness rules.
+TrueNAS streams into in-memory source state. Responses contain sanitized
+settings and readings. See [telemetry](telemetry.md) for data and freshness rules.
 
-Native editing preserves the imported `.umpf` schema and unknown records. Saving a
-profile is local. Applying sends the reviewed full profile configuration, reloads
-the homescreen and selects the requested profile without changing the saved default.
-Fresh-session readback and recovery state matter; editor selection alone cannot
-establish the physical screen. See [profile formats](profile-formats.md),
-[HTTP API](http-api.md) and [device protocol](corebar-protocol.md).
+## Profile library and device sync
+
+The local native library owns editable profile bodies, assets, actions and
+bindings. Full profile contents come from an UltraWorkspace desktop `.umpf`
+export. Device inventory reads action 30710 for observed IDs and labels and
+optionally action 1003 for the active profile. **Sync from device** refreshes
+those observations and the comparison. The firmware readback covers metadata.
+[Profile formats](profile-formats.md) · [LineOS profile readback limits](corebar-protocol.md#profile-deployment-limits-on-lineos-1010).
+
+Local `save-draft` checks the reviewed revision and retains a backup snapshot.
+It preserves the last device-applied state and makes no device calls.
+
+Action 1108 replaces the complete installed list. For legacy selected-profile saves,
+`profile-snapshot.mjs` stages the selected draft and reviewed list changes over
+the saved snapshot. Other profiles retain their saved content. The preflight
+allows name changes or a missing entry for a previously saved selected profile.
+Other inventory differences require explicit sync. The UI uses local Save and
+Sync to device for library deployment and optional activation. A fresh session checks the device’s IDs
+and labels after a write.
+
+**Sync to device** compares the full local library with the observed inventory
+and requires confirmation of the local revision and a freshly rechecked device
+revision. The review lists added, removed and renamed profiles, including
+device-only profiles that replacement will remove. Import a desktop export to
+preserve their profile bodies first. Recovery snapshots cover the retained local
+configuration. Removing the active profile requires activation of a replacement,
+and full-library removals also require activation when the active profile is
+unavailable. [HTTP API](http-api.md#profile-sync).
 
 ## Package boundary
 
@@ -55,9 +65,25 @@ establish the physical screen. See [profile formats](profile-formats.md),
 
 ## Native widgets and automation
 
-`native-widget-catalog.mjs` owns admitted widget parameters and five-slot capacity. `native-assets.mjs` validates bounded ZIP/PNG contents; `native-plugin.mjs` retains widget attachments and assembles candidate/rollback archives. `native-profile-lifecycle.mjs` blocks deletion when retained references remain.
+`native-widget-catalog.ts` owns admitted widget parameters and five-slot capacity. `native-assets.mjs` validates bounded ZIP/PNG contents; `native-plugin.mjs` retains widget attachments and assembles candidate/rollback archives. `native-profile-lifecycle.mjs` blocks deletion when retained references remain.
 
-`native-automation.mjs` preserves native rule records and edits recovered profile triggers/actions. `automation-workspace.mjs` has its own applied snapshot and state machine, separate from profile snapshots. Profile deployments do not apply automation edits. Automation ACKs require user verification; interruption/rollback cannot silently become success. Configuration selection and profile deployment reject unresolved automation states. App removal checks working and verified rule dependencies.
+`native-automation.mjs` preserves native rule records and edits recovered
+triggers and actions. `automation-workspace.mjs` deploys the complete devicewide
+rule list through action 30500 and maintains independent snapshots, verification
+and recovery. Profile activation checks acknowledged device rules for conflicts.
+App removal checks working and applied rule dependencies.
+
+Profile membership is stored in each native profile’s `ultraCraftExcludedModuleIds`.
+Missing metadata retains legacy inclusion. Removing a module from a profile clears
+its bindings and owned widget placements in that profile. The physical module row,
+other profiles and devicewide rules remain intact.
+
+Profile activation projects the selected profile’s module bindings into action 1108.
+Review includes applicable connection and Vivo display updates. Profile recovery
+journals retain the previous profile and device payloads. When devicewide rules
+exist, activation skips the additional transition used to reload executors and
+selects the requested profile directly. `moduleReloadRequired` tracks pending
+physical confirmation. The full local project remains portable.
 
 Module labels are local metadata. `native-module-lifecycle.mjs` changes a name without changing pairing identity or wire payload. Existing Dot Key actions use the known per-button/per-gesture mapping in `native-module-settings.mjs`; unsupported bindings remain preserved.
 

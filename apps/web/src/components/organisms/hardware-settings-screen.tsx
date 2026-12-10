@@ -5,7 +5,7 @@ import { ChevronDown, CloudSun, MonitorPause, Power, RefreshCw } from 'lucide-re
 import { useQuery } from '@tanstack/react-query';
 import { bridgeApi, type ConfiguredWorkspace, type Settings, type SettingsAction } from '@ultra-craft/api';
 import { bridgeInvalidations, bridgeQueries, useBridgeMutation } from '@ultra-craft/query';
-import { Badge, Button, Panel, Slider, Switch, cn, cva } from '@ultra-craft/ui';
+import { Heading, Badge, Button, Panel, Slider, Switch, cn, cva } from '@ultra-craft/ui';
 import { CheckField, ChoiceField, ConfirmOperation, TextField, readObject, readOptions, readText } from './secondary-controls';
 import { hardwareSettingsCopy as copy } from '@/constants/hardware-settings';
 
@@ -13,7 +13,6 @@ const styles = {
   root: cva('grid scroll-mt-20 gap-3'),
   panel: cva('grid gap-3 p-4'),
   heading: cva('flex flex-wrap items-center justify-between gap-3'),
-  title: cva('text-section font-medium tracking-tight'),
   subtitle: cva('font-medium'),
   identity: cva('flex min-w-0 items-center gap-2'),
   identityIcon: cva('size-4 shrink-0 text-muted-foreground'),
@@ -38,13 +37,12 @@ const styles = {
 
 type Hardware = Extract<Settings, { inventory: unknown }>;
 
-type HardwareSettingsScope = { kind: 'corebar' } | { kind: 'module'; moduleId: number } | { kind: 'advanced' };
-type HardwareSettingsScreenProps = ComponentPropsWithoutRef<'section'> & { scope: HardwareSettingsScope; disabled?: boolean };
+type HardwareSettingsScreenProps = ComponentPropsWithoutRef<'section'> & { disabled?: boolean };
 type HardwareSettingsScreenRef = HTMLElement;
 
 const HardwareSettingsScreen = forwardRef<HardwareSettingsScreenRef, HardwareSettingsScreenProps>((props, ref) => {
   // props
-  const { className, scope, disabled = false, ...rest } = props;
+  const { className, disabled = false, ...rest } = props;
 
   // hooks
   const headingId = useId();
@@ -52,29 +50,23 @@ const HardwareSettingsScreen = forwardRef<HardwareSettingsScreenRef, HardwareSet
 
   // render vars
   const settings = query.data && 'inventory' in query.data ? query.data : null;
-  const scopeCopy = copy.scopes[scope.kind];
-  const scopeKey = scope.kind === 'module' ? `${scope.kind}-${scope.moduleId}` : scope.kind;
+  const scopeCopy = copy.scopes.advanced;
 
   // jsx
   return (
     <section ref={ref} {...rest} aria-labelledby={headingId} className={cn(styles.root(), className)}>
-      <div className={cn(styles.heading())}>
-        <h2 id={headingId} className={cn(styles.title())}>{scopeCopy.heading}</h2>
-        <Button type="button" variant="secondary" disabled={disabled || query.isFetching} onClick={() => { void query.refetch(); }}><RefreshCw aria-hidden="true" />{copy.readCurrentSettings}</Button>
-      </div>
-      <p className={cn(styles.help())}>{scopeCopy.help}</p>
+      <Heading id={headingId} description={scopeCopy.help} actions={<Button type="button" variant="secondary" disabled={disabled || query.isFetching} onClick={() => { void query.refetch(); }}><RefreshCw aria-hidden="true" />{copy.readCurrentSettings}</Button>}>{scopeCopy.heading}</Heading>
       {query.isFetching && <p role="status" className={cn(styles.help())}>{copy.readingHardwareSettings}</p>}
       {!query.isFetching && !query.data && !query.error && <p className={cn(styles.help())}>{copy.readCurrentValuesFromCorebar}</p>}
       {query.error && <p role="alert" className={cn(styles.error())}>{query.error.message}</p>}
       {query.data && !settings && <p className={cn(styles.help())}>{copy.importAConfigurationAndPair}</p>}
-      {settings && <HardwareControls key={scopeKey} scope={scope} settings={settings} disabled={disabled} reread={() => query.refetch()} />}
+      {settings && <HardwareControls settings={settings} disabled={disabled} reread={() => query.refetch()} />}
     </section>
   );
 });
 HardwareSettingsScreen.displayName = 'HardwareSettingsScreen';
 
-function HardwareControls({ scope, settings, disabled, reread }: {
-  scope: HardwareSettingsScope;
+function HardwareControls({ settings, disabled, reread }: {
   settings: Hardware;
   disabled: boolean;
   reread: () => Promise<unknown>;
@@ -91,9 +83,8 @@ function HardwareControls({ scope, settings, disabled, reread }: {
   const workspace = settings.project.configured ? settings.project : null;
   const busy = disabled || mutation.isPending;
   const hardwareRecovery = settings.screensaver.phase !== 'ready' || settings.backups.some((backup) => ['applying', 'uncertain', 'recovery-required'].includes(readText(backup.state)));
-  const module = scope.kind === 'module' ? settings.inventory.modules.find((item) => item.id === scope.moduleId) : undefined;
-  const sensitivity = module?.kind === 'sense-cube' ? settings.sensitivities.find((item) => item.moduleId === module.id) : undefined;
-  const backups = scope.kind === 'module' ? settings.backups.filter((backup) => backup.moduleId === scope.moduleId) : [];
+  const modules = settings.inventory.modules.filter((item) => item.kind === 'sense-cube');
+  const backups = settings.backups;
 
   // handlers
   async function run(action: SettingsAction, input: Parameters<typeof bridgeApi.settingsAction>[1]) {
@@ -111,36 +102,29 @@ function HardwareControls({ scope, settings, disabled, reread }: {
   return (
     <>
       <p role="status" className={cn(styles.status())}>{result}</p>
-      {scope.kind === 'corebar' && <ScreensaverControl key={readText(settings.screensaver.revision)} screensaver={settings.screensaver} busy={busy} run={run} />}
-      {scope.kind === 'module' && (
-        <Panel className={cn(styles.panel())}>
-          {settings.inventory.error && <p className={cn(styles.help())}>{settings.inventory.error}</p>}
-          {!module && <p className={cn(styles.help())}>{copy.moduleMissing}</p>}
-          {module && (
-            <>
-              <div className={cn(styles.heading())}>
-                <h3 className={cn(styles.subtitle())}>{module.name}</h3>
-                <Badge variant={module.online === true ? 'success' : 'secondary'}>{module.online === true ? copy.online : module.online === false ? copy.offline : copy.connectionUnknown}</Badge>
-              </div>
-              {module.kind === 'sense-cube' && (
-                sensitivity?.available && typeof sensitivity.value === 'number' && typeof sensitivity.revision === 'string'
-                  ? <SensitivityControl key={sensitivity.revision} current={sensitivity.value} moduleName={module.name} disabled={busy || module.online !== true} onApply={(value) => run('sensitivity', { moduleId: module.id, value, expectedRevision: String(sensitivity.revision), confirm: true })} />
-                  : <p className={cn(styles.help())}>{readText(sensitivity?.reason, copy.tapSensitivityIsUnavailableFor)}</p>
-              )}
-              {module.kind !== 'sense-cube' && <p className={cn(styles.help())}>{copy.noModuleSettings}</p>}
-            </>
-          )}
-        </Panel>
-      )}
+      {settings.screensaver.available && <ScreensaverControl key={readText(settings.screensaver.revision)} screensaver={settings.screensaver} busy={busy} run={run} />}
+      {settings.inventory.error && <p className={cn(styles.help())}>{settings.inventory.error}</p>}
+      {modules.map((module) => {
+        const sensitivity = settings.sensitivities.find((item) => item.moduleId === module.id);
+        return <Panel key={module.id} className={cn(styles.panel())}>
+          <div className={cn(styles.heading())}>
+            <Heading as="h3" variant="section">{module.name}</Heading>
+            <Badge variant={module.online === true ? 'success' : 'secondary'}>{module.online === true ? copy.online : module.online === false ? copy.offline : copy.connectionUnknown}</Badge>
+          </div>
+          {sensitivity?.available && typeof sensitivity.value === 'number' && typeof sensitivity.revision === 'string'
+            ? <SensitivityControl key={sensitivity.revision} current={sensitivity.value} moduleName={module.name} disabled={busy || module.online !== true} onApply={(value) => run('sensitivity', { moduleId: module.id, value, expectedRevision: String(sensitivity.revision), confirm: true })} />
+            : <p className={cn(styles.help())}>{readText(sensitivity?.reason, copy.tapSensitivityIsUnavailableFor)}</p>}
+        </Panel>;
+      })}
       {backups.length > 0 && (
         <Panel className={cn(styles.panel())}>
-          <h3 className={cn(styles.subtitle())}>{copy.sensitivityRecovery}</h3>
+          <Heading as="h3" variant="section">{copy.sensitivityRecovery}</Heading>
           {backups.map((backup) => {
             const id = readText(backup.backupId);
             return (
               <div key={id} className={cn(styles.row())}>
                 <p className={cn(styles.help())}>
-                  {module?.name ?? copy.senseCube} · {String(backup.before)} → {String(backup.value)} · {readText(backup.state)}
+                  {modules.find((module) => module.id === backup.moduleId)?.name ?? copy.senseCube} · {String(backup.before)} → {String(backup.value)} · {readText(backup.state)}
                 </p>
                 <div className={cn(styles.actions())}>
                   <ConfirmOperation label={copy.restorePreviousSensitivity} explanation={copy.thePreviousValueIsWritten} disabled={busy || !id || ['restored', 'rolled-back'].includes(readText(backup.state))} onConfirm={() => run('restore-sensitivity', { backupId: id, confirm: true })} />
@@ -150,10 +134,8 @@ function HardwareControls({ scope, settings, disabled, reread }: {
           })}
         </Panel>
       )}
-      {scope.kind === 'advanced' && (
-        <>
           <Panel className={cn(styles.panel())}>
-            <h3 className={cn(styles.identity(), styles.subtitle())}><Power className={cn(styles.identityIcon())} aria-hidden="true" />{copy.corebarMaintenance}</h3>
+            <Heading as="h3" variant="section" titleClassName={cn(styles.identity())}><Power className={cn(styles.identityIcon())} aria-hidden="true" />{copy.corebarMaintenance}</Heading>
             {settings.maintenance.lastResult && <p className={cn(styles.help())}>{settings.maintenance.lastResult}</p>}
             <p className={cn(styles.help())}>{copy.finishPendingProfileAndAutomation}</p>
             {hardwareRecovery && <p className={cn(styles.help())}>{copy.resolveHardwareRecovery}</p>}
@@ -170,8 +152,6 @@ function HardwareControls({ scope, settings, disabled, reread }: {
             setResult(copy.weatherSaved);
             await reread();
           }} />}
-        </>
-      )}
     </>
   );
 }
@@ -219,7 +199,7 @@ function ScreensaverControl({ screensaver, busy, run }: {
   return (
     <Panel className={cn(styles.panel())}>
       <div className={cn(styles.heading())}>
-        <h3 className={cn(styles.identity(), styles.subtitle())}><MonitorPause className={cn(styles.identityIcon())} aria-hidden="true" />{copy.screensaver}</h3>
+        <Heading as="h3" variant="section" titleClassName={cn(styles.identity())}><MonitorPause className={cn(styles.identityIcon())} aria-hidden="true" />{copy.screensaver}</Heading>
         {screensaver.available && <Badge variant={saved.featureEnabled === true ? 'success' : 'secondary'}>{saved.featureEnabled === true ? copy.enabled : copy.disabled}</Badge>}
       </div>
       {screensaver.available ? (
@@ -298,4 +278,4 @@ function WeatherControl({ workspace, disabled, onSaved }: { workspace: Configure
 }
 
 export { HardwareSettingsScreen };
-export type { HardwareSettingsScope, HardwareSettingsScreenProps, HardwareSettingsScreenRef };
+export type { HardwareSettingsScreenProps, HardwareSettingsScreenRef };

@@ -14,7 +14,7 @@ test('creates a native widget with its catalog name by omitting an empty name', 
   const base = await mockBridge(page);
   const payloads: unknown[] = [];
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Configure', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Profiles', exact: true })).toBeVisible();
   const workspace = await workspaceResponse(page);
   await page.route('**/api/workspace/add-native', async (route) => {
     payloads.push(route.request().postDataJSON());
@@ -58,7 +58,7 @@ test('retains a prepared Vivo candidate after a separate read and saves with con
   const payloads: Record<string, unknown>[] = [];
   const layers = [{ id: 1, name: 'Default layer', default: true, widgets: [] }];
   const addition = { operation: 'add', name: 'Reading layer' };
-  await page.route('**/api/workspace/module-preparation', (route) => route.fulfill({
+  await page.route(/\/api\/workspace\/module-preparation(?:\?.*)?$/,  (route) => route.fulfill({
     json: { modules: [{ id: 10, name: 'Desk Vivo', kind: 'vivo-cube', canPrepareVivo: true, vivo: { supported: true, layers } }] },
   }));
   await page.route('**/api/workspace/prepare-module', async (route) => {
@@ -85,9 +85,9 @@ test('retains a prepared Vivo candidate after a separate read and saves with con
   await confirm.getByRole('button', { name: 'Save prepared changes' }).click();
   await expect(confirm).toBeHidden();
   expect(payloads).toEqual([
-    { operation: 'vivo', revision: initialRevision, moduleId: 10, layerChanges: [addition] },
-    { operation: 'status-vivo', revision: initialRevision, moduleId: 10 },
-    { operation: 'vivo', revision: initialRevision, moduleId: 10, layerChanges: [addition], saveLocal: true, confirmLocal: true },
+    { operation: 'vivo', revision: initialRevision, moduleId: 10, profileId: 1, layerChanges: [addition] },
+    { operation: 'status-vivo', revision: initialRevision, moduleId: 10, profileId: 1 },
+    { operation: 'vivo', revision: initialRevision, moduleId: 10, profileId: 1, layerChanges: [addition], saveLocal: true, confirmLocal: true },
   ]);
   expect(base.writes).toEqual([]);
 });
@@ -117,7 +117,7 @@ test('only offers supported wired additions and requires local confirmation', as
   await expect(dialog).toBeVisible();
   expect(payloads).toHaveLength(1);
   await dialog.getByRole('button', { name: 'Add selected modules locally' }).click();
-  await expect(page.getByText('Fixture gateway changes saved locally.')).toBeVisible();
-  expect(payloads[1]).toEqual({ operation: 'add-discovered-wired', revision: initialRevision, identities: ['one'], confirmLocal: true });
+  await expect(page.getByText('Modules added to the draft.')).toBeVisible();
+  expect(payloads[1]).toEqual({ operation: 'add-discovered-wired', revision: initialRevision, profileId: 1, identities: ['one'], confirmLocal: true });
   expect(base.writes).toEqual([]);
 });

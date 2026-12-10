@@ -1,7 +1,8 @@
 # Android launcher replacement findings
 
-Recorded 2026-12-06; marketplace findings added 2026-12-07; compatible release and native layout proof added 2026-12-09. This is a feasibility record, not a second roadmap.
-[The plan](../plan.md) remains the source of delivery priorities.
+Recorded 2026-12-06, with marketplace findings added 2026-12-07 and native
+layout findings added 2026-12-09. The Beszel sections record the retired
+integration and earlier proposals. [Active plan](../plan.md).
 
 ## Owner intent
 
@@ -53,19 +54,17 @@ Beszel widgets. Routine operation should not require Ultra Craft running on a Ma
   the retained project. The completing upload attempt and missing acknowledgement
   are unresolved; guarded physical Apply/Restore remains pending.
 
-## Current Beszel implementation
+## Historical Beszel image integration
 
-Ultra Craft on the Mac fetches Beszel readings, renders SVG to PNG, uploads unique
-image filenames and refreshes stock no-op `PC_CONTROL` tiles every 30 seconds.
-Three tiles show Arcturus, Regulus and Sirius. Each shows CPU, memory, storage and
-CPU package temperature. Storage prefers the `corehdd` ZFS pool when reported;
-Arcturus retains its default disk reading. Matching native background and inset
-spacing prevent visible image edges and clipping.
+The Mac bridge fetched Beszel readings, rendered PNGs, uploaded unique filenames
+and refreshed stock no-op `PC_CONTROL` tiles every 30 seconds. Three tiles showed
+Arcturus, Regulus and Sirius, with CPU, memory, storage and CPU package temperature.
+Storage preferred the `corehdd` ZFS pool when reported. Arcturus used its default
+disk reading. The renderer matched the native background and inset spacing.
 
-This is an image bridge, not an independent Android widget provider. Stopping
-normally publishes PAUSED; an unexpected exit can leave the last timestamped
-image visible. A local Android provider would remove the Mac dependency but still
-require connectivity to the Beszel hub.
+Stopping normally published PAUSED. An unexpected exit could leave the last
+timestamped image visible. An independent Android provider was explored as a
+way to remove the Mac dependency.
 
 ## Proposed architecture
 
@@ -181,7 +180,7 @@ This is a native layout proof, not a deployed Android provider. Beszel polling,
 secure configuration, plugin registration, authoring/deployment and hardware
 reconnect/reboot acceptance remain. No update or installation was made on CoreBAR.
 The next direction is this native provider before a launcher replacement solely
-for custom telemetry. See [prototype/update instructions](../../tools/beszel-provider/README.md#native-a2ui-prototype-2026-12-09)
+for custom telemetry. See [archived prototype notes](beszel-provider.md#native-a2ui-prototype-2026-12-09)
 and [release/validation evidence](evidence/lineos-a2ui-prototype.json).
 
 ## Docker Beszel bridge direction (2026-12-09)
@@ -226,16 +225,14 @@ bridge or native Beszel provider has been deployed. See the
 
 ## On-device Beszel provider decision (2026-12-09)
 
-The owner chose an Android service running on CoreBAR, with configuration stored
-on the device. Do not build a Docker bridge. The service should fetch Beszel and
-publish the three native A2UI cards without a running Mac.
+The owner preferred an Android service running on CoreBAR, with configuration
+stored on the device. The proposal was to fetch Beszel data and publish three
+native A2UI cards directly on CoreBAR.
 
-Provide an editable Beszel hub address, secure authentication and host/sensor
-selection. Implement a configuration interface and verify how Ultra Craft and
-UltraWorkspace can open or edit it; a URL field in either app is not yet proven
-for this provider. Verify saved settings and card updates across service restart,
-network loss and device reboot. Existing layout tests are not acceptance of the
-provider or configuration flow. The active plan tracks this work.
+The proposed interface included a hub address, secure authentication and
+host/sensor selection. Planned checks included restart, network loss and device
+reboot. The layout tests covered rendering with synthetic data. The proposed
+service and configuration interface were never implemented.
 
 ## Evidence and references
 
@@ -243,7 +240,7 @@ provider or configuration flow. The active plan tracks this work.
 - [Remote control research](remote-control.md)
 - [Vivo and module hardware evidence](evidence/new-modules-20261205.json)
 - [Beszel hardware evidence](evidence/beszel-homescreen.json)
-- [Beszel renderer implementation](../../tools/beszel-provider/README.md)
+- [Archived Beszel renderer notes](beszel-provider.md)
 - [Android widget hosting](https://developer.android.com/develop/ui/views/appwidgets/host)
 - [Android accessibility services](https://developer.android.com/reference/android/accessibilityservice/AccessibilityService)
 

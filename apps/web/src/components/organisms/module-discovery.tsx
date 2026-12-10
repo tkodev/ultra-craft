@@ -6,7 +6,7 @@ import { bridgeInvalidations, useBridgeMutation } from '@ultra-craft/query';
 import { Button, cn, cva } from '@ultra-craft/ui';
 import { editorCopy as copy } from '@/constants/editor';
 import { editorPayloadCopy as operationCopy } from '@/constants/editor-payload';
-import { record, records, text } from '@/utils/records';
+import { records, text } from '@/utils/records';
 import { CheckField, ConfirmOperation } from './secondary-controls';
 
 const styles = {
@@ -19,20 +19,19 @@ const styles = {
   summary: cva('focus-ring min-h-11 cursor-pointer py-3 font-medium'),
 };
 
-export function ModuleDiscovery({ view, embedded = false }: { view: ConfiguredWorkspace; embedded?: boolean }) {
+export function ModuleDiscovery({ view, profileId, embedded = false, disabled = false }: { view: ConfiguredWorkspace; profileId: number; embedded?: boolean; disabled?: boolean }) {
   // hooks
   const [selected, setSelected] = useState<string[]>([]);
   const [scanRevision, setScanRevision] = useState('');
   const scan = useBridgeMutation((operation: 'discover-wired' | 'stop-discovery') => bridgeApi.prepareModule({ operation, revision: view.revision }), []);
   const add = useBridgeMutation((identities: string[]) => bridgeApi.prepareModule({
-    operation: 'add-discovered-wired', revision: scanRevision, identities, confirmLocal: true,
+    operation: 'add-discovered-wired', revision: scanRevision, profileId, identities, confirmLocal: true,
   }), bridgeInvalidations.workspace);
-  const reset = useBridgeMutation(() => bridgeApi.workspaceAction('reset', { revision: view.revision }), bridgeInvalidations.workspace);
 
   // render vars
   const modules = records(scan.data?.modules);
   const stale = Boolean(scanRevision && scanRevision !== view.revision);
-  const busy = scan.isPending || add.isPending || reset.isPending || view.phase !== 'ready' || view.automation.phase !== 'ready' || view.sourceChanged;
+  const busy = disabled || scan.isPending || add.isPending || view.phase !== 'ready' || view.automation.phase !== 'ready' || view.sourceChanged;
 
   // handlers
   function discover(operation: 'discover-wired' | 'stop-discovery') {
@@ -76,13 +75,9 @@ export function ModuleDiscovery({ view, embedded = false }: { view: ConfiguredWo
       {selected.length > 0 && <div className={cn(styles.row())}>
         <ConfirmOperation label={copy.addModules} explanation={operationCopy.confirmModules} disabled={busy || stale} onConfirm={addSelected} />
       </div>}
-      {view.gatewayLocal.pending && <>
-        <p role="status" className={cn(styles.note())}>{view.gatewayLocal.reason}</p>
-        <div className={cn(styles.row())}><ConfirmOperation label={operationCopy.resetModules} explanation={operationCopy.resetModulesScope} variant="destructive" disabled={busy} onConfirm={() => reset.mutateAsync()} /></div>
-      </>}
       {Boolean(scan.data?.warning) && <p role="status" className={cn(styles.note())}>{text(scan.data?.warning)}</p>}
-      {Boolean(record(add.data?.gatewayLocal).reason) && !view.gatewayLocal.pending && <p role="status" className={cn(styles.note())}>{text(record(add.data?.gatewayLocal).reason)}</p>}
-      {(scan.error || add.error || reset.error) && <p role="alert" className={cn(styles.error())}>{(scan.error ?? add.error ?? reset.error)?.message}</p>}
+      {add.isSuccess && <p role="status" className={cn(styles.note())}>{operationCopy.modulesAdded}</p>}
+      {(scan.error || add.error) && <p role="alert" className={cn(styles.error())}>{(scan.error ?? add.error)?.message}</p>}
     </>
   );
   return embedded ? <div className={cn(styles.embedded())}>{content}</div> : <details className={cn(styles.root())}><summary className={cn(styles.summary())}>{copy.scan}</summary>{content}</details>;

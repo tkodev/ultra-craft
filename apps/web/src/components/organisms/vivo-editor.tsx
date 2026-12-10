@@ -1,12 +1,12 @@
 'use client';
 
-import { useId, useState, type FormEvent } from 'react';
+import { useId, useState, type FormEvent, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { ImageIcon, Layers2, Plus } from 'lucide-react';
 import Image from 'next/image';
 import { bridgeApi, type ConfiguredWorkspace } from '@ultra-craft/api';
 import { bridgeQueries, useBridgeMutation, bridgeInvalidations } from '@ultra-craft/query';
-import { Badge, Button, Checkbox, Field, Input, cn, cva } from '@ultra-craft/ui';
+import { Heading, Badge, Button, Checkbox, Field, Input, cn, cva } from '@ultra-craft/ui';
 import { SavedImage } from '@/components/molecules/device-preview';
 import { configurationCopy as configCopy, editorCopy as copy } from '@/constants/editor';
 import { editorPayloadCopy as operationCopy } from '@/constants/editor-payload';
@@ -22,7 +22,8 @@ const styles = {
   heading: cva('text-base font-semibold tracking-tight wrap-break-word'),
   row: cva('flex flex-wrap items-center gap-2'),
   inlineForm: cva('flex flex-wrap items-end gap-3'),
-  layers: cva('flex flex-wrap gap-2'),
+  displayControls: cva('flex flex-wrap items-center justify-between gap-3'),
+  layers: cva('flex min-w-0 flex-wrap gap-2'),
   layerCard: cva('focus-ring flex min-h-11 min-w-0 items-center gap-2 rounded-md border px-3 py-2 text-left text-sm font-medium wrap-break-word motion-safe:transition-colors', {
     variants: {
       selected: { true: 'border-control bg-raised text-foreground', false: 'border-border bg-background text-muted-foreground hover:text-foreground' },
@@ -55,7 +56,7 @@ const styles = {
   statusTerm: cva('text-sm text-muted-foreground'),
 };
 
-type Props = { view: ConfiguredWorkspace; moduleId: number };
+type Props = { view: ConfiguredWorkspace; moduleId: number; profileId: number; stageHeader: ReactNode };
 type ImageState = 'normal' | 'pressed';
 type Selection = { layerId: number; buttonId?: number | 'new' };
 type PreparedImages = { normal: string; pressed: string };
@@ -64,13 +65,13 @@ function imageKey(layerId: unknown, buttonId: unknown) {
   return `${text(layerId)}:${text(buttonId)}`;
 }
 
-function savedImageUrl(moduleId: number, buttonId: unknown, state: ImageState, revision: string) {
-  return `/api/workspace/preview?kind=vivo&id=${moduleId}&buttonId=${text(buttonId)}&pressed=${state === 'pressed'}&revision=${revision}`;
+function savedImageUrl(moduleId: number, profileId: number, buttonId: unknown, state: ImageState, revision: string) {
+  return `/api/workspace/preview?kind=vivo&id=${moduleId}&profileId=${profileId}&buttonId=${text(buttonId)}&pressed=${state === 'pressed'}&revision=${revision}`;
 }
 
-export function VivoEditor({ view, moduleId }: Props) {
+export function VivoEditor({ view, moduleId, profileId, stageHeader }: Props) {
   // hooks
-  const inventory = useQuery(bridgeQueries.modulePreparation());
+  const inventory = useQuery(bridgeQueries.modulePreparation(profileId));
   const [changes, setChanges] = useState<Record<string, unknown>[]>([]);
   const [candidate, setCandidate] = useState<Record<string, unknown> | null>(null);
   const [preparedRevision, setPreparedRevision] = useState('');
@@ -79,18 +80,16 @@ export function VivoEditor({ view, moduleId }: Props) {
   const [selection, setSelection] = useState<Selection | null>(null);
   const [imageState, setImageState] = useState<ImageState>('normal');
   const [cleanup, setCleanup] = useState(false);
-  const [confirmed, setConfirmed] = useState(false);
   const [displayVerified, setDisplayVerified] = useState(false);
   const scopeId = useId();
-  const applyId = useId();
   const verifyId = useId();
-  const operation = useBridgeMutation((input: Record<string, unknown>) => bridgeApi.prepareModule({ ...input, revision: view.revision, moduleId }), bridgeInvalidations.workspace);
+  const operation = useBridgeMutation((input: Record<string, unknown>) => bridgeApi.prepareModule({ ...input, revision: view.revision, moduleId, profileId }), bridgeInvalidations.workspace);
   const prepareCandidate = useBridgeMutation((input: Record<string, unknown>[]) => {
-    const request = { operation: 'vivo', revision: view.revision, moduleId, layerChanges: input };
+    const request = { operation: 'vivo', revision: view.revision, moduleId, profileId, layerChanges: input };
     if (new TextEncoder().encode(JSON.stringify({ ...request, saveLocal: true, confirmLocal: true })).byteLength > 710_000) throw new Error(operationCopy.vivoBodyTooLarge);
     return bridgeApi.prepareModule(request);
   }, []);
-  const deviceStatus = useBridgeMutation(() => bridgeApi.prepareModule({ operation: 'status-vivo', revision: view.revision, moduleId }), []);
+  const deviceStatus = useBridgeMutation(() => bridgeApi.prepareModule({ operation: 'status-vivo', revision: view.revision, moduleId, profileId }), []);
 
   // render vars
   const module = records(inventory.data?.modules).find((item) => item.id === moduleId);
@@ -110,12 +109,11 @@ export function VivoEditor({ view, moduleId }: Props) {
   const hasJournal = Object.keys(journal).length > 0;
   const busy = operation.isPending || prepareCandidate.isPending || deviceStatus.isPending;
   const stale = changes.length > 0 && preparedRevision !== view.revision;
-  const baseReady = view.phase === 'ready' && view.automation.phase === 'ready' && !view.sourceChanged;
-  const editable = !stale && !busy && vivo.supported === true && baseReady && !hasJournal && !view.gatewayLocal.modules.some((item) => item.id === moduleId && item.change === 'added');
-  const pending = view.vivoLocal.modules.some((item) => item.id === moduleId);
+  const baseReady = view.phase === 'ready' && !view.sourceChanged;
+  const editable = !stale && !busy && vivo.supported === true && baseReady && !hasJournal;
+  const pending = view.vivoLocal.modules.some((item) => item.id === moduleId && (item.profileId === undefined || item.profileId === profileId));
   const addedLocally = view.gatewayLocal.modules.some((item) => item.id === moduleId);
   const canDeploy = view.authorityConfirmed && !view.sourceChanged && view.automation.phase === 'ready' && !view.automation.dirty;
-  const canApply = canDeploy && baseReady && !view.gatewayLocal.pending && view.vivoLocal.modules.length === 1;
 
   // handlers
   async function prepare(change: Record<string, unknown>) {
@@ -170,15 +168,12 @@ export function VivoEditor({ view, moduleId }: Props) {
     <div className={cn(styles.root())}>
       <div className={cn(styles.workspace())}>
         <section aria-label={copy.vivoTitle} className={cn(styles.panel())}>
-          <header className={cn(styles.head())}>
-            <h2 className={cn(styles.heading())}>{copy.vivoTitle}</h2>
-            <Button variant="secondary" disabled={busy || !baseReady || !module || addedLocally} onClick={() => deviceStatus.mutate()}>{copy.readVivo}</Button>
-          </header>
-          {inventory.error && <div className={cn(styles.pad())}><p role="alert" className={cn(styles.error())}>{inventory.error.message}</p></div>}
-          {vivo.supported === false && <p className={cn(styles.pad(), styles.note())}>{text(vivo.reason, copy.unavailable)}</p>}
-          {layers.length > 0 && (
-            <>
-              <div className={cn(styles.pad())}>
+          {stageHeader}
+          <div className={cn(styles.pad())}>
+            {inventory.error && <p role="alert" className={cn(styles.error())}>{inventory.error.message}</p>}
+            {vivo.supported === false && <p className={cn(styles.note())}>{text(vivo.reason, copy.unavailable)}</p>}
+            <div className={cn(styles.displayControls())}>
+              {layers.length > 0 && (
                 <div role="group" aria-label={copy.layers} className={cn(styles.layers())}>
                   {layers.map((item) => (
                     <button
@@ -194,13 +189,18 @@ export function VivoEditor({ view, moduleId }: Props) {
                     </button>
                   ))}
                 </div>
-              </div>
+              )}
+              <Button variant="secondary" disabled={busy || !baseReady || !module || addedLocally} onClick={() => deviceStatus.mutate()}>{copy.readVivo}</Button>
+            </div>
+          </div>
+          {layers.length > 0 && (
+            <>
               <div className={cn(styles.screenArea())}>
                 <div className={cn(styles.screen())}>
                   {image ? (
                     <Image unoptimized className={cn(styles.screenImage())} src={`data:image/png;base64,${image}`} width={240} height={240} alt={`${text(button?.name)} · ${copy[imageState]}`} />
                   ) : savedImage ? (
-                    <SavedImage src={savedImageUrl(moduleId, button.id, imageState, view.revision)} alt={`${text(button.name)} · ${copy[imageState]}`} />
+                    <SavedImage src={savedImageUrl(moduleId, profileId, button.id, imageState, view.revision)} alt={`${text(button.name)} · ${copy[imageState]}`} />
                   ) : (
                     <ImageIcon aria-hidden="true" className={cn(styles.thumbnail(), styles.icon())} />
                   )}
@@ -233,7 +233,7 @@ export function VivoEditor({ view, moduleId }: Props) {
                         {preview ? (
                           <Image unoptimized src={`data:image/png;base64,${preview.normal}`} width={28} height={28} alt="" className={cn(styles.thumbnailImage())} />
                         ) : hasImage ? (
-                          <SavedImage src={savedImageUrl(moduleId, item.id, 'normal', view.revision)} alt="" size={28} className={cn(styles.thumbnailImage())} fallback={<ImageIcon className={cn(styles.thumbnail())} aria-hidden="true" />} />
+                          <SavedImage src={savedImageUrl(moduleId, profileId, item.id, 'normal', view.revision)} alt="" size={28} className={cn(styles.thumbnailImage())} fallback={<ImageIcon className={cn(styles.thumbnail())} aria-hidden="true" />} />
                         ) : <ImageIcon className={cn(styles.thumbnail())} aria-hidden="true" />}
                         <span className={cn(styles.buttonName())}>{name}</span>
                       </button>
@@ -261,7 +261,7 @@ export function VivoEditor({ view, moduleId }: Props) {
 
         {layer && (
           <aside aria-label={text(layer.name)} className={cn(styles.panel())}>
-            <header className={cn(styles.head())}><h3 className={cn(styles.heading())}>{text(layer.name)}</h3></header>
+            <header className={cn(styles.head())}><Heading as="h2" variant="plain" className={cn(styles.heading())}>{text(layer.name)}</Heading></header>
             <div className={cn(styles.pad())}>
               {(button || newButton) ? (
                 <VivoButton key={imageKey(layerId, button?.id ?? 'new')} layerId={layerId} button={button} disabled={!editable} prepare={prepare} cleanup={cleanup} />
@@ -313,18 +313,7 @@ export function VivoEditor({ view, moduleId }: Props) {
         </div>
       )}
 
-      {pending && !hasJournal && (
-        <div className={cn(styles.status())}>
-          <p className={cn(styles.note())}>{canApply ? view.vivoLocal.reason : operationCopy.applyVivoUnavailable}</p>
-          <div className={cn(styles.check())}>
-            <Checkbox id={applyId} checked={confirmed} disabled={!canApply} onCheckedChange={(checked) => setConfirmed(checked === true)} />
-            <label htmlFor={applyId}>{copy.confirmVivo}</label>
-          </div>
-          <Button disabled={!confirmed || !canApply || busy || changes.length > 0} onClick={() => { setConfirmed(false); send('apply-vivo'); }}>{copy.applyVivo}</Button>
-        </div>
-      )}
-
-      {hasJournal && journal.moduleId === moduleId && (
+      {hasJournal && journal.moduleId === moduleId && (journal.profileId === undefined || journal.profileId === profileId) && (
         <div className={cn(styles.status())}>
           <p>{text(journal.reason)}</p>
           {journal.canRecheck === true && <Button variant="secondary" disabled={busy || !canDeploy} onClick={() => send('recheck-vivo')}>{copy.recheck}</Button>}

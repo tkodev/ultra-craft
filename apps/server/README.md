@@ -1,10 +1,13 @@
 # Ultra Craft server
 
-`pnpm --filter @ultra-craft/server start` runs the shared backend. Local mode uses
-PGlite; Docker uses PostgreSQL. See [local setup](../../docs/operations/local-development.md)
-and [Docker deployment](../../docs/operations/docker.md) for environment variables,
-ports and secrets. [Architecture](../../docs/architecture/monorepo.md) owns the
-storage/authentication boundaries.
+`pnpm --filter @ultra-craft/server start` runs the shared Fastify API. The local
+bridge launcher delegates to the same startup. Local mode uses PGlite and Docker
+uses PostgreSQL. Setup guides cover environment variables, ports and secrets.
+[Local setup](../../docs/operations/local-development.md) · [Docker deployment](../../docs/operations/docker.md)
+
+Startup installs HTTP policy before listening. The app registers feature
+controllers, and service composition wires their dependencies.
+[Domain code map](../../docs/architecture/workspace.md#domain-code-map)
 
 ## Owner authentication
 

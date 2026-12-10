@@ -1,6 +1,5 @@
 'use client';
 import { type CSSProperties } from 'react';
-import Link from 'next/link';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { bridgeApi, type ConfiguredWorkspace, type Widget } from '@ultra-craft/api';
 import { useBridgeMutation, bridgeInvalidations } from '@ultra-craft/query';
@@ -11,7 +10,6 @@ import { ShortcutFields } from '@/components/molecules/shortcut-fields';
 import { SavedImage } from '@/components/molecules/device-preview';
 import { ActionSequenceEditor } from './action-sequence-editor';
 import { editorCopy as copy } from '@/constants/editor';
-import { editorPayloadCopy as operationCopy } from '@/constants/editor-payload';
 import { record, records, text, numeric } from '@/utils/records';
 
 const styles = {
@@ -48,20 +46,18 @@ export function getWidgetSettings(view: ConfiguredWorkspace, widget: Widget) {
   const scene = view.sceneCards.widgets.find((item) => item.id === widget.id);
   const shortcut = view.pluginShortcuts.widgets.find((item) => item.id === widget.id);
   const group = view.pluginGroups.widgets.find((item) => item.id === widget.id);
-  const beszel = view.beszelWidgets.find((item) => item.id === widget.id);
-  const isBeszel = Boolean(beszel) || widget.kind === 'beszelTelemetry';
-  const editableAppearance = host ? host.editable === true : scene ? scene.editable === true : !isBeszel && widget.iconScale !== undefined;
+  const editableAppearance = host ? host.editable === true : scene ? scene.editable === true : widget.iconScale !== undefined;
   const editableAction = host?.editable === true || scene?.editable === true || shortcut?.editable === true;
   return {
-    definition, host, scene, shortcut, group, beszel, isBeszel, editableAppearance, editableAction,
-    showsAppearance: editableAppearance || isBeszel,
+    definition, host, scene, shortcut, group, editableAppearance, editableAction,
+    showsAppearance: editableAppearance,
     showsAction: Boolean(host || scene || shortcut || group),
   };
 }
 
 export function WidgetSettingsEditor({ view, widget, tab, disabled }: Props) {
   // hooks
-  const { definition, host, scene, shortcut, group, beszel, isBeszel, editableAppearance, editableAction, showsAppearance, showsAction } = getWidgetSettings(view, widget);
+  const { definition, host, scene, shortcut, group, editableAppearance, editableAction, showsAppearance, showsAction } = getWidgetSettings(view, widget);
   const { control, handleSubmit } = useForm<WidgetFormValues>({
     defaultValues: {
       params: widget.params ?? {},
@@ -86,16 +82,12 @@ export function WidgetSettingsEditor({ view, widget, tab, disabled }: Props) {
   const refresh = useBridgeMutation((capabilities?: Record<string, unknown>[]) => bridgeApi.workspaceAction('refresh-scene-actions', { revision: view.revision, capabilities }), bridgeInvalidations.workspace);
   // render vars
   const locked = disabled || mutation.isPending || refresh.isPending;
-  const editable = tab === 'appearance' ? editableAppearance : tab === 'content' ? !isBeszel && Boolean(definition?.fields.length) : editableAction;
-  const owner = view.project.profiles.find((profile) => profile.widgets.some((entry) => entry.id === widget.id));
-  const providerHref = `/providers/beszel?from=configure&profile=${owner?.id ?? ''}&widget=${widget.id}`;
-  const readOnlyReason = beszel?.editable === true
-    ? tab === 'appearance' ? operationCopy.beszelAppearance : tab === 'action' ? operationCopy.beszelSharing : operationCopy.beszelSelectionScope
-    : text(host?.reason ?? scene?.reason ?? shortcut?.reason ?? group?.reason ?? beszel?.reason, copy.unavailable);
+  const editable = tab === 'appearance' ? editableAppearance : tab === 'content' ? Boolean(definition?.fields.length) : editableAction;
+  const readOnlyReason = text(host?.reason ?? scene?.reason ?? shortcut?.reason ?? group?.reason, copy.unavailable);
   // handlers
   const save = handleSubmit((values) => { if (editable && !locked) mutation.mutate(values); });
   // jsx
-  if (tab === 'content' && !editable && !isBeszel && (definition || showsAppearance || showsAction || !widget.editableName)) return null;
+  if (tab === 'content' && !editable && (definition || showsAppearance || showsAction || !widget.editableName)) return null;
 
   return <div className={cn(styles.section())}>
     {tab === 'appearance' && <figure className={cn(styles.figure())}>
@@ -133,17 +125,6 @@ export function WidgetSettingsEditor({ view, widget, tab, disabled }: Props) {
       <Button type="submit" disabled={locked}>{copy.save}</Button>
     </form> : !(tab === 'action' && group?.editable === true) && <p className={cn(styles.note())}>{readOnlyReason}</p>}
     {tab === 'action' && group && records(group.buttons).map((button) => <GroupShortcut key={text(button.id)} button={button} view={view} widgetId={widget.id} disabled={locked || group.editable !== true} />)}
-    {isBeszel && tab === 'content' && <>
-      {beszel?.editable === true && <dl className={cn(styles.fields())} aria-label={operationCopy.currentBeszelSelection}>
-        <div><dt className={cn(styles.term())}>{copy.beszel}</dt><dd>{text(beszel.systemId)}</dd></div>
-        <div><dt className={cn(styles.term())}>{copy.sensors}</dt><dd>{text(beszel.sensor)}</dd></div>
-      </dl>}
-      <p className={cn(styles.note())}>{operationCopy.beszelSharing}</p>
-      <div className={cn(styles.row())}>
-        <Button variant="secondary" asChild><Link href={providerHref}>{copy.providers}</Link></Button>
-        <Button variant="secondary" asChild><Link href="/settings#metrics-sharing">{operationCopy.metricsSharing}</Link></Button>
-      </div>
-    </>}
     {mutation.error && <p role="alert" className={cn(styles.error())}>{mutation.error.message}</p>}{refresh.error && <p role="alert" className={cn(styles.error())}>{refresh.error.message}</p>}
     {mutation.isSuccess && <p role="status" className={cn(styles.note())}>{copy.saved}</p>}
   </div>;

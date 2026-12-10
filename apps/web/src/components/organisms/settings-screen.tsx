@@ -6,17 +6,14 @@ import { Activity, ArrowUpRight, Check, ChevronDown, HardDrive, Laptop, Monitor,
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { bridgeApi, type StoreStatus } from '@ultra-craft/api';
 import { bridgeInvalidations, bridgeQueries, useBridgeMutation, useWorkspace } from '@ultra-craft/query';
-import { Badge, Button, Panel, Section, Switch, cn, cva } from '@ultra-craft/ui';
+import { Heading, Badge, Button, Panel, Section, Switch, cn, cva } from '@ultra-craft/ui';
 import { readRuntime } from '@/providers/access-gate';
-import { ChoiceField, ConfirmOperation, readObject, readText } from './secondary-controls';
-import { HardwareSettingsScreen } from './hardware-settings-screen';
+import { ConfigurationManagement } from './configuration-management';
+import { ConfirmOperation, readObject, readText } from './secondary-controls';
 import { settingsCopy as copy } from '@/constants/settings';
 
 const styles = {
   root: cva('grid gap-5'),
-  title: cva('text-page font-medium tracking-tight'),
-  subtitle: cva('text-section font-medium tracking-tight'),
-  name: cva('text-base font-medium'),
   panel: cva('grid content-start gap-3 p-4'),
   help: cva('text-sm text-muted-foreground'),
   error: cva('text-sm text-destructive'),
@@ -61,7 +58,6 @@ const themes = [
 ] as const;
 
 const providers = [
-  { id: 'beszel', label: copy.beszel, icon: Activity },
   { id: 'truenas', label: copy.truenas, icon: HardDrive },
 ] as const;
 
@@ -92,13 +88,11 @@ const SettingsScreen = forwardRef<SettingsScreenRef, SettingsScreenProps>((props
   // jsx
   return (
     <Section ref={ref} {...rest} className={cn(className)} innerClassName={cn(styles.root())}>
-      <header>
-        <h1 className={cn(styles.title())}>{copy.applicationSettings}</h1>
-        <p className={cn(styles.help())}>{copy.manageLocalRuntimesAndTelemetry}</p>
-      </header>
+      <Heading as="h1" variant="page" description={copy.manageLocalRuntimesAndTelemetry}>{copy.applicationSettings}</Heading>
       <AppearanceSettings />
+      <ConfigurationManagement />
       <section aria-labelledby="connection-settings" className={cn(styles.group())}>
-        <h2 id="connection-settings" className={cn(styles.subtitle())}>{copy.providerConnections}</h2>
+        <Heading as="h2" variant="section" id="connection-settings">{copy.providerConnections}</Heading>
         {connection.error && <p role="alert" className={cn(styles.error())}>{connection.error.message}</p>}
         <div className={cn(styles.grid())}>
           {providers.map(({ id, label, icon: Icon }) => {
@@ -108,7 +102,7 @@ const SettingsScreen = forwardRef<SettingsScreenRef, SettingsScreenProps>((props
                 <div className={cn(styles.bar())}>
                   <div className={cn(styles.identity())}>
                     <span className={cn(styles.identityIcon())}><Icon className={cn(styles.icon())} aria-hidden="true" /></span>
-                    <h3 className={cn(styles.name())}>{label}</h3>
+                    <Heading as="h3" variant="plain" size="item">{label}</Heading>
                   </div>
                   {provider && <Badge variant={provider.hasCredential ? 'success' : 'secondary'}>{provider.hasCredential ? copy.credentialSaved : copy.credentialsUnavailable}</Badge>}
                 </div>
@@ -124,9 +118,8 @@ const SettingsScreen = forwardRef<SettingsScreenRef, SettingsScreenProps>((props
       {status.error && <p role="alert" className={cn(styles.error())}>{status.error.message}</p>}
       {status.data && <div className={cn(styles.grid())}>
         <RuntimeActions status={status.data} configured={workspace.data?.configured === true} macAvailable={macAvailable} />
-        <RuntimeMetrics status={status.data} configured={workspace.data?.configured === true} macAvailable={macAvailable} beszelConfigured={connection.data?.beszel.hasCredential === true} />
+        <RuntimeMetrics status={status.data} configured={workspace.data?.configured === true} macAvailable={macAvailable} />
       </div>}
-      <HardwareSettingsScreen scope={{ kind: 'advanced' }} id="advanced-settings" />
     </Section>
   );
 });
@@ -158,7 +151,7 @@ function AppearanceSettings() {
 
   return (
     <Panel className={cn(styles.panel())}>
-      <h2 className={cn(styles.subtitle())}>{copy.appearance}</h2>
+      <Heading as="h2" variant="section">{copy.appearance}</Heading>
       <form className={cn(styles.form())} onSubmit={(event) => { event.preventDefault(); if (draft && draft !== theme) mutation.mutate(draft); }}>
         <div className={cn(styles.themeGroup())} role="group" aria-label={copy.theme}>
           {themes.map(({ value, label, icon: Icon }) => {
@@ -207,7 +200,7 @@ function RuntimeActions({ status, configured, macAvailable }: { status: StoreSta
   return (
     <Panel className={cn(styles.panel())}>
       <div className={cn(styles.bar())}>
-        <h2 className={cn(styles.identity(), styles.subtitle())}><Laptop className={cn(styles.icon())} aria-hidden="true" />{copy.macActions}</h2>
+        <Heading as="h2" variant="section" titleClassName={cn(styles.identity())}><Laptop className={cn(styles.icon())} aria-hidden="true" />{copy.macActions}</Heading>
         <Badge variant={runtime.enabled ? 'success' : 'secondary'}>{runtime.enabled ? copy.enabled : copy.stopped}</Badge>
       </div>
       <p className={cn(styles.help())}>{macAvailable ? copy.allowAppliedCorebarActionsTo : copy.macCompanionControlsAreAvailable}</p>
@@ -243,53 +236,28 @@ function RuntimeActions({ status, configured, macAvailable }: { status: StoreSta
   );
 }
 
-function RuntimeMetrics({ status, configured, macAvailable, beszelConfigured }: { status: StoreStatus; configured: boolean; macAvailable: boolean; beszelConfigured: boolean }) {
-  const [source, setSource] = useState<'mac' | 'beszel'>('mac');
-  const [system, setSystem] = useState('');
-  const [temperature, setTemperature] = useState(false);
-  const preferredSource = macAvailable ? source : 'beszel';
-  const systems = useQuery({ ...bridgeQueries.beszelSystems(), enabled: preferredSource === 'beszel' && beszelConfigured && !status.metrics.enabled });
+function RuntimeMetrics({ status, configured, macAvailable }: { status: StoreStatus; configured: boolean; macAvailable: boolean }) {
   const mutation = useBridgeMutation(
     (input: Parameters<typeof bridgeApi.storeAction<'enable-metrics'>>[1]) => bridgeApi.storeAction('enable-metrics', input),
     bridgeInvalidations.store,
   );
   const metrics = status.metrics;
-  const currentSource = metrics.enabled && macAvailable && metrics.source === 'mac' ? 'mac' : metrics.enabled ? 'beszel' : preferredSource;
-  const currentSystem = metrics.enabled ? metrics.systemId ?? '' : system || systems.data?.systems[0]?.id || '';
-  const options = systems.data?.systems.map((item) => ({ value: item.id, label: item.name })) ?? [];
-  if (currentSystem && !options.some((option) => option.value === currentSystem)) options.push({ value: currentSystem, label: currentSystem });
-  const locked = metrics.enabled || mutation.isPending;
-  const sources = [...(macAvailable ? [{ value: 'mac', label: copy.thisMac }] : []), { value: 'beszel', label: copy.beszelSystem }];
 
-  return (
-    <Panel className={cn(styles.panel())} id="metrics-sharing">
-      <div className={cn(styles.bar())}>
-        <h2 className={cn(styles.identity(), styles.subtitle())}><Activity className={cn(styles.icon())} aria-hidden="true" />{copy.metricsSharing}</h2>
-        <Badge variant={metrics.enabled ? 'success' : 'secondary'}>{metrics.working ? copy.starting : metrics.enabled ? copy.enabled : copy.stopped}</Badge>
-      </div>
-      <p className={cn(styles.help())}>{copy.sendAggregateMetricsForEligible}</p>
-      <ChoiceField label={copy.metricsSource} options={sources} value={currentSource} disabled={locked} onChange={(event) => setSource(event.target.value === 'beszel' ? 'beszel' : 'mac')} />
-      {currentSource === 'beszel' && <>
-        {!beszelConfigured && !metrics.enabled && <p className={cn(styles.help())}>{copy.connectBeszel}</p>}
-        <ChoiceField label={copy.beszelSystem} options={options} placeholder={copy.selectASystem} value={currentSystem} disabled={locked || !options.length} onChange={(event) => setSystem(event.target.value)} />
-        {systems.error && <p role="alert" className={cn(styles.error())}>{systems.error.message}</p>}
-        {metrics.temperatureAvailable && <SwitchSetting label={copy.publishTheConfiguredCpuTemperature} checked={metrics.enabled ? metrics.temperature?.enabled === true : temperature} disabled={locked} onChange={setTemperature} />}
-      </>}
-      {readText(metrics.lastResult) && <p role="status" className={cn(styles.help())}>{readText(metrics.lastResult)}</p>}
-      {readText(metrics.tiles?.lastResult) && <p className={cn(styles.help())}>{readText(metrics.tiles?.lastResult)}</p>}
-      <div className={cn(styles.actions())}>
-        {metrics.enabled
-          ? <Button variant="secondary" disabled={mutation.isPending} onClick={() => mutation.mutate({ enabled: false })}>{copy.stopSharing}</Button>
-          : <ConfirmOperation
-              label={copy.startSharingMetrics}
-              explanation={copy.shareTheSelectedSourceWith}
-              disabled={!configured || mutation.isPending || (preferredSource === 'beszel' && !currentSystem)}
-              onConfirm={() => mutation.mutateAsync({ enabled: true, confirm: true, source: preferredSource, ...(preferredSource === 'beszel' ? { systemId: currentSystem, temperature: metrics.temperatureAvailable && temperature } : {}) })}
-            />}
-      </div>
-      {mutation.error && <p role="alert" className={cn(styles.error())}>{mutation.error.message}</p>}
-    </Panel>
-  );
+  return <Panel className={cn(styles.panel())} id="metrics-sharing">
+    <div className={cn(styles.bar())}>
+      <Heading as="h2" variant="section" titleClassName={cn(styles.identity())}><Activity className={cn(styles.icon())} aria-hidden="true" />{copy.metricsSharing}</Heading>
+      <Badge variant={metrics.enabled ? 'success' : 'secondary'}>{metrics.working ? copy.starting : metrics.enabled ? copy.enabled : copy.stopped}</Badge>
+    </div>
+    <p className={cn(styles.help())}>{macAvailable ? copy.metricsFromThisMac : copy.macCompanionControlsAreAvailable}</p>
+    {metrics.lastResult && <p role="status" className={cn(styles.help())}>{metrics.lastResult}</p>}
+    <div className={cn(styles.actions())}>
+      {metrics.enabled
+        ? <Button variant="secondary" disabled={mutation.isPending} onClick={() => mutation.mutate({ enabled: false })}>{copy.stopSharing}</Button>
+        : <ConfirmOperation label={copy.startSharingMetrics} explanation={copy.shareThisMacMetrics} disabled={!configured || !macAvailable || mutation.isPending}
+            onConfirm={() => mutation.mutateAsync({ enabled: true, confirm: true })} />}
+    </div>
+    {mutation.error && <p role="alert" className={cn(styles.error())}>{mutation.error.message}</p>}
+  </Panel>;
 }
 
 function SwitchSetting({ label, checked, disabled, onChange }: { label: string; checked: boolean; disabled: boolean; onChange: (checked: boolean) => void }) {

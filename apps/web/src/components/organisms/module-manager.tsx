@@ -1,109 +1,166 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft, ArrowRight, Cable, Plus, RefreshCw, Trash2, Wifi } from 'lucide-react';
-import { bridgeApi, type ConfiguredWorkspace, type Module } from '@ultra-craft/api';
+import { bridgeApi, type ConfiguredWorkspace, type Module, type Profile } from '@ultra-craft/api';
 import { bridgeInvalidations, bridgeQueries, useBridgeMutation } from '@ultra-craft/query';
-import { Badge, Button, Checkbox, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogTitle, cn, cva } from '@ultra-craft/ui';
+import { Heading, Badge, Button, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogTitle, cn, cva } from '@ultra-craft/ui';
+import { copy as appCopy } from '@/constants/application';
+import { configurationCopy } from '@/constants/editor';
 import { moduleCopy as copy } from '@/constants/modules';
-import { record, text } from '@/utils/records';
+import { ModulePreview } from '@/components/molecules/module-preview';
 import { ModuleDiscovery } from './module-discovery';
-import { ConfirmOperation } from './secondary-controls';
 
 const styles = {
-  root: cva('min-w-0 space-y-3'),
-  header: cva('flex flex-wrap items-center justify-between gap-3'),
+  root: cva('min-w-0 overflow-hidden rounded-xl border border-border bg-surface'),
+  header: cva('px-4 pb-3 sm:px-5'),
+  canvas: cva('border-t border-border bg-background bg-[radial-gradient(var(--color-border)_1px,transparent_1px)] bg-size-[16px_16px] p-3 sm:p-4'),
+  layout: cva('grid min-w-0 grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-6'),
+  tile: cva('focus-ring flex min-h-24 min-w-0 flex-col justify-between gap-1 rounded-lg border px-2.5 py-2 text-left motion-safe:transition-colors sm:min-h-28 sm:px-3', {
+    variants: {
+      selected: {
+        true: 'border-primary bg-raised text-foreground ring-1 ring-inset ring-primary',
+        false: 'border-border bg-surface text-foreground hover:border-control hover:bg-raised',
+      },
+      corebar: { true: 'col-span-2', false: '' },
+    },
+  }),
+  addTile: cva('focus-ring grid min-h-24 min-w-0 content-center justify-items-center gap-2 rounded-lg border border-dashed border-control/75 px-2 py-2 text-center text-sm font-medium text-muted-foreground enabled:hover:border-control enabled:hover:bg-surface enabled:hover:text-foreground disabled:opacity-50 sm:min-h-28'),
+  tileName: cva('block w-full truncate text-sm font-medium'),
+  tileDetail: cva('block min-h-4 w-full truncate text-xs text-muted-foreground'),
+  footer: cva('border-t border-border px-4 py-2 sm:px-5'),
   heading: cva('text-sm font-medium'),
   actions: cva('flex flex-wrap items-center gap-2'),
   note: cva('text-sm leading-relaxed text-muted-foreground'),
   error: cva('text-sm text-destructive'),
   icon: cva('size-4 shrink-0'),
   panel: cva('space-y-3 rounded-lg border border-border bg-surface p-4'),
-  connection: cva('grid gap-3 sm:grid-cols-[auto_minmax(0,1fr)]'),
-  check: cva('flex min-h-11 items-start gap-3 text-sm leading-relaxed'),
-  list: cva('space-y-1 text-sm'),
 };
 
-type Props = { view: ConfiguredWorkspace; selected?: Module; disabled: boolean; onRemoved: () => void; children: ReactNode };
+type Props = {
+  view: ConfiguredWorkspace;
+  profile: Profile;
+  modules: Module[];
+  selected?: Module;
+  disabled: boolean;
+  onSelect: (moduleId: number | null) => void;
+  children: (moduleActions: ReactNode) => ReactNode;
+};
 
-export function ModuleManager({ view, selected, disabled, onRemoved, children }: Props) {
+export function ModuleManager({ view, profile, modules, selected, disabled, onSelect, children }: Props) {
   // hooks
   const [adding, setAdding] = useState(false);
   const [checkedRevision, setCheckedRevision] = useState('');
   const [removing, setRemoving] = useState<Module | null>(null);
+  const corebarButton = useRef<HTMLButtonElement>(null);
+  const connectButton = useRef<HTMLButtonElement>(null);
+  const removeButton = useRef<HTMLButtonElement>(null);
+  const removedModule = useRef(false);
   const connections = useQuery({ ...bridgeQueries.modules(), enabled: false });
-  const reorder = useBridgeMutation((ids: number[]) => bridgeApi.workspaceAction('reorder-modules', { revision: view.revision, ids }), bridgeInvalidations.workspace);
+  const reorder = useBridgeMutation((ids: number[]) => bridgeApi.workspaceAction('reorder-modules', { revision: view.revision, profileId: profile.id, ids }), bridgeInvalidations.workspace);
+  const include = useBridgeMutation((moduleId: number) => bridgeApi.workspaceAction('include-module', { revision: view.revision, profileId: profile.id, moduleId, confirm: true }), bridgeInvalidations.workspace);
 
   // render vars
-  const busy = disabled || reorder.isPending;
-  const index = view.modules.modules.findIndex((item) => item.id === selected?.id);
-  const observed = checkedRevision === view.revision ? connections.data?.modules.find((item) => item.id === selected?.id) : undefined;
-  const connection = record(selected?.connection);
+  const busy = disabled || reorder.isPending || include.isPending;
+  const index = modules.findIndex((item) => item.id === selected?.id);
+  const excluded = view.modules.modules.filter((item) => !modules.some((module) => module.id === item.id));
+  const checked = checkedRevision === view.revision ? connections.data?.modules : undefined;
+  const observed = checked?.find((item) => item.id === selected?.id);
+  const isVivo = selected?.kind === 'vivo-cube';
+  const connectionMode = selected?.connection?.mode;
+  const ConnectionIcon = isVivo ? Wifi : Cable;
+  const connectionLabel = !isVivo ? copy.qLink : connectionMode === 'automatic' ? copy.hotspot
+    : connectionMode === 'custom' ? copy.importedWifi : copy.unknownWifi;
   const status = observed?.online === true ? copy.online : observed?.online === false ? copy.offline : copy.unknown;
 
   // handlers
   function move(direction: -1 | 1) {
-    const ids = view.modules.modules.map((item) => item.id);
-    if (index < 0 || index + direction < 0 || index + direction >= ids.length) return;
-    [ids[index], ids[index + direction]] = [ids[index + direction]!, ids[index]!];
+    const neighbor = modules[index + direction];
+    if (!selected || !neighbor) return;
+    const ids = modules.map((item) => item.id === selected.id ? neighbor.id : item.id === neighbor.id ? selected.id : item.id);
     reorder.mutate(ids);
   }
 
+  function addSavedModule(moduleId: number) {
+    include.mutate(moduleId, { onSuccess: () => { setAdding(false); onSelect(moduleId); } });
+  }
+
+  function checkConnections() {
+    const revision = view.revision;
+    void connections.refetch().then((result) => { if (result.isSuccess) setCheckedRevision(revision); });
+  }
+
   // jsx
-  return <section id="module-connections" aria-label={copy.title} className={cn(styles.root())}>
-    <div className={cn(styles.header())}>
-      <h2 className={cn(styles.heading())}>{copy.title}</h2>
-      <div className={cn(styles.actions())}>
-        <Button variant="ghost" disabled={connections.isFetching || disabled} onClick={() => { const revision = view.revision; void connections.refetch().then((result) => { if (result.isSuccess) setCheckedRevision(revision); }); }}><RefreshCw className={cn(styles.icon())} />{copy.refresh}</Button>
-        <Button variant="secondary" disabled={busy} onClick={() => setAdding(true)}><Plus className={cn(styles.icon())} />{copy.add}</Button>
-      </div>
-    </div>
-    {children}
-    {checkedRevision === view.revision && connections.data && <p role="status" className={cn(styles.note())}>{copy.checked(connections.data.modules.filter((item) => item.online === true).length, connections.data.modules.length)}</p>}
-    <p className={cn(styles.note())}>{copy.scope}</p>
-    {selected && <>
-      {view.gatewayLocal.modules.some((item) => item.id === selected.id && item.change === 'added') && <p className={cn(styles.note())}>{copy.connectFirst}</p>}
-      <div className={cn(styles.header())}>
-        <div className={cn(styles.actions())}><strong className={cn(styles.heading())}>{selected.name}</strong><Badge variant={observed?.online === true ? 'success' : 'secondary'}>{status}</Badge></div>
-        <div className={cn(styles.actions())}>
-          <Button variant="ghost" size="icon" aria-label={copy.earlier} disabled={busy || index <= 0} onClick={() => move(-1)}><ArrowLeft /></Button>
-          <Button variant="ghost" size="icon" aria-label={copy.later} disabled={busy || index < 0 || index >= view.modules.modules.length - 1} onClick={() => move(1)}><ArrowRight /></Button>
-          <Button variant="ghost" disabled={busy} onClick={() => setRemoving(selected)}><Trash2 className={cn(styles.icon())} />{copy.remove}</Button>
+  return <>
+    <section id="module-connections" aria-labelledby="module-connections-title" className={cn(styles.root())}>
+      <Heading id="module-connections-title" className={cn(styles.header())} actions={<Button variant="ghost" disabled={connections.isFetching || disabled} onClick={checkConnections}>
+          <RefreshCw aria-hidden="true" className={cn(styles.icon())} />{copy.refresh}
+        </Button>}>{copy.title}</Heading>
+      <nav aria-label={appCopy.moduleNavigation} className={cn(styles.canvas())}>
+        <div className={cn(styles.layout())}>
+          <button ref={corebarButton} type="button" aria-label={appCopy.corebar} aria-current={!selected ? 'true' : undefined} className={cn(styles.tile({ corebar: true, selected: !selected }))} onClick={() => onSelect(null)}>
+            <ModulePreview widgets={profile.widgets} />
+            <span className={cn(styles.tileName())}>{appCopy.corebar}</span>
+            <span className={cn(styles.tileDetail())}>{configurationCopy.widgets}</span>
+          </button>
+          {modules.map((module) => {
+            const kind = configurationCopy.moduleKinds[module.kind as keyof typeof configurationCopy.moduleKinds] ?? configurationCopy.moduleKinds.unsupported;
+            const online = checked?.find((item) => item.id === module.id)?.online ?? module.online;
+            const detail = online === true ? copy.online : online === false ? copy.offline : kind === module.name ? '' : kind;
+            return <button key={module.id} type="button" aria-label={module.name} aria-current={selected?.id === module.id ? 'true' : undefined} title={module.name} className={cn(styles.tile({ selected: selected?.id === module.id }))} onClick={() => onSelect(module.id)}>
+              <ModulePreview module={module} profileId={profile.id} />
+              <span className={cn(styles.tileName())}>{module.name}</span>
+              <span className={cn(styles.tileDetail())}>{detail}</span>
+            </button>;
+          })}
+          <button ref={connectButton} type="button" aria-haspopup="dialog" disabled={busy} className={cn(styles.addTile())} onClick={() => { include.reset(); setAdding(true); }}>
+            <Plus aria-hidden="true" className={cn(styles.icon())} />{copy.add}
+          </button>
         </div>
-      </div>
-      <details className={cn(styles.panel())} open={selected.kind === 'vivo-cube'}>
-        <summary>{copy.connection}</summary>
-        <div className={cn(styles.connection())}>
-          {selected.kind === 'vivo-cube' ? <Wifi className={cn(styles.icon())} aria-hidden="true" /> : <Cable className={cn(styles.icon())} aria-hidden="true" />}
-          <div>
-            <p className={cn(styles.heading())}>{selected.kind !== 'vivo-cube' ? copy.wired : connection.mode === 'custom' ? copy.custom : connection.mode === 'automatic' ? copy.automatic : copy.unknown}</p>
-            <p className={cn(styles.note())}>{selected.kind !== 'vivo-cube' ? copy.wiredHelp : connection.mode === 'custom' ? copy.customHelp : connection.mode === 'automatic' ? copy.automaticHelp : copy.unknownHelp}</p>
-            {connection.mode === 'custom' && typeof connection.ssid === 'string' && <p className={cn(styles.note())}>{connection.ssid}</p>}
-            {selected.kind === 'vivo-cube' && <p className={cn(styles.note())}>{copy.multiple}</p>}
-            {selected.displayResourcesUnverified && <p className={cn(styles.note())}>{copy.displayUnverified}</p>}
-          </div>
-        </div>
-      </details>
-    </>}
-    {(connections.error || reorder.error) && <p role="alert" className={cn(styles.error())}>{(connections.error ?? reorder.error)?.message}</p>}
-    <GatewayChanges view={view} />
-    <Dialog open={adding} onOpenChange={setAdding}><DialogContent><DialogTitle>{copy.add}</DialogTitle><DialogDescription>{copy.addHelp}</DialogDescription><ModuleDiscovery view={view} embedded /><DialogFooter><DialogClose asChild><Button variant="ghost">{copy.cancel}</Button></DialogClose></DialogFooter></DialogContent></Dialog>
-    {removing && <RemoveModuleDialog module={removing} onClose={() => setRemoving(null)} onRemoved={() => { setRemoving(null); onRemoved(); }} />}
-  </section>;
+      </nav>
+      {checked && <p role="status" className={cn(styles.footer(), styles.note())}>{copy.checked(checked.filter((item) => item.online === true).length, checked.length)}</p>}
+      {(connections.error || reorder.error) && <p role="alert" className={cn(styles.footer(), styles.error())}>{(connections.error ?? reorder.error)?.message}</p>}
+    </section>
+    {children(selected && <div className={cn(styles.actions())}>
+      <Badge variant="secondary"><ConnectionIcon aria-hidden="true" />{connectionLabel}</Badge>
+      {observed && <Badge variant={observed.online === true ? 'success' : 'secondary'}>{status}</Badge>}
+      <Button variant="ghost" size="icon" aria-label={copy.earlier} disabled={busy || index <= 0} onClick={() => move(-1)}><ArrowLeft aria-hidden="true" /></Button>
+      <Button variant="ghost" size="icon" aria-label={copy.later} disabled={busy || index < 0 || index >= modules.length - 1} onClick={() => move(1)}><ArrowRight aria-hidden="true" /></Button>
+      <Button ref={removeButton} variant="ghost" disabled={busy} onClick={() => { removedModule.current = false; setRemoving(selected); }}><Trash2 aria-hidden="true" className={cn(styles.icon())} />{copy.remove}</Button>
+    </div>)}
+    <Dialog open={adding} onOpenChange={(open) => { if (!include.isPending) setAdding(open); }}>
+      <DialogContent onCloseAutoFocus={(event) => { event.preventDefault(); connectButton.current?.focus(); }}>
+        <DialogTitle>{copy.add}</DialogTitle>
+        <DialogDescription>{copy.addHelp}</DialogDescription>
+        {excluded.length > 0 && <section className={cn(styles.panel())} aria-label={copy.savedModules}>
+          <Heading as="h3" variant="plain">{copy.savedModules}</Heading>
+          <div className={cn(styles.actions())}>{excluded.map((item) => <Button key={item.id} variant="secondary" disabled={busy} onClick={() => addSavedModule(item.id)}>{copy.include(item.name)}</Button>)}</div>
+        </section>}
+        {include.error && <p role="alert" className={cn(styles.error())}>{include.error.message}</p>}
+        <ModuleDiscovery view={view} profileId={profile.id} embedded disabled={include.isPending} />
+        <DialogFooter><DialogClose asChild><Button variant="ghost" disabled={include.isPending}>{copy.cancel}</Button></DialogClose></DialogFooter>
+      </DialogContent>
+    </Dialog>
+    {removing && <RemoveModuleDialog module={removing} profile={profile} onClose={() => setRemoving(null)} onFocusReturn={() => (removedModule.current ? corebarButton.current : removeButton.current ?? connectButton.current)?.focus()} onRemoved={() => { removedModule.current = true; setRemoving(null); onSelect(null); }} />}
+  </>;
 }
 
-function RemoveModuleDialog({ module, onClose, onRemoved }: { module: Module; onClose: () => void; onRemoved: () => void }) {
+function RemoveModuleDialog({ module, profile, onClose, onFocusReturn, onRemoved }: { module: Module; profile: Profile; onClose: () => void; onFocusReturn: () => void; onRemoved: () => void }) {
   // hooks
   const query = useQuery({ ...bridgeQueries.workspace(), staleTime: 0, refetchOnMount: 'always' });
-  const remove = useBridgeMutation((revision: string) => bridgeApi.workspaceAction('remove-module', { revision, moduleId: module.id, confirm: true }), bridgeInvalidations.workspace);
+  const remove = useBridgeMutation((revision: string) => bridgeApi.workspaceAction('remove-module', { revision, profileId: profile.id, moduleId: module.id, confirm: true }), bridgeInvalidations.workspace);
 
   // render vars
   const view = query.data?.configured ? query.data : null;
-  const eligibility = view?.moduleRemoval.find((item) => item.moduleId === module.id);
+  const profileReview = view?.profileModuleRemoval?.find((item) => item.profileId === profile.id && item.moduleId === module.id);
+  const legacyEligibility = view?.profileModules === undefined && view?.profileModuleRemoval === undefined
+    ? view?.moduleRemoval.find((item) => item.moduleId === module.id) : undefined;
+  const eligibility = profileReview ?? legacyEligibility;
+  const removedWidgets = view?.project.profiles.find((item) => item.id === profile.id)?.widgets.filter((widget) => profileReview?.removedWidgetIds.includes(widget.id)) ?? [];
   const reason = query.error ? copy.removalReadFailed
     : !view ? copy.removalUnavailable
-    : view.phase !== 'ready' || view.automation.phase !== 'ready' ? copy.removalRecovery
+    : view.phase !== 'ready' ? copy.removalRecovery
     : view.sourceChanged ? copy.removalSourceChanged
     : !eligibility ? copy.removalUnavailable
     : !eligibility.allowed ? eligibility.reason ?? copy.dependencies
@@ -111,12 +168,15 @@ function RemoveModuleDialog({ module, onClose, onRemoved }: { module: Module; on
   const busy = query.isFetching || query.isPending || remove.isPending;
 
   // jsx
-  return <Dialog open onOpenChange={(open) => { if (!open && !remove.isPending) onClose(); }}><DialogContent>
+  return <Dialog open onOpenChange={(open) => { if (!open && !remove.isPending) onClose(); }}><DialogContent onCloseAutoFocus={(event) => { event.preventDefault(); onFocusReturn(); }}>
     <DialogTitle>{copy.removeTitle(module.name)}</DialogTitle>
-    <DialogDescription>{copy.removeHelp}</DialogDescription>
+    <DialogDescription>{copy.removeHelp(profile.name)}</DialogDescription>
     {query.isFetching || query.isPending
       ? <p role="status" className={cn(styles.note())}>{copy.checkingRemoval}</p>
-      : reason && <p role="alert" className={cn(styles.note())}>{reason}</p>}
+      : reason ? <p role="alert" className={cn(styles.note())}>{reason}</p> : removedWidgets.length > 0 && <div>
+        <p className={cn(styles.heading())}>{copy.removalWidgets}</p>
+        <ul className={cn(styles.note())}>{removedWidgets.map((widget) => <li key={widget.id}>{widget.name}</li>)}</ul>
+      </div>}
     {remove.error && <p role="alert" className={cn(styles.error())}>{remove.error.message}</p>}
     <DialogFooter>
       <DialogClose asChild><Button variant="ghost" disabled={remove.isPending}>{copy.cancel}</Button></DialogClose>
@@ -124,37 +184,4 @@ function RemoveModuleDialog({ module, onClose, onRemoved }: { module: Module; on
       <Button variant="destructive" disabled={busy || Boolean(reason)} onClick={() => { if (view && !busy && !reason) remove.mutate(view.revision, { onSuccess: onRemoved }); }}>{remove.isPending ? copy.removing : copy.remove}</Button>
     </DialogFooter>
   </DialogContent></Dialog>;
-}
-
-function GatewayChanges({ view }: { view: ConfiguredWorkspace }) {
-  // hooks
-  const [confirmed, setConfirmed] = useState('');
-  const operation = useBridgeMutation((name: string) => bridgeApi.prepareModule({ operation: name, revision: view.revision, confirm: true, authorityConfirmed: true, ...(name === 'apply-gateway' ? {} : { verificationId: record(view.gatewayDeployment).verificationId }), ...(name === 'verify-gateway' ? { modulesVerified: true } : {}) }), bridgeInvalidations.workspace);
-
-  // render vars
-  const journal = record(view.gatewayDeployment);
-  const active = Boolean(journal.phase);
-  const confirmationKey = `${view.revision}:${text(journal.verificationId, 'apply')}`;
-  const checked = confirmed === confirmationKey;
-  const busy = operation.isPending || (!active && view.sourceChanged) || view.automation.phase !== 'ready' || !view.authorityConfirmed;
-
-  // jsx
-  if (!view.gatewayLocal.pending && !active) return null;
-  return <section className={cn(styles.panel())} aria-label={copy.pending}>
-    <h3 className={cn(styles.heading())}>{active ? copy.verification : copy.pending}</h3>
-    <p className={cn(styles.note())}>{active ? text(journal.reason, copy.verifyHelp) : view.gatewayLocal.reason}</p>
-    {view.gatewayLocal.modules.length > 0 && <ul className={cn(styles.list())}>{view.gatewayLocal.modules.map((item) => <li key={text(item.id)}>{text(item.name)} · {text(item.change, 'changed')}</li>)}</ul>}
-    {!view.authorityConfirmed && <p className={cn(styles.note())}>{copy.noBaseline}</p>}
-    <p className={cn(styles.note())}>{active ? copy.verifyHelp : copy.applyHelp}</p>
-    <label className={cn(styles.check())}><Checkbox checked={checked} disabled={busy} onCheckedChange={(value) => setConfirmed(value === true ? confirmationKey : '')} />{active ? copy.verifyConfirm : copy.applyConfirm}</label>
-    <div className={cn(styles.actions())}>
-      {active ? <>
-        <Button disabled={busy || !checked || journal.phase !== 'verification-required' || journal.inventoryMatched !== true} onClick={() => operation.mutate('verify-gateway', { onSuccess: () => setConfirmed('') })}>{copy.verify}</Button>
-        <Button variant="secondary" disabled={busy || journal.canRecheck !== true} onClick={() => operation.mutate('recheck-gateway')}>{copy.recheck}</Button>
-        <ConfirmOperation label={copy.restore} explanation={copy.restoreHelp} disabled={busy} onConfirm={() => operation.mutateAsync('restore-gateway')} />
-      </> : <Button disabled={busy || !checked || view.phase !== 'ready' || view.gatewayLocal.deploymentAvailable !== true} onClick={() => operation.mutate('apply-gateway', { onSuccess: () => setConfirmed('') })}>{copy.apply}</Button>}
-    </div>
-    {operation.error && <p role="alert" className={cn(styles.error())}>{operation.error.message}</p>}
-    {operation.data && <p role="status" className={cn(styles.note())}>{text(operation.data.status)}</p>}
-  </section>;
 }

@@ -60,6 +60,9 @@ for (const mode of ['local', 'hosted'] as const) {
     await repo.writeState('corebar-device.json', { host: '192.0.2.11' });
     const savedConnections = { beszel: { name: 'Fixture server', url: 'https://fixture.invalid', token: 'fixture-beszel-secret' } };
     await repo.writeState('connections.json', savedConnections);
+    assert.deepEqual(await repo.readState('connections.json', { includeLegacyConnections: false }), {});
+    const truenas = { name: 'NAS', url: 'wss://fixture.invalid', key: 'fixture-truenas-secret' };
+    await repo.writeState('connections.json', { truenas });
     const temperaturePublisher = { url: 'https://fixture.invalid', token: 'fixture-temperature-secret' };
     await repo.writeState('beszel-temperature.json', temperaturePublisher);
 
@@ -67,7 +70,7 @@ for (const mode of ['local', 'hosted'] as const) {
     const providers = await handle.db.select().from(providerConnections).where(eq(providerConnections.workspaceId, workspaceId));
     const state = await handle.db.select().from(stateFiles).where(eq(stateFiles.workspaceId, workspaceId));
     const raw = JSON.stringify([paired, providers, state]);
-    assert.doesNotMatch(raw, /fixture-pairing-secret|fixture-beszel-secret|fixture-temperature-secret/);
+    assert.doesNotMatch(raw, /fixture-pairing-secret|fixture-beszel-secret|fixture-temperature-secret|fixture-truenas-secret/);
     assert.match(raw, /Fixture server/);
 
     await handle.close();
@@ -78,7 +81,8 @@ for (const mode of ['local', 'hosted'] as const) {
     assert.equal(JSON.stringify(await repo.readState(statePath)), JSON.stringify(recovery));
     assert.deepEqual(await repo.readState('corebar-device.json'), { host: '192.0.2.11' });
     assert.deepEqual(await repo.readState('corebar-auth.json'), savedDevice);
-    assert.deepEqual(await repo.readState('connections.json'), savedConnections);
+    assert.deepEqual(await repo.readState('connections.json'), { ...savedConnections, truenas });
+    assert.deepEqual(await repo.readState('connections.json', { includeLegacyConnections: false }), { truenas });
     assert.deepEqual(await repo.readState('beszel-temperature.json'), temperaturePublisher);
 
     const wrongKey = createRepository(handle.db, { ...identity, encryptionKey: randomBytes(32).toString('base64') });

@@ -1,2 +1,5 @@
-import { ConfigureScreen } from '@/components/organisms/configure-screen';
-export default function Page() { return <ConfigureScreen />; }
+import { ProfilesScreen } from '@/components/organisms/profiles-screen';
+
+export default function Page() {
+  return <ProfilesScreen />;
+}

@@ -1,23 +1,23 @@
 # HTTP API
 
-Domain handlers live in [index.mjs](../../apps/server/src/index.mjs). The server
-wraps them with owner authentication, workspace policy, and hardware-operation
-leases. The browser uses the same-origin Next.js proxy. Both local web and Docker
-require sign-in and enforce Host, Origin, and Fetch Metadata checks. See
-[deployment boundaries](monorepo.md#deployment-modes).
+The Fastify application registers TypeScript controllers by feature. Shared route
+helpers apply configuration scoping and hardware-operation leases.
+[Domain code map](workspace.md#domain-code-map)
 
-This is a domain-route reference, not an exhaustive schema. Current request/response
-contracts live in `packages/api`; auth, runtime and preference routes are composed
-in `apps/server/src/http.ts`.
+The browser uses the same-origin Next.js proxy. Both local web and Docker require
+sign-in and enforce Host, Origin, and Fetch Metadata checks. The HTTP policy also
+registers auth, runtime and preference routes.
+[Deployment boundaries](monorepo.md#deployment-modes) · [HTTP policy](../../apps/server/src/http.ts)
+
+The API package defines request and response contracts.
+[API package](../../packages/api/)
 
 | Method | Path | Purpose / input |
 | --- | --- | --- |
-| GET | /api/metrics | Normalized `{sources}`; may trigger Beszel poll |
+| POST | /api/configuration/rename | `{revision,id,name}`; rename a saved workspace locally without changing its profiles or device state |
+| GET | /api/metrics | Normalized telemetry sources |
 | GET | /api/connections | Public settings and hasCredential flags |
 | POST | /api/connections/truenas | url/name/sensor/key update |
-| POST | /api/connections/beszel | url/name/sensor/systemId/token update |
-| POST | /api/connections/beszel/login | url/name/identity/password; saves returned token |
-| GET | /api/connections/beszel/systems | Accessible `{systems: [{id,name}]}` |
 | GET | /api/device/status | Saved pairing, active address, and last connection-check result; no network probe |
 | POST | /api/device/address | `{host}` IPv4 address; saves locally without discarding pairing |
 | POST | /api/device/check | Discover, check device identity, authenticate saved token, then close |
@@ -26,7 +26,8 @@ in `apps/server/src/http.ts`.
 | GET | /api/device/catalog?parent=... | Authenticated sanitized `{items}`; omit parent for root |
 | GET | /api/native-project | Native working-copy summary or configured:false |
 | GET | /api/native-project/export | Legacy cleaned export alias |
-| GET | /api/workspace | Local and last-applied summaries, revision, baseline hash, dirty/recovery state |
+| GET | /api/workspace | Local and saved summaries, per-profile changes and automation conflicts, revision and recovery state |
+| GET | /api/workspace/profile-sync | Fresh read-only profile inventory and full-library comparison |
 | GET | /api/workspace/apps | Fresh installed apps, placement/configuration flags and version/system metadata; no session tokens |
 | GET | /api/workspace/export | Cleaned native project download |
 | POST | /api/workspace/confirm-baseline | `{baselineHash,authorityConfirmed:true}` |
@@ -37,7 +38,7 @@ in `apps/server/src/http.ts`.
 | POST | /api/workspace/configure-native | `{revision,id,params,name?}`; preserves native identities and unknown fields |
 | POST | /api/workspace/open-app | `{application}`; fresh token/port lookup and bounded HTTP check, opens app Web UI through Mac default handler |
 | POST | /api/workspace/rename-module | `{revision,moduleId,name}`; local configuration label |
-| POST | /api/workspace/default | `{revision,id}`; change the default locally |
+| POST | /api/workspace/default | `{revision,id}`; stage the default selection for Review |
 | POST | /api/workspace/select-profile | `{revision,id,confirm:true}`; switch an applied profile now without changing the default |
 | POST | /api/workspace/confirm-module-reload | `{revision,confirm:true}`; acknowledge the app-to-Home reload after a clean deployment |
 | POST | /api/workspace/plugin-shortcut | `{revision,id,keys,buttonId?}`; local USB shortcut edit, optional group child ID |
@@ -55,19 +56,29 @@ in `apps/server/src/http.ts`.
 | POST | /api/workspace/add-app | `{revision,profileId,application}` |
 | POST | /api/workspace/remove-widget | `{revision,profileId,id}`; removes placement, preserves module configuration |
 | POST | /api/workspace/reset | `{revision}`; reset local copy to imported baseline, no device write |
-| POST | /api/workspace/deploy | `{revision,authorityConfirmed:true,profileId?}`; reviewed full profile update and selected-profile activation |
-| POST | /api/workspace/restore | `{revision,authorityConfirmed:true}`; reapply last successful snapshot |
+| POST | /api/workspace/save-draft | `{revision,profileId}`; checkpoint the local draft without contacting CoreBAR |
+| POST | /api/workspace/save-profile | `{revision,authorityConfirmed:true,profileId}`; save without selecting the profile |
+| POST | /api/workspace/deploy | `{revision,authorityConfirmed:true,profileId}`; save and activate the profile |
+| POST | /api/workspace/restore | `{revision,authorityConfirmed:true}`; restore the last saved device snapshot |
 
 Legacy native mutation routes return 405. Operations serialize; stale revisions and changed source files block writes. Deployment failure attempts rollback. Inspect `phase`, `dirty`, `lastResult`, `lastFailure`, and `moduleReloadRequired` even after HTTP 200: a recovered failed deployment retains local edits. Interrupted or failed recovery requires explicit restoration.
 
+Selected-profile writes include the selected content and reviewed profile list
+changes. Other profiles retain their saved widgets and bindings. The selected
+profile can be renamed or restored when a previously saved entry’s name or
+presence differs. Unrelated device inventory differences require explicit sync.
+A new default must already be saved or be the selected profile in the same
+Review write.
+
 Connection request bodies are capped at 32,000 bytes; native edit bodies at 10,000. Errors return sanitized JSON. Exact validation and response shape remain in the owning modules and their tests. Bridge API requests must not include secrets in query strings. The vendor app configuration protocol itself requires a sessionToken query. The backend constructs a fresh checked URL; local mode uses the OS opener and hosted mode returns it to the authenticated browser. Do not log or persist these URLs.
 
-The web routes belong to Next.js: `/` configures the selected profile/module,
-`/profiles` manages native configurations, `/devices` manages connections and
-hardware, `/marketplace` manages packages, `/automations` manages rules, and
-`/settings` manages the application. Provider configuration lives at
-`/providers/[provider]`. Older paths redirect where supported. The domain server
-serves no HTML, JavaScript or CSS; private files and vendor binaries remain private.
+Next.js serves Profiles at `/` and `/profiles` for profile management and
+module layout and action editing. The other pages are `/devices` for CoreBAR
+pairing, inventory, hardware controls and screen capture, `/marketplace` for
+packages, `/automations` for devicewide rules and `/settings` for app preferences,
+workspace import/export, services and permissions. TrueNAS setup is at
+`/providers/truenas`. Older paths redirect where supported. The domain server
+serves API responses and protected files.
 
 There is no firmware-update API. Hosted access uses the authenticated Docker
 composition rather than exposing the local hardware service directly.
@@ -75,6 +86,32 @@ composition rather than exposing the local hardware service directly.
 Device address bodies are capped at 1,000 bytes. Address/check mutations reject foreign origins. Address changes wait until pairing, checking, and catalog work finish. Concurrent checks share one probe.
 
 `paired` means credentials exist, not that the device is online. `state` reports unconfigured, unchecked, discovered, unpaired, authenticated, unreachable, identity-changed, connection-failed, or authentication-failed. `checkedAt` and `version` describe the last observation. Checks close their TLS session; authenticated observations expire after 30 seconds. No persistent connection is claimed.
+
+### Local draft Save
+
+`POST /api/workspace/save-draft` accepts `{revision,profileId}`. It verifies the
+local revision and profile, checkpoints the working copy, and returns workspace
+review without device reads or writes. The device-applied snapshot stays unchanged.
+
+## Profile sync
+
+`GET /api/workspace/profile-sync` reads profile names and IDs with action 30710,
+and the active profile with action 1003 when available. The result contains
+`revision`, `deviceRevision`, `checkedAt`, `profiles`, `activeProfileId` and
+`changes`. `activeProfileId` is null when unavailable. Each change contains
+`id`, `kind`, `deviceName` and `localName`, with a null name for a missing entry.
+Readback covers metadata. Import a complete UltraWorkspace desktop `.umpf`
+export to preserve contents of device-only profiles. [LineOS profile readback limits](corebar-protocol.md#profile-deployment-limits-on-lineos-1010).
+
+Add `{scope:"library",deviceRevision}` to `/api/workspace/save-profile` or
+`/api/workspace/deploy` to confirm replacement with the full reviewed local
+library. The server rechecks the local `revision` and the fresh device
+inventory before writing. The review lists additions, removals and renames,
+including device-only rows removed by replacement. Deleting the active
+profile requires `/deploy`. When the active profile is unknown, deleting the
+startup default in selected-profile review or any profile in full-library review
+also requires `/deploy`. Devicewide rule conflicts can block deletion.
+Automation deployment and restore use their own routes.
 
 ## Apps and plugins
 
@@ -100,7 +137,10 @@ Poll or refresh status for completion. HTTP success starting a job is not instal
 
 ## CoreBAR and module settings
 
-Configuration uses these routes for selected-module hardware controls; Settings uses them for maintenance and shared Weather settings. Same-origin checks and the 10,000-byte body limit apply. Sanitized results omit hardware serials.
+Devices uses these routes for shared hardware controls and maintenance.
+Profiles uses its workspace routes for profile-specific bindings. Same-origin
+checks and the 10,000-byte body limit apply. Sanitized results omit hardware
+serials.
 
 | Method | Path | Input / result |
 | --- | --- | --- |
@@ -129,15 +169,22 @@ Configuration, workspace, automation, settings and store requests share an opera
 
 ## Automation
 
-`/automation` is separate from Profiles. `GET /api/automation` reads local rules, last-applied rules, revisions and recovery state without contacting the device. POST bodies are limited to 32,000 bytes and require the current automation `revision`:
+`GET /api/automation` reads the devicewide draft, applied rules, revision and
+recovery state from local snapshots. POST bodies are limited to 32,000 bytes and
+require the current automation `revision`.
 
 - `/api/automation/add`: `{name,trigger,actions}` or `{name,triggers,actions}`. One to twenty distinct triggers use OR semantics. New rules default to disabled. Legacy `fromProfileId`/`toProfileId` remain supported.
 - `/update`: `{id,triggers,actions}`; retained triggers carry their original `sourceIndex`, new triggers use null. `/rename`, `/toggle`, `/reorder`, `/remove` take `{id,name}`, `{id,enabled}`, `{ids}` and `{id}` respectively.
 - `/confirm-baseline`: `{confirm:true,completeBaselineConfirmed:true}` confirms the imported full rule list, including rules created outside Ultra Craft.
-- `/deploy` and `/restore`: `{confirm:true,authorityConfirmed:true,confirmEmpty?}`. Empty replacements require `confirmEmpty:true`. Deployment requires current applied profiles.
+- `/deploy` and `/restore`: `{confirm:true,authorityConfirmed:true,confirmEmpty?}`. Empty replacements require `confirmEmpty:true`. Deployment checks the current profile labels on CoreBAR.
 - `/verify`: `{confirm:true}` after checking actual rule behavior on CoreBAR.
 
-Action 30500 replaces the entire automation list. ACK means `awaiting-verification`, never proof of execution. A failed write attempts rollback and still requires physical restore verification; interruption requires recovery. Local edits survive restore. Pending automation verification blocks profile deployment and configuration switching. Unknown rules remain opaque; malformed baselines need repair or reimport before this service can deploy.
+Action 30500 replaces the devicewide rule list. Profile Review preserves that
+list and reports applied rules that conflict with activation. Resolve and deploy
+rule changes in Automations. Automation deployment records acknowledgment
+separately from behavior verification and keeps its own recovery snapshot. Local
+edits survive restore. Unknown rules remain opaque, and malformed baselines
+need repair or reimport before deployment.
 
 Sensor automation add/update also accepts `trigger:{type:'DEVICE_STATE',moduleId,property,from,to}`. `GET /api/automation` supplies a sanitized `triggerCatalog` for owned Sense Cubes: occupancy, light and temperature categories. IDs are native module row IDs, not hardware serials. Unknown properties, enum values and identical transitions are rejected.
 
@@ -225,39 +272,43 @@ pushes and rechecks that permission before each request. Nothing starts on deplo
 
 `POST /api/workspace/prepare-module` accepts `{revision,operation:"discover-wired"}` for a five-second CAN scan, or `{revision,operation:"stop-discovery"}` to stop discovery explicitly. Both require the selected project identity and clear recovery state. Results include `complete`, `stopped`, `conflicting`, `rejected` and sanitized `modules`. An incomplete scan must not be treated as an authoritative inventory. Discovery does not add, pair or configure modules.
 
-### Beszel native metric runtime
-
-`POST /api/store/enable-metrics` accepts `{enabled:true,confirm:true,source:"beszel",systemId}`. It serves one selected Beszel system to all applied CPU/MEMORY/STORAGE tiles. NETWORK is excluded. Optional `temperature:true` starts the privately configured Home Assistant temperature publisher for the same system. Status reports `temperatureAvailable` and sanitized `temperature` state. Stopping stops both publishers. The default source remains `mac`; stop the runtime before changing sources. Credentials stay in the connection store. Runtime selection is session-only and sharing remains off after restart. Stale/missing readings receive an unavailable response, never a fabricated zero; stock cards may retain their last displayed sample.
-
-
 Wired discovery also retains a private, revision-bound five-minute cache. The same
 `prepare-module` endpoint accepts `{revision,operation:"add-discovered-wired",
 identities:[<scan identity>],confirmLocal:true}` for new wired Dot Key, Knob Key, Vivo Cube, Sense Cube and PC Boot records. It
-preserves old modules and saves only locally. `gatewayLocal.pending` blocks normal
-profile deployment until gateway application is resolved. Serial numbers and
-network credentials are never accepted from the browser or returned in review.
+preserves old modules and saves the discovery locally. A selected-profile Review
+save handles the required wired connection changes. Reviews expose sanitized
+identities and network settings without serial numbers or credentials.
 Vivo review exposes only the automatic/custom mode and a custom network name.
 New CAN serials use the uppercase form required by firmware join comparisons.
 
 
 ### Module lifecycle
 
-`POST /api/workspace/reorder-modules` takes `{revision,ids}` with every module ID
-exactly once. `remove-module` takes `{revision,moduleId,confirm:true}`. These edit
-the local project, preserve stable IDs, and check current/applied dependencies.
-`moduleRemoval` contains eligibility and reasons. CoreBAR is not a removable module.
+`POST /api/workspace/reorder-modules` takes `{revision,profileId,ids}` with each
+module in that profile once. `remove-module` takes `{revision,profileId,moduleId,confirm:true}`
+and removes that profile’s module bindings and dependent widget placements.
+It preserves the module identity and devicewide rules. `include-module` takes
+`{revision,profileId,moduleId}` to re-add a known module locally. `profileModules`,
+`appliedProfileModules` and `profileModuleRemoval` describe membership and removal
+impact. `appliedProfileId` records the last explicitly applied profile, not a live
+screen observation. CoreBAR is not removable. Older callers omitting `profileId`
+retain the guarded whole-project removal operation.
 
-`prepare-module` supports `apply-gateway` with
-`{revision,confirm:true,authorityConfirmed:true}`. It replaces the complete wired
-inventory using a sealed snapshot. `recheck-gateway`, `restore-gateway` and
-`verify-gateway` require `{revision,confirm:true,verificationId}`; verification also
-requires `modulesVerified:true`. The response exposes `gatewayDeployment` and
-`gatewayLocal`. Recheck reads status without resending the write. Physical
-confirmation is required after apply or restore. The journal survives restart;
-profile writes remain blocked until it is resolved. This does not enable mesh
-pairing or custom Wi-Fi editing.
+Membership edits stay local until Review. Activation through Sync to device sends the selected
+profile’s bindings and preserves the devicewide rule list. Review links to
+Automations when an applied rule conflicts with profile activation.
+
+Review handles connection deployment and restores prior device state after a
+failed write. The older `prepare-module` gateway endpoints retain their
+revision-bound recovery flow for existing journals. `recheck-gateway`,
+`restore-gateway` and `verify-gateway` use `{revision,confirm:true,verificationId}`.
+Verification also requires `modulesVerified:true`. Recheck reads status without
+resending the write.
 
 ### Vivo display deployment
+
+Profile activation handles the selected profile’s Vivo display resources when needed.
+The following endpoints describe the retained standalone recovery flow.
 
 `POST /api/workspace/prepare-module` supports `apply-vivo` with
 `{revision,moduleId,confirm:true}`, `restore-vivo` with `{revision,confirm:true}`,

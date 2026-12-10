@@ -4,15 +4,13 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./metrics": "./src/metrics.mjs",
-    "./beszel-tile": "./src/beszel-tile.mjs",
-    "./beszel-a2ui": "./src/beszel-a2ui.mjs",
-    "./beszel-card-model": "./src/beszel-card-model.mjs"
+    "./metrics": "./src/metrics.ts"
   },
   "scripts": {
-    "test": "node --test \"src/**/*.test.mjs\""
+    "test": "node --test \"src/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit"
   },
-  "dependencies": {
-    "@resvg/resvg-js": "2.6.2"
+  "devDependencies": {
+    "@ultra-craft/typescript-config": "workspace:*"
   }
 }

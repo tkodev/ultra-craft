@@ -51,15 +51,12 @@ Do not use old standalone writers after import.
 | `ULTRA_CRAFT_STATE_KEY` | Optional local injected encryption key; otherwise private `application-state.key` |
 | `COREBAR_HOST` | Initial IPv4 address; saved settings take precedence |
 | `NATIVE_PROJECT_FILE` | Initial `.umpf` source; browser selection takes precedence |
-| `BESZEL_URL`, `BESZEL_TOKEN`, `BESZEL_SYSTEM_ID` | Optional initial Beszel connection |
-| `BESZEL_NAME`, `BESZEL_SENSOR` | Initial display name and exact temperature key |
 | `TRUENAS_URL`, `TRUENAS_API_KEY` | Optional initial TrueNAS WSS connection |
 | `TRUENAS_NAME`, `TRUENAS_SENSOR` | Initial display name and CPU core |
 | `NODE_EXTRA_CA_CERTS` | Private CA PEM path, set before Node starts |
 
-Manage provider connections in Marketplace or Settings. Beszel sign-in lists
-systems; select an available system and sensor. Expired credentials require a new
-sign-in. Secrets are submitted through the app and stored encrypted in the database.
+Manage the TrueNAS connection in Marketplace or Settings. The app stores
+submitted credentials encrypted in the database.
 
 ## Private state and backup
 
@@ -82,25 +79,31 @@ pnpm native:backup -- verify artifacts/my-baseline
 pnpm native:backup -- restore artifacts/my-baseline artifacts/recovered.umpf
 ```
 
-Destinations must be new. Import the restored copy through Profiles; it retains
+Destinations must be new. Import the restored copy through Settings; it retains
 previous configurations and does not contact CoreBAR. Do not delete pairing state
 as a telemetry troubleshooting step.
 
 ## Main flows
 
-Import a closed `.umpf` (up to 20 MB) under Profiles and review it before selecting
+Import a closed `.umpf` (up to 20 MB) under Settings and review it before selecting
 it locally. Previous configurations keep their working copies and recovery snapshots.
 See [experience design](../design/experience.md) for the screen-by-screen contract.
 
-For routine edits: select a profile/module, edit its draft, then open Review.
-**Save** creates a local checkpoint. **Save and apply** sends the configuration
-and opens the selected profile without changing its default; it also works when
-there are no new edits. Automation has a separate deployment and recovery flow.
+In Profiles, select a profile and module, edit the local draft and press **Save**.
+It checkpoints the draft locally. It does not contact CoreBAR. Use **Sync to
+device** to review and send the full library. **Sync all profiles** preserves the
+active profile; **Sync all and apply** selects the editing profile and activates
+its bindings. A device sync that removes the active profile requires activation.
+
+Deploy devicewide rules from Automations. If the device sync review reports a rule conflict,
+follow its link, edit or remove the rule and deploy the updated rule list before
+retrying device sync.
 
 Reset draft returns to the imported baseline, not the last successful apply.
-Restore sends the last applied snapshot to CoreBAR. After module binding changes,
-open an app on CoreBAR, return Home and check behavior before confirming the reload.
-Opening Settings alone was insufficient on the tested firmware.
+Restore sends the last saved snapshot to CoreBAR. If a module reload remains
+pending, open an app on CoreBAR, return Home and check the controls before
+confirming the reload. Profile activation skips the extra profile transition when devicewide
+rules exist. Opening Settings alone was insufficient on the tested firmware.
 
 Screensaver downloads can select a screensaver automatically. Leave the device's
 Settings screen before idle tests. Firmware timing labels are not reliable wall
@@ -115,9 +118,10 @@ permission and a focused target. A posted event does not prove insertion.
 Enable Mac actions/metrics explicitly in Settings; they stop on restart.
 Quit UltraWorkspace first to avoid executing the same broadcast action twice.
 
-Device screenshots use an existing authenticated ADB connection to the saved IPv4
-address on port 5555. “Capture device screen” does not change debugging settings.
-Saved Vivo images and draft diagrams remain available when ADB is unavailable.
+Devices captures the CoreBAR screen through an existing authenticated ADB
+connection to the saved IPv4 address on port 5555. Capture preserves the
+device’s debugging settings. Profiles still shows saved Vivo images and draft
+diagrams when ADB is unavailable.
 See [remote control](../research/remote-control.md) for device-specific findings.
 
 `pnpm device:inspect` and `pnpm native:preview` are read-only investigation tools.

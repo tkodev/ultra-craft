@@ -113,12 +113,6 @@ const connection = z.object({ url: z.string(), name: z.string(), sensor: z.strin
 /** Public connection settings. Credential values stay in the bridge. */
 export const connectionsSchema = z.object({
   truenas: connection,
-  beszel: connection.extend({ systemId: z.string() }),
-})
-
-/** The systems available through the saved Beszel connection. */
-export const beszelSystemsSchema = z.object({
-  systems: z.array(z.object({ id: z.string(), name: z.string() })),
 })
 
 const packageKind = z.enum(["app", "plugin"])
@@ -170,15 +164,11 @@ export const storeRuntimeSchema = z.object({
   lastResult: z.string().nullable(),
 })
 
-/** The status of the Mac or Beszel metrics runtime. */
-export const storeMetricsSchema = z.looseObject({
+/** The status of the Mac metrics runtime. */
+export const storeMetricsSchema = z.object({
   enabled: z.boolean(),
   working: z.boolean(),
-  tiles: object.optional(),
-  source: z.string().nullable(),
-  systemId: z.string().nullable(),
-  temperatureAvailable: z.boolean(),
-  temperature: object.optional(),
+  lastResult: z.string().nullable().optional(),
 })
 
 /** Marketplace job progress, packages, and runtime state. */
@@ -244,7 +234,7 @@ export type ConfigurationPreview = z.infer<typeof configurationPreviewSchema>
 /** Draft and applied automation state when configured. */
 export type Automation = z.infer<typeof automationSchema>
 
-/** Public TrueNAS and Beszel settings. */
+/** Public TrueNAS connection settings. */
 export type Connections = z.infer<typeof connectionsSchema>
 
 /** Supported marketplace package categories. */

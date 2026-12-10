@@ -1,7 +1,7 @@
 # Monorepo and backend
 
-Ultra Craft uses pnpm and Turborepo. Next.js presents the web UI; one Node server
-owns hardware operations and persistence in both deployment modes.
+Ultra Craft uses pnpm and Turborepo. Next.js presents the web UI. One Fastify
+server owns hardware operations and persistence in both deployment modes.
 
 ## Repository layout
 
@@ -13,7 +13,7 @@ Application code lives in `apps/` and reusable libraries live in `packages/`.
 | `packages/` | Reusable workspace libraries; see package map below |
 | `tests/` | Current Playwright browser fixtures, including retained legacy coverage |
 | `scripts/` | Operator/developer commands and macOS helper source; may access real hardware |
-| `tools/` | Separate Android-settings helper and Beszel Android rendering experiments |
+| `helpers/` | Standalone Android diagnostics |
 | `docker/` | Container entrypoint; root Dockerfile/Compose build and connect services |
 | `docs/` | [Documentation map](../README.md), including the sole active roadmap |
 | `vendor/sanytron/` | Immutable research inputs with [provenance](../../vendor/sanytron/README.md); not installed firmware or web assets |
@@ -30,26 +30,27 @@ dependency resolution.
 | Location | Responsibility |
 | --- | --- |
 | `apps/web` | Next.js App Router, application screens, fonts and same-origin API proxy |
-| `apps/server` | Startup, owner authentication, domain HTTP routes, deployment and recovery workflows, provider runtimes, and operator CLI |
-| `apps/bridge` | Compatibility launcher for the local server |
+| `apps/server` | Fastify API, owner authentication, deployment and recovery workflows, provider runtimes, and operator CLI |
+| `apps/bridge` | Compatibility entry point that delegates to the local server startup |
 | `packages/api` | Zod response contracts and fetch client without Next or Node dependencies |
 | `packages/query` | React Query keys, queries and mutation invalidation |
 | `packages/ui` | Radix components, CVA variants and Tailwind v4 tokens |
 | `packages/database` | Drizzle schema/migrations, PostgreSQL and PGlite drivers, repositories and importer |
 | `packages/auth` | Better Auth adapter, owner provisioning and session policy |
 | `packages/corebar` | CoreBAR discovery, pinned TLS, read-only inspection, and native project and backup primitives |
-| `packages/metrics` | Metrics normalization and freshness, Beszel card data, PNG rendering, and A2UI layouts |
+| `packages/metrics` | Metrics normalization and freshness |
 | `packages/typescript-config` | Shared strict TypeScript defaults |
 | `apps/web/public` | Intentionally public static assets, currently a labeled renderer sample |
 
 ### Backend dependencies
 
-`apps/web` proxies requests to `apps/server`. The server authenticates requests,
-connects the database, and runs domain services in `apps/server/src/`. It uses
-workspace packages for CoreBAR transport, native project primitives, metrics,
-storage, and authentication. Inspection, backup, and preview scripts use
-`@ultra-craft/corebar` exports. The Beszel prototype exporter uses
-`@ultra-craft/metrics` exports. Packages remain independent of app internals.
+`apps/web` proxies requests to `apps/server`. Server startup connects the database
+and installs owner and ingress policy before listening. TypeScript controllers
+register routes by feature and call domain services in `apps/server/src/modules/`.
+
+The server imports hardware and metrics code from the strict TypeScript packages
+`@ultra-craft/corebar` and `@ultra-craft/metrics`. Operator scripts use public
+workspace exports. Packages remain independent of app internals.
 
 See the [domain code map](workspace.md#domain-code-map) for individual modules.
 
@@ -62,8 +63,9 @@ hardware access and offline synchronization are separate work.
 
 URL parameters select the profile/module/widget; React Query holds server state,
 React Hook Form holds editable fields, and React state handles transient controls.
-API mutations carry server revisions. Saving locally, deploying and verifying the
-device are separate operations.
+API mutations carry server revisions. Save checkpoints the local draft directly.
+Sync to device reviews and sends the full profile library; Sync all and apply
+also activates the editing profile on CoreBAR.
 
 See [AGENTS.md](../../AGENTS.md#ui-and-state) for implementation conventions and
 [experience design](../design/experience.md) for the user-facing behavior.

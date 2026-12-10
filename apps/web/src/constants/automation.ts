@@ -7,7 +7,6 @@ export const automationCopy = {
   loadingAutomationRules: "Loading automation rules…",
   importAConfigurationBeforeCreating: "Import a configuration before creating automation rules.",
   automationDraftSaved: "Automation draft saved.",
-  applyRelevantProfileChangesBefore: "Apply relevant profile changes before sending automation rules.",
   theSourceConfigurationChangedImport: "The source configuration changed. Import the current configuration before editing automation.",
   ruleLibrary: "Rule library",
   refreshRules: "Refresh rules",

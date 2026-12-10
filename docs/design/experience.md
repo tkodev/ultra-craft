@@ -11,50 +11,59 @@ system themes share the same layout. [Selected visual concept](concepts/04-focus
 
 | Destination | Purpose |
 | --- | --- |
-| Devices | Find, connect and pair CoreBAR |
-| Profiles | Select, create and manage profiles; import/export configurations |
-| Configuration | Arrange modules, then edit the selected module’s widgets, actions and hardware settings |
+| Devices | Find, connect and pair CoreBAR, manage shared hardware and module identities, and capture the device screen |
+| Profiles | Manage profiles, arrange modules and edit widgets, actions and Vivo layouts |
 | Automations | Device rules, dependencies, drafts and deployment |
 | Marketplace | Catalog, installed packages, placement and provider configuration |
-| Settings | Appearance, shared services, runtime permissions and advanced device maintenance |
+| Settings | Workspace import/export and switching, appearance, shared services and runtime permissions |
 
-Devices comes first because connecting hardware establishes the target for setup.
-Profiles then selects the configuration to work on. Configuration is the single
-home for module setup; there is no separate Modules page. Profiles can still be
-edited while the device is offline.
+Devices establishes the target for setup. Profiles brings configuration management
+and module setup into one workspace. Profile drafts remain editable offline.
 
-The shared header shows device context, the labeled **Current profile** selector,
-draft status and **Review**. Profile selection changes what the editor shows.
-Keep the selected profile, default profile and profile observed on CoreBAR distinct.
-Connection status reflects a recent check. A saved pairing identifies the device
-across address changes.
+Each destination has a page-specific header. Shared `Heading` components own
+section top borders, spacing, typography and action wrapping. Page titles have no
+border; cards and dialogs use the plain variant. Do not add separate heading
+separators or duplicate the border on a parent section. Profiles keeps configuration
+actions and **Save** in its header. Use separate headings for the profile
+library, modules and widgets. Connection status reflects a recent check.
+A saved pairing identifies the device across address changes.
 
-## Configuration and preview
+## Profile library and editors
 
-Select CoreBAR or a module visually. Keep saved configurations available for
-disconnected modules. Open gesture and action editors for the selected Knob Key,
-Dot Key or Sense Cube control. For Vivo Cube, show the selected display layer and
-supported normal and pressed assets with their configured scaling. Switch between
-the selected module’s widgets/actions and **Hardware settings** without leaving
-Configuration. Keep module selection and the editor tab in the URL.
+### Profile library
 
-Hardware settings show only the selected module: CoreBAR screensaver controls or
-Sense Cube sensitivity and its recovery history. Read current settings explicitly
-before changing them. Hardware writes use separate confirmation and readback,
-affect all profiles, and do not wait for Review. Show connection information in
-the module area, including when no other hardware controls are available.
+Select the editing profile from cards with names, counts and status. Keep widget
+previews in the selected module editor, not the profile library. Show the startup
+default and the profile observed on CoreBAR as separate states. Keep the selected
+profile in the URL. Create, rename, delete and set the default in the local
+library. Keep profile deletions and default changes local until device sync.
 
-Keep one fixed CoreBAR tile. **Connect module** opens wired discovery; add selected
-modules locally, then explicitly apply their connections. Allow moving and removing
-modules from the module row. Inventory and order are shared by all profiles;
-actions remain profile-specific. Block removal while widgets, rules or applied
-bindings still depend on the module. Keep disconnected modules until removed.
+The local library owns editable profile contents. Use a complete
+UltraWorkspace desktop `.umpf` export to bring in widgets, assets, actions
+and module bindings. [CoreBAR profile readback limits](../architecture/corebar-protocol.md#profile-deployment-limits-on-lineos-1010).
+
+### Modules
+
+Use a module canvas with the same visual selection pattern as widgets. Open
+gesture and action editors for the selected Knob Key, Dot Key or Sense Cube.
+For Vivo Cube, show the selected display layer and supported normal and pressed
+assets with their configured scaling. Keep module and editor selection in the URL.
+Keep saved configurations available for disconnected modules.
+
+Keep one fixed CoreBAR tile. **Connect module** adds a known module to the current
+profile, or discovers a new physical module. Module identities and connection
+settings are shared. Membership, widgets and bindings belong to each profile.
+Removing a module from the draft clears its bindings and dependent widgets in
+that profile. Devicewide rules remain in Automations. Membership edits stay local,
+and removed modules can be added back from the known inventory.
 
 For Vivo, show automatic CoreBAR-hotspot setup or preserved imported custom Wi-Fi.
-Multiple cubes have separate identities and editors. Connection registration is
-separate from display-resource deployment. Gateway changes require a complete
-inventory review, a recovery snapshot and physical confirmation; an acknowledgment
-or online status alone is insufficient.
+Multiple cubes have separate identities and editors. Review handles required
+connection changes as part of saving the selected profile. Connection readback
+and Vivo display verification have separate recovery requirements. An
+acknowledgment or online status alone cannot verify the display.
+
+### Widgets
 
 CoreBAR has five slots. A clock uses two slots and ordinary supported widgets
 use one. Select a widget to edit its supported content, appearance and actions.
@@ -69,33 +78,62 @@ Keep previews flat, with device output at its original aspect ratio. Use the
 - **Placement diagram** shows the draft arrangement. Selection markers belong to the editor.
 - **Saved image** shows the stored asset with its deployment scaling and fit.
 - **Renderer reference** shows Android-rendered output labeled with sample data.
-- **Device capture** shows a requested ADB snapshot with its capture time. Show
-  unavailable capture and unverified Vivo V2 output explicitly.
+- **Device capture** in Devices shows a requested ADB snapshot with its capture
+  time. Show unavailable capture and unverified Vivo V2 output explicitly.
 
 ## Saving, deployment and recovery
 
-**Review** names the device, summarizes changes and offers two actions. **Save**
-keeps the configuration locally. **Save and apply** deploys the full configuration
-and opens the current profile, including when the draft is unchanged. Applying
-preserves the default profile.
+**Save** directly checkpoints the local draft without opening a dialog, contacting CoreBAR or
+changing the last synced configuration. **Rename** and **Options** open separate
+dialogs beside each other. Options edits the profile name visibility and image;
+its Save updates the local draft. Cancel discards unsaved option edits. Draft changes remain marked as unapplied
+until a device sync. New profile shares the library header row with sync controls, wrapping on smaller
+screens. Workspace rename, import, export and previous configurations live in Settings.
+Rename changes only the local workspace label, preserving profiles and device state.
+
+**Sync from device** refreshes observed profile names, IDs and active status when
+available. It updates the comparison with the local library. A device-only
+entry leads to the desktop import guide.
+
+**Sync to device** opens a separate full-library review of additions, removals
+and renames. The write uses the complete local profile contents. Call out every
+device-only profile that will be removed. Import a complete desktop export first
+to keep any of those profiles. Confirm the local revision and the current device
+inventory before replacing the library.
+
+**Sync all profiles** sends the complete library without switching the active
+profile. **Sync all and apply** also selects the editing profile, activates its
+bindings and updates display resources as needed. Removing the active device
+profile requires this second action. When active status is unknown, any removal
+requires activation. Local Save does not need device status or resolve device
+rule conflicts.
+
+Automations edits and deploys the devicewide rule list separately. An applied
+rule can block activation when it depends on a removed module, or block deletion
+of a profile it references. Review links to Automations to edit or remove the rule
+and deploy the new list. Rule acknowledgment, behavior verification and recovery
+stay in Automations.
 
 Imported baseline confirmation, draft reset and device restoration have separate
 controls. Show revision conflicts and unresolved dependencies before deployment.
 Report failures and uncertain results explicitly, then offer a state check or the
-applicable recovery action. Surface any required CoreBAR Home reload.
+applicable recovery action. Surface any required CoreBAR Home reload. With
+devicewide rules present, CoreBAR selects the requested profile directly,
+skipping the extra transition used for module reload. Return Home on CoreBAR
+and check the physical controls when Review reports a pending reload.
 
 ## Library, devices and services
 
-- **Profiles.** Use layout thumbnails and show the default marker. Keep Delete beside
-  Rename, with confirmation and dependency restrictions. Preview a
-  `.umpf` before import and explain that it replaces the active local configuration
+- **Workspace in Settings.** Preview a `.umpf` before import and explain that it replaces
+  the active local configuration
   while retaining the previous one. Export covers the complete configuration,
   including module bindings and portable assets. Call out pending edits and omitted
   credentials. Offer import when a baseline is needed.
 - **Devices.** Show the observed device identity, pairing and connection state.
   Offer a manual address for discovery and name CoreBAR when pairing requires
-  confirmation there. Continue to Profiles to choose what to configure. Module
-  inventory and hardware controls belong in Configuration.
+  confirmation there. Show inventory, hardware settings and screen capture for
+  the paired device. Screensaver and sensitivity writes affect all profiles and
+  require their own confirmation and readback. Continue to Profiles to edit a layout.
 - **Automations.** Summarize each trigger and its ordered actions with device scope,
   enabled state and dependencies. Keep advanced fields in a disclosure. Save changes
   to an independent draft and require explicit confirmation to send them.
@@ -109,14 +147,14 @@ applicable recovery action. Surface any required CoreBAR Home reload.
   failures and clear secret inputs after use. Show unavailable metrics explicitly.
 - **Settings.** Persist theme choices and show which runtime capabilities are
   available. Mac companion permissions are opt-in. Metrics Source covers aggregate
-  metrics and has its own controls. Advanced device settings contain guarded
-  CoreBAR restart and shared Weather export settings.
+  metrics and has its own controls. Devices contains guarded CoreBAR restart and
+  shared hardware controls.
 
 ## Responsive behavior and accessibility
 
 - Use labeled sidebar navigation on desktop and a horizontal strip on smaller
   screens. Keep the active destination in view. Header pills are 36px with a mouse
-  and 44px with coarse pointers. Give the profile selector room on phones.
+  and 44px with coarse pointers. Give profile cards room to wrap on phones.
 - Use a side inspector when there is room. On smaller screens, open a focused
   dialog and keep tile labels and forms readable without page-wide overflow.
   Use 360px and 200% zoom as design constraints.

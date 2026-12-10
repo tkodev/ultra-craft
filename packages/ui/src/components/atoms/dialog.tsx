@@ -2,6 +2,7 @@
 
 import { Dialog as DialogPrimitive } from "radix-ui";
 import { forwardRef, useRef, type ComponentPropsWithoutRef, type ComponentRef } from "react";
+import { Heading } from "../molecules/heading";
 import { cn, cva } from "../../utils/theme";
 
 const styles = {
@@ -10,7 +11,7 @@ const styles = {
     "focus-ring fixed inset-x-4 top-1/2 z-50 mx-auto grid max-h-[calc(100dvh-2rem)] max-w-lg -translate-y-1/2 gap-4 overflow-y-auto rounded-xl border border-border bg-popover p-5 text-popover-foreground shadow-2xl sm:p-6",
   ),
   header: cva("flex flex-col gap-2"),
-  title: cva("text-section font-medium tracking-tight text-popover-foreground"),
+  title: cva("text-popover-foreground"),
   description: cva("text-sm text-muted-foreground *:[a]:underline *:[a]:underline-offset-4 *:[a]:hover:text-foreground"),
   footer: cva("flex flex-wrap justify-end gap-2"),
   action: cva("", {
@@ -129,10 +130,12 @@ type DialogTitleProps = ComponentPropsWithoutRef<typeof DialogPrimitive.Title>;
 
 const DialogTitle = forwardRef<DialogTitleRef, DialogTitleProps>((props, ref) => {
   // props
-  const { className, ...rest } = props;
+  const { className, asChild, children, ...rest } = props;
 
   // jsx
-  return <DialogPrimitive.Title ref={ref} data-slot="dialog-title" className={cn(styles.title(), className)} {...rest} />;
+  return <DialogPrimitive.Title ref={ref} asChild data-slot="dialog-title" className={cn(styles.title(), className)} {...rest}>
+    {asChild ? children : <Heading variant="plain">{children}</Heading>}
+  </DialogPrimitive.Title>;
 });
 DialogTitle.displayName = "DialogTitle";
 

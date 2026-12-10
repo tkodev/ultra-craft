@@ -70,7 +70,6 @@ function createWorkspace(overrides: Partial<ConfiguredWorkspace>): ConfiguredWor
     vivoDeployment: null,
     assetCleanup: { pending: 0 },
     lastFailure: null,
-    beszelWidgets: [],
     weather: { available: false, localOnly: true, deviceStatus: 'not-verified', applyAvailable: false, reason: '' },
     pluginShortcuts: collections,
     appliedPluginShortcuts: collections,
@@ -122,6 +121,12 @@ export async function mockBridge(page: Page, scenario: Scenario = {}) {
 
     if (method === 'GET') {
       if (path === '/api/workspace') return route.fulfill({ json: workspace });
+      if (path === '/api/workspace/profile-sync') return route.fulfill({ json: {
+        revision: workspace.revision, deviceRevision: 'fixture-device-profiles', checkedAt: '2026-12-10T15:00:00.000Z',
+        profiles: workspace.appliedProject.profiles.map(({ id, name }) => ({ id: `profile_${id}`, name })),
+        activeProfileId: `profile_${workspace.appliedProfileId ?? workspace.appliedProject.profiles.find((profile) => profile.preferred)?.id}`,
+        changes: [],
+      } });
       if (path === '/api/device/status') return route.fulfill({ json: device });
       if (path === '/api/configuration') {
         return route.fulfill({ json: configurationSchema.parse({
@@ -137,8 +142,9 @@ export async function mockBridge(page: Page, scenario: Scenario = {}) {
       const body: unknown = request.postDataJSON();
       writes.push({ path, method, body });
 
+      if (path === '/api/workspace/save-draft') return route.fulfill({ json: workspace });
       if (path === '/api/workspace/save-profile') {
-        workspace = createWorkspace({ ...workspace, lastResult: 'Profile saved locally. CoreBAR has not changed.' });
+        workspace = createWorkspace({ ...workspace, lastResult: 'Profile saved to CoreBAR.' });
         return route.fulfill({ json: workspace });
       }
       if (path === '/api/workspace/confirm-baseline') {

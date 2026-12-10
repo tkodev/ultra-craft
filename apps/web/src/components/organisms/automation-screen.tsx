@@ -5,14 +5,13 @@ import { ArrowDown, ArrowRight, ArrowUp, ChevronDown, Pencil, Play, Plus, Refres
 import { useQuery } from '@tanstack/react-query';
 import { bridgeApi, type Automation, type AutomationAction, type AutomationActionInput } from '@ultra-craft/api';
 import { bridgeInvalidations, bridgeQueries, useBridgeMutation } from '@ultra-craft/query';
-import { Badge, Button, Panel, Section, cn, cva } from '@ultra-craft/ui';
+import { Heading, Badge, Button, Panel, Section, cn, cva } from '@ultra-craft/ui';
 import { ActionSequenceEditor, type ActionDraft } from './action-sequence-editor';
 import { ChoiceField, ConfirmOperation, TextField, readObject, readOptions, readText } from './secondary-controls';
 import { automationCopy as copy } from '@/constants/automation';
 
 const styles = {
   root: cva('grid gap-5'),
-  title: cva('text-page font-medium tracking-tight'),
   subtitle: cva('text-section font-medium tracking-tight'),
   name: cva('min-w-0 wrap-break-word font-medium'),
   help: cva('min-w-0 wrap-break-word text-sm text-muted-foreground'),
@@ -68,10 +67,7 @@ const AutomationScreen = forwardRef<AutomationScreenRef, AutomationScreenProps>(
   // jsx
   return (
     <Section ref={ref} {...rest} className={cn(className)} innerClassName={cn(styles.root())}>
-      <header>
-        <h1 className={cn(styles.title())}>{copy.automations}</h1>
-        <p className={cn(styles.help())}>{copy.createDeviceRulesLocallyThen}</p>
-      </header>
+      <Heading as="h1" variant="page" description={copy.createDeviceRulesLocallyThen}>{copy.automations}</Heading>
       {query.isPending && <p role="status" className={cn(styles.help())}>{copy.loadingAutomationRules}</p>}
       {query.error && <p role="alert" className={cn(styles.error())}>{query.error.message}</p>}
       {query.data && !view && <p className={cn(styles.help())}>{copy.importAConfigurationBeforeCreating}</p>}
@@ -161,23 +157,19 @@ function AutomationRules({ view, refetch }: { view: View; refetch: () => void })
     <>
       <p role="status" className={cn(styles.notice())}>{notice || view.lastResult}</p>
       {mutation.error && <p role="alert" className={cn(styles.error())}>{mutation.error.message}</p>}
-      {view.profilesDirty && <p className={cn(styles.help())}>{copy.applyRelevantProfileChangesBefore}</p>}
       {view.sourceChanged && <p role="alert" className={cn(styles.error())}>{copy.theSourceConfigurationChangedImport}</p>}
       <section className={cn(styles.library())} aria-labelledby="rule-library-title">
-        <div className={cn(styles.heading())}>
-          <h2 id="rule-library-title" className={cn(styles.subtitle())}>{copy.ruleLibrary}</h2>
-          <div className={cn(styles.actions())}>
+        <Heading id="rule-library-title" actions={<>
             <Button variant="secondary" disabled={busy} onClick={refetch}><RefreshCw aria-hidden="true" />{copy.refreshRules}</Button>
             <Button disabled={busy || locked || !view.creationSupported} onClick={(event) => create(event.currentTarget)}><Plus aria-hidden="true" />{copy.newAutomation}</Button>
-          </div>
-        </div>
+          </>}>{copy.ruleLibrary}</Heading>
         {view.rules.length === 0 && <p className={cn(styles.empty(), styles.help())}><Zap className={cn(styles.icon())} aria-hidden="true" />{copy.createARuleToRespond}</p>}
         {view.rules.map((rule, index) => (
           <article key={rule.id}>
             <Panel className={cn(styles.panel(), styles.rule())}>
               <div className={cn(styles.heading())}>
                 <div className={cn(styles.identity())}>
-                  <h3 className={cn(styles.name())}>{rule.name || copy.untitledRule}</h3>
+                  <Heading as="h3" variant="plain" size="item" className={cn(styles.name())}>{rule.name || copy.untitledRule}</Heading>
                   <Badge variant={rule.enabled === true ? 'success' : 'secondary'}>{rule.enabled === true ? copy.enabled : rule.enabled === false ? copy.disabled : copy.stateUnavailable}</Badge>
                 </div>
                 <Button variant="secondary" disabled={locked || busy || !rule.configurable} onClick={(event) => openRule(rule, event.currentTarget)}><Pencil aria-hidden="true" />{copy.editRule}</Button>
@@ -210,12 +202,12 @@ function AutomationRules({ view, refetch }: { view: View; refetch: () => void })
       </section>
       {draft && (
         <Panel className={cn(styles.panel())}>
-          <h2 ref={editorTitle} tabIndex={-1} className={cn(styles.subtitle(), styles.editor())}>{draft.ruleId === undefined ? copy.newAutomation : copy.editRuleName(draft.name || copy.untitledRule)}</h2>
+          <Heading as="h2" variant="section" ref={editorTitle} tabIndex={-1} titleClassName={cn(styles.subtitle(), styles.editor())}>{draft.ruleId === undefined ? copy.newAutomation : copy.editRuleName(draft.name || copy.untitledRule)}</Heading>
           {draft.revision !== view.revision && <p role="alert" className={cn(styles.error())}>{copy.rulesChangedAfterOpeningThis}</p>}
           <form className={cn(styles.form())} onSubmit={saveDraft}>
             {draft.ruleId === undefined && <TextField label={copy.ruleName} value={draft.name} maxLength={100} required disabled={busy || locked} onChange={(event) => setDraft({ ...draft, name: event.target.value })} />}
             <div>
-              <h3 className={cn(styles.identity(), styles.name())}><Zap className={cn(styles.icon())} aria-hidden="true" />{copy.when}</h3>
+              <Heading as="h3" variant="plain" size="item" className={cn(styles.identity(), styles.name())}><Zap className={cn(styles.icon())} aria-hidden="true" />{copy.when}</Heading>
               <p className={cn(styles.help())}>{copy.anyOfTheseTriggersCan}</p>
             </div>
             {!types.length && <p className={cn(styles.help())}>{copy.addAnotherProfileOrLoad}</p>}
@@ -230,7 +222,7 @@ function AutomationRules({ view, refetch }: { view: View; refetch: () => void })
               const next = defaultTrigger(view, types[0]?.value);
               if (next) setDraft({ ...draft, triggers: [...draft.triggers, next] });
             }}>{copy.addTrigger}</Button></div>
-            <h3 className={cn(styles.identity(), styles.name())}><Play className={cn(styles.icon())} aria-hidden="true" />{copy.do}</h3>
+            <Heading as="h3" variant="plain" size="item" className={cn(styles.identity(), styles.name())}><Play className={cn(styles.icon())} aria-hidden="true" />{copy.do}</Heading>
             <ActionSequenceEditor actions={draft.actions} catalog={catalog} profiles={view.profiles} disabled={busy || locked}
               onChange={(actions) => setDraft({ ...draft, actions })} onRefreshCapabilities={(capabilities) => send('refresh-actions', { capabilities })} />
             <div className={cn(styles.actions())}>
@@ -414,13 +406,13 @@ function AutomationReview({ view, busy, send }: { view: View; busy: boolean; sen
   return (
     <Panel className={cn(styles.panel())}>
       <div className={cn(styles.heading())}>
-        <h2 className={cn(styles.subtitle())}>{copy.reviewAndApplyAutomations}</h2>
+        <Heading as="h2" variant="section">{copy.reviewAndApplyAutomations}</Heading>
         <Badge variant={view.dirty ? 'warning' : 'secondary'}>{view.dirty ? copy.unappliedChanges : copy.noChanges}</Badge>
       </div>
       <div className={cn(styles.columns())}>
         {([{ label: copy.lastApplied, rules: view.appliedRules }, { label: copy.currentDraft, rules: view.rules }]).map(({ label, rules }) => (
           <div key={label}>
-            <h3 className={cn(styles.name())}>{label}</h3>
+            <Heading as="h3" variant="plain" size="item" className={cn(styles.name())}>{label}</Heading>
             {rules.length === 0 ? <p className={cn(styles.help())}>{copy.noRules}</p> : <ul className={cn(styles.reviewList())}>
               {rules.map((rule) => {
                 const { triggers, actions } = describeRule(rule, view);
@@ -438,7 +430,7 @@ function AutomationReview({ view, busy, send }: { view: View; busy: boolean; sen
       {view.phase === 'recovery-required' && <p role="alert" className={cn(styles.error())}>{copy.recoveryIsRequiredBeforeSending}</p>}
       <div className={cn(styles.actions())}>
         {!view.authorityConfirmed && <ConfirmOperation label={copy.confirmAutomationBaseline} explanation={copy.confirmThatTheImportedBaseline} disabled={busy || locked || view.phase !== 'ready'} onConfirm={() => send('confirm-baseline', { confirm: true, completeBaselineConfirmed: true })} />}
-        {view.authorityConfirmed && view.phase === 'ready' && <ConfirmOperation label={copy.applyAutomationRules} variant={empty ? 'destructive' : 'default'} explanation={empty ? copy.replaceAllCorebarAutomationRules : copy.replaceTheFullCorebarAutomation} disabled={busy || locked || view.profilesDirty || !view.dirty || !view.deploymentAvailable} onConfirm={() => send('deploy', { confirm: true, authorityConfirmed: true, confirmEmpty: empty })} />}
+        {view.authorityConfirmed && view.phase === 'ready' && <ConfirmOperation label={copy.applyAutomationRules} variant={empty ? 'destructive' : 'default'} explanation={empty ? copy.replaceAllCorebarAutomationRules : copy.replaceTheFullCorebarAutomation} disabled={busy || locked || !view.dirty || !view.deploymentAvailable} onConfirm={() => send('deploy', { confirm: true, authorityConfirmed: true, confirmEmpty: empty })} />}
         {view.phase.startsWith('awaiting-') && <ConfirmOperation label={copy.recordVerification} explanation={copy.confirmYouCheckedTheCurrent} disabled={busy || locked} onConfirm={() => send('verify', { confirm: true })} />}
         {view.authorityConfirmed && view.recoveryAvailable && <ConfirmOperation label={copy.restoreLastAppliedRules} explanation={restoreEmpty ? copy.restoreTheEmptySavedList : copy.sendTheLastVerifiedRule} disabled={busy || locked} onConfirm={() => send('restore', { confirm: true, authorityConfirmed: true, confirmEmpty: restoreEmpty })} />}
         <Button asChild variant="secondary"><a href="/api/workspace/export" download="Ultra-Craft.umpf">{copy.exportConfiguration}</a></Button>

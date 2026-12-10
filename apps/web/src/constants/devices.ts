@@ -1,7 +1,7 @@
 /** Labels and instructions for managing the local CoreBAR connection. */
 export const devicesCopy = {
   title: 'Devices',
-  intro: 'Find and pair your CoreBAR, then choose a profile to configure.',
+  intro: 'Find and pair your CoreBAR, and manage hardware settings.',
   connection: 'CoreBAR connection',
   address: 'IPv4 address',
   addAddress: 'Set address',
@@ -34,7 +34,7 @@ export const devicesCopy = {
   pairConfirm: 'Start pairing',
   pairWaiting: 'Waiting for approval on CoreBAR…',
   cancel: 'Cancel',
-  chooseProfile: 'Choose a profile',
+  moduleInventory: 'Module inventory',
 } as const;
 
 /** The bridge’s observed connection states and their display variants. */

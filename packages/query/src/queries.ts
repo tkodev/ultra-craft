@@ -12,6 +12,7 @@ export const bridgeKeys = {
   all,
   workspace,
   workspaceReview: [...workspace, "review"] as const,
+  profileSync: [...workspace, "profile-sync"] as const,
   modules: [...workspace, "modules"] as const,
   apps: [...workspace, "apps"] as const,
   modulePreparation: [...workspace, "module-preparation"] as const,
@@ -23,8 +24,6 @@ export const bridgeKeys = {
   settings: [...all, "settings"] as const,
   connections,
   connectionSettings: [...connections, "settings"] as const,
-  beszelSystems: [...connections, "beszel-systems"] as const,
-  beszelMetrics: (systemId: string, sensor: string) => [...connections, "beszel-metrics", systemId, sensor] as const,
   metrics: [...all, "metrics"] as const,
   store,
   storeStatus: [...store, "status"] as const,
@@ -46,6 +45,12 @@ export function createBridgeQueries(api: BridgeClient = bridgeApi) {
       queryKey: bridgeKeys.workspaceReview,
       queryFn: ({ signal }) => api.workspace(signal),
     }),
+    profileSync: () => queryOptions({
+      ...readDefaults,
+      queryKey: bridgeKeys.profileSync,
+      queryFn: ({ signal }) => api.profileSync(signal),
+      enabled: false,
+    }),
     modules: () => queryOptions({
       ...readDefaults,
       queryKey: bridgeKeys.modules,
@@ -56,10 +61,10 @@ export function createBridgeQueries(api: BridgeClient = bridgeApi) {
       queryKey: bridgeKeys.apps,
       queryFn: ({ signal }) => api.apps(signal),
     }),
-    modulePreparation: () => queryOptions({
+    modulePreparation: (profileId?: number) => queryOptions({
       ...readDefaults,
-      queryKey: bridgeKeys.modulePreparation,
-      queryFn: ({ signal }) => api.modulePreparation(signal),
+      queryKey: [...bridgeKeys.modulePreparation, profileId],
+      queryFn: ({ signal }) => api.modulePreparation(profileId, signal),
     }),
     device: () => queryOptions({
       ...readDefaults,
@@ -90,16 +95,6 @@ export function createBridgeQueries(api: BridgeClient = bridgeApi) {
       ...readDefaults,
       queryKey: bridgeKeys.connectionSettings,
       queryFn: ({ signal }) => api.connections(signal),
-    }),
-    beszelSystems: () => queryOptions({
-      ...readDefaults,
-      queryKey: bridgeKeys.beszelSystems,
-      queryFn: ({ signal }) => api.beszelSystems(signal),
-    }),
-    beszelMetrics: (systemId: string, sensor = "") => queryOptions({
-      ...readDefaults,
-      queryKey: bridgeKeys.beszelMetrics(systemId, sensor),
-      queryFn: ({ signal }) => api.beszelMetrics(systemId, sensor, signal),
     }),
     metrics: () => queryOptions({
       ...readDefaults,

@@ -31,50 +31,77 @@ test('reorders modules without adding a second CoreBAR or changing identities', 
   });
   const navigation = page.getByRole('navigation', { name: 'Module selection' });
   await navigation.getByRole('button', { name: /Left Vivo/ }).click();
+  const display=page.getByRole('region', {name:'Vivo Cube display',exact:true});
+  await expect(display.getByRole('heading', {name:'Widgets',exact:true})).toBeVisible();
+  await expect(display.getByRole('button', {name:'Remove module',exact:true})).toBeVisible();
+  await expect(page.getByRole('heading', {name:'Vivo Cube display',exact:true})).toHaveCount(0);
   await page.getByRole('button', { name: 'Move module earlier' }).click();
   await expect(navigation.getByRole('button').nth(1)).toContainText('Left Vivo');
   await expect(page.getByRole('button', { name: 'Move module earlier' })).toBeDisabled();
   await expect(navigation.getByRole('button').first()).toContainText('CoreBAR');
-  expect(writes).toEqual([{ revision: initialRevision, ids: [10, 9, 11] }]);
+  expect(writes).toEqual([{ revision: initialRevision, profileId: 1, ids: [10, 9, 11] }]);
   expect(state.bridge.writes).toEqual([]);
 });
 
-test('shows dependency blocks and confirms module removal across profiles', async ({ page }) => {
-  const state = await setup(page, { moduleRemoval: [
-    { moduleId: 9, scope: 'project', profileIds: [], ownedAttachmentCount: 0, allowed: false, reason: 'A temperature widget depends on this module.' },
-    { moduleId: 10, scope: 'project', profileIds: [], ownedAttachmentCount: 0, allowed: true, reason: null },
+test('removes and adds a module locally for the selected profile only', async ({ page }) => {
+  const profileModules = [{ profileId: 1, moduleIds: [9, 10, 11] }, { profileId: 2, moduleIds: [9, 10, 11] }];
+  const state = await setup(page, { profileModules, appliedProfileModules: profileModules, profileModuleRemoval: [
+    { moduleId: 9, scope: 'profile', profileId: 1, removedWidgetIds: [], allowed: false, reason: 'The active module state needs recovery.' },
+    { moduleId: 10, scope: 'profile', profileId: 1, removedWidgetIds: [11], allowed: true, reason: null },
+    { moduleId: 10, scope: 'profile', profileId: 2, removedWidgetIds: [], allowed: false, reason: 'Workshop module dependency.' },
   ] });
   const writes: unknown[] = [];
+  const hardwareWrites: unknown[] = [];
+  await page.route('**/api/workspace/prepare-module', (route) => { hardwareWrites.push(route.request().postDataJSON()); return route.fulfill({ json: {} }); });
   await page.route('**/api/workspace/remove-module', (route) => {
     const input = route.request().postDataJSON(); writes.push(input);
     const current = state.get();
-    state.set({ ...current, revision: 'removed-module', dirty: true, modules: { ...inventory, modules: inventory.modules.filter((item) => item.id !== input.moduleId) }, gatewayLocal: { pending: true, deploymentAvailable: true, modules: [{ id: 10, name: 'Left Vivo', change: 'removed' }], reason: 'Removal saved locally.' } });
+    state.set({ ...current, revision: 'removed-module', dirty: true, profileModules: [{ profileId: 1, moduleIds: [9, 11] }, profileModules[1]] });
+    return route.fulfill({ json: state.get() });
+  });
+  await page.route('**/api/workspace/include-module', (route) => {
+    writes.push(route.request().postDataJSON());
+    state.set({ ...state.get(), revision: 'included-module', profileModules });
     return route.fulfill({ json: state.get() });
   });
   const navigation = page.getByRole('navigation', { name: 'Module selection' });
   await navigation.getByRole('button', { name: /Desk Knob/ }).click();
   await page.getByRole('button', { name: 'Remove module', exact: true }).click();
   let dialog = page.getByRole('dialog');
-  await expect(dialog.getByText('A temperature widget depends on this module.')).toBeVisible();
+  await expect(dialog.getByText('The active module state needs recovery.')).toBeVisible();
   await expect(dialog.getByRole('button', { name: 'Remove module', exact: true })).toBeDisabled();
   await dialog.getByRole('button', { name: 'Cancel' }).click();
   await navigation.getByRole('button', { name: /Left Vivo/ }).click();
   await page.getByRole('button', { name: 'Remove module', exact: true }).click();
   dialog = page.getByRole('dialog', { name: 'Remove Left Vivo?' });
-  await expect(dialog.getByText(/every profile/)).toBeVisible();
+  await expect(dialog.getByText(/from “Studio”/)).toBeVisible();
+  await expect(dialog.getByText('Studio clock')).toBeVisible();
   expect(writes).toEqual([]);
   await dialog.getByRole('button', { name: 'Remove module', exact: true }).click();
   await expect(navigation.getByRole('button', { name: /Left Vivo/ })).toHaveCount(0);
   await expect(page).not.toHaveURL(/module=/);
-  await expect(page.getByRole('region', { name: 'Connection changes' })).toBeVisible();
-  expect(writes).toEqual([{ revision: initialRevision, moduleId: 10, confirm: true }]);
+  await expect(page.getByRole('region', { name: 'Connection changes' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Save', exact: true })).toBeEnabled();
+  await page.getByRole('button', { name: 'Edit profile Workshop' }).click();
+  await expect(navigation.getByRole('button', { name: /Left Vivo/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Edit profile Studio' }).click();
+  await expect(navigation.getByRole('button', { name: /Left Vivo/ })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Connect module', exact: true }).click();
+  await page.getByRole('dialog', { name: 'Connect module' }).getByRole('button', { name: 'Add Left Vivo to profile' }).click();
+  await expect(navigation.getByRole('button', { name: /Left Vivo/ })).toHaveAttribute('aria-current', 'true');
+  expect(writes).toEqual([
+    { revision: initialRevision, profileId: 1, moduleId: 10, confirm: true },
+    { revision: 'removed-module', profileId: 1, moduleId: 10, confirm: true },
+  ]);
+  expect(hardwareWrites).toEqual([]);
+  expect(state.bridge.writes).toEqual([]);
 });
 
 test('refreshes cached removal checks when opening the dialog and submits the reviewed revision', async ({ page }) => {
-  const blocked = { moduleId: 10, scope: 'project', profileIds: [], ownedAttachmentCount: 0, allowed: false, reason: 'Old dependency check' };
-  const state = await setup(page, { moduleRemoval: [blocked] });
+  const blocked = { moduleId: 10, scope: 'profile', profileId: 1, removedWidgetIds: [], allowed: false, reason: 'Old dependency check' };
+  const state = await setup(page, { profileModuleRemoval: [blocked] });
   await page.getByRole('navigation', { name: 'Module selection' }).getByRole('button', { name: /Left Vivo/ }).click();
-  state.set({ ...state.get(), revision: 'fresh-removal-review', moduleRemoval: [{ ...blocked, allowed: true, reason: null }] });
+  state.set({ ...state.get(), revision: 'fresh-removal-review', profileModuleRemoval: [{ ...blocked, allowed: true, reason: null }] });
   const writes: unknown[] = [];
   await page.route('**/api/workspace/remove-module', (route) => {
     writes.push(route.request().postDataJSON());
@@ -86,12 +113,12 @@ test('refreshes cached removal checks when opening the dialog and submits the re
   await expect(dialog.getByText('Old dependency check')).toHaveCount(0);
   await dialog.getByRole('button', { name: 'Remove module', exact: true }).click();
   await expect(dialog).toHaveCount(0);
-  expect(writes).toEqual([{ revision: 'fresh-removal-review', moduleId: 10, confirm: true }]);
+  expect(writes).toEqual([{ revision: 'fresh-removal-review', profileId: 1, moduleId: 10, confirm: true }]);
 });
 
 test('explains a failed removal check and lets the user retry without issuing a removal', async ({ page }) => {
-  const state = await setup(page, { moduleRemoval: [
-    { moduleId: 10, scope: 'project', profileIds: [], ownedAttachmentCount: 0, allowed: true, reason: null },
+  const state = await setup(page, { profileModuleRemoval: [
+    { moduleId: 10, scope: 'profile', profileId: 1, removedWidgetIds: [], allowed: true, reason: null },
   ] });
   await page.getByRole('navigation', { name: 'Module selection' }).getByRole('button', { name: /Left Vivo/ }).click();
   let fail = true;
@@ -108,70 +135,92 @@ test('explains a failed removal check and lets the user retry without issuing a 
   expect(state.bridge.writes).toEqual([]);
 });
 
-test('explains automatic and imported Vivo networks and checks per-module connection status', async ({ page }) => {
-  await setup(page);
-  await page.route('**/api/workspace/modules', (route) => route.fulfill({ json: { ...inventory, modules: inventory.modules.map((module) => ({ ...module, online: module.id === 10 })) } }));
+test('distinguishes wired connections from automatic, imported and unknown Vivo Wi-Fi', async ({ page }) => {
+  const connections = { ...inventory, modules: [...inventory.modules,
+    { id: 12, name: 'Spare Vivo', kind: 'vivo-cube', profiles: [], connection: { mode: 'unknown' as const, ssid: null } },
+  ] };
+  await setup(page, { modules: connections });
+  await page.route('**/api/workspace/modules', (route) => route.fulfill({ json: { ...connections, modules: connections.modules.map((module) => ({ ...module, online: module.id === 10 })) } }));
   const navigation = page.getByRole('navigation', { name: 'Module selection' });
   await navigation.getByRole('button', { name: /Left Vivo/ }).click();
-  await expect(page.getByText('Automatic · CoreBAR hotspot')).toBeVisible();
-  await expect(page.getByText(/No separate Wi-Fi setup is needed/)).toBeVisible();
+  await expect(page.getByText('CoreBAR hotspot', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Check connections' }).click();
-  await expect(page.getByText('Connected', { exact: true })).toBeVisible();
-  await navigation.getByRole('button', { name: /Right Vivo/ }).click();
-  await expect(page.getByText('Custom Wi-Fi from imported configuration')).toBeVisible();
-  await expect(page.getByText('Studio network')).toBeVisible();
-  await expect(page.getByText('Disconnected', { exact: true })).toBeVisible();
-  await page.setViewportSize({ width: 375, height: 812 });
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await expect(page.getByText('Last check: 1 of 4 modules connected')).toBeVisible();
+  await navigation.getByRole('button', { name: 'Right Vivo' }).click();
+  await expect(page.getByText('Imported Wi-Fi', { exact: true })).toBeVisible();
+  await expect(page.getByText('Studio network', { exact: true })).toHaveCount(0);
+  await navigation.getByRole('button', { name: 'Spare Vivo' }).click();
+  await expect(page.getByText('Unknown Wi-Fi mode', { exact: true })).toBeVisible();
+  await navigation.getByRole('button', { name: /Desk Knob/ }).click();
+  await expect(page.getByText('Q Link', { exact: true })).toBeVisible();
+  await expect(page.getByText('CoreBAR hotspot', { exact: true })).toHaveCount(0);
 });
 
-test('requires a separate gateway confirmation and physical verification after applying', async ({ page }) => {
-  const state = await setup(page, { automation: { phase: 'ready', dirty: true, authorityConfirmed: true }, gatewayLocal: { pending: true, deploymentAvailable: true, modules: [{ id: 10, name: 'Left Vivo', kind: 'vivo-cube', change: 'added' }], reason: 'Connect the added Vivo.' } });
-  const writes: unknown[] = [];
-  await page.route('**/api/workspace/prepare-module', (route) => {
-    const input = route.request().postDataJSON(); writes.push(input);
-    const current = state.get();
-    state.set(input.operation === 'verify-gateway' ? { ...current, phase: 'ready', gatewayLocal: { pending: false, modules: [], reason: null }, gatewayDeployment: null } : { ...current, phase: 'recovery-required', gatewayDeployment: { phase: 'verification-required', direction: 'apply', verificationId: 'gateway-check', inventoryMatched: true, canRecheck: true, exactReadbackAvailable: false, reason: 'Check the connected modules.' } });
-    return route.fulfill({ json: { status: input.operation === 'verify-gateway' ? 'gateway-verified' : 'gateway-deployment', revision: state.get().revision, gatewayLocal: state.get().gatewayLocal, gatewayDeployment: state.get().gatewayDeployment } });
+test('module previews and selected controls work at desktop and mobile widths', async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await setup(page);
+  const modules = page.getByRole('region', { name: 'Modules', exact: true });
+  const navigation = modules.getByRole('navigation', { name: 'Module selection' });
+  const corebar = navigation.getByRole('button', { name: 'CoreBAR', exact: true });
+  const knob = navigation.getByRole('button', { name: 'Desk Knob', exact: true });
+  const add = navigation.getByRole('button', { name: 'Connect module', exact: true });
+  await expect(corebar).toHaveAttribute('aria-current', 'true');
+  await expect(page.getByRole('heading', { name: 'CoreBAR layout' })).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath('module-canvas-desktop.png'), fullPage: true });
+
+  await page.setViewportSize({ width: 375, height: 820 });
+  await knob.focus();
+  await page.keyboard.press('Enter');
+  await expect(knob).toHaveAttribute('aria-current', 'true');
+  await expect(page).toHaveURL(/module=9/);
+  const editor = page.getByRole('region', { name: 'Desk Knob', exact: true });
+  await expect(editor.getByRole('heading', { name: 'Actions' })).toBeVisible();
+  await expect(editor.getByRole('button', { name: 'Remove module' })).toBeVisible();
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+  await page.evaluate(() => {
+    (document.activeElement as HTMLElement | null)?.blur();
+    window.scrollTo(0, 0);
   });
-  const panel = page.getByRole('region', { name: 'Connection changes' });
-  await expect(panel.getByRole('button', { name: 'Apply connections' })).toBeDisabled();
-  await panel.getByRole('checkbox').check();
-  await panel.getByRole('button', { name: 'Apply connections' }).click();
-  await expect(panel.getByRole('button', { name: 'Confirm connections' })).toBeDisabled();
-  await panel.getByRole('checkbox').check();
-  await panel.getByRole('button', { name: 'Confirm connections' }).click();
-  await expect(panel).toBeHidden();
-  expect(writes).toEqual([
-    { operation: 'apply-gateway', revision: initialRevision, confirm: true, authorityConfirmed: true },
-    { operation: 'verify-gateway', revision: initialRevision, confirm: true, authorityConfirmed: true, verificationId: 'gateway-check', modulesVerified: true },
-  ]);
+  await page.screenshot({ path: testInfo.outputPath('module-canvas-mobile.png'), fullPage: true });
+
+  await add.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('dialog', { name: 'Connect module' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(add).toBeFocused();
+  await corebar.click();
+  await expect(corebar).toHaveAttribute('aria-current', 'true');
+  await expect(page).not.toHaveURL(/module=/);
 });
 
-test('keeps sealed gateway recovery available after the source changes', async ({ page }) => {
-  await setup(page, { sourceChanged: true, phase: 'recovery-required', gatewayDeployment: {
-    phase: 'recovery-required', direction: 'apply', verificationId: 'interrupted-gateway', inventoryMatched: false,
-    canRecheck: true, exactReadbackAvailable: false, reason: 'Recheck or restore the previous gateway.',
-  } });
-  const writes: unknown[] = [];
-  await page.route('**/api/workspace/prepare-module', (route) => {
-    writes.push(route.request().postDataJSON());
-    return route.fulfill({ json: { status: 'gateway-deployment' } });
+test('saves pending module changes locally without a device write', async ({ page }) => {
+  const state = await setup(page, { gatewayLocal: { pending: true, deploymentAvailable: true, modules: [{ id: 10, name: 'Left Vivo', change: 'added' }], reason: 'Fixture module changes.' } });
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(page.getByText('Draft saved locally. CoreBAR is unchanged.')).toBeVisible();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  expect(state.bridge.writes).toEqual([{ path: '/api/workspace/save-draft', method: 'POST', body: { revision: initialRevision, profileId: 1 } }]);
+});
+
+test('prevents concurrent editing and reports a failed local Save inline', async ({ page }) => {
+  await setup(page);
+  let finish!: () => void;
+  const response = new Promise<void>((resolve) => { finish = resolve; });
+  let started = false;
+  await page.route('**/api/workspace/save-draft', async (route) => {
+    started = true;
+    await response;
+    await route.fulfill({ status: 409, json: { error: 'Fixture save stopped.' } });
   });
-  await page.getByRole('button', { name: 'Review', exact: true }).click();
-  const review = page.getByRole('dialog');
-  await expect(review.getByRole('button', { name: 'Restore last applied configuration' })).toHaveCount(0);
-  await review.getByRole('link', { name: 'Manage module connections' }).click();
-  const connections = page.getByRole('region', { name: 'Connection changes' });
-  await expect(connections.getByRole('button', { name: 'Confirm connections' })).toBeDisabled();
-  await connections.getByRole('button', { name: 'Recheck connection status' }).click();
-  await connections.getByRole('button', { name: 'Restore previous connections' }).click();
-  const dialog = page.getByRole('dialog', { name: 'Restore previous connections' });
-  expect(writes).toHaveLength(1);
-  await dialog.getByRole('button', { name: 'Restore previous connections' }).click();
-  await expect(dialog).toBeHidden();
-  expect(writes).toEqual([
-    { operation: 'recheck-gateway', revision: initialRevision, confirm: true, authorityConfirmed: true, verificationId: 'interrupted-gateway' },
-    { operation: 'restore-gateway', revision: initialRevision, confirm: true, authorityConfirmed: true, verificationId: 'interrupted-gateway' },
-  ]);
+  try {
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect.poll(() => started).toBe(true);
+    await expect(page.getByRole('button', { name: 'Saving…', exact: true })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Options', exact: true })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Sync to device', exact: true })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Edit profile Workshop', exact: true })).toBeDisabled();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+  } finally { finish(); }
+  await expect(page.getByRole('main').getByRole('alert')).toContainText('Fixture save stopped.');
+  await expect(page.getByRole('button', { name: 'Save', exact: true })).toBeEnabled();
 });

@@ -1,9 +1,8 @@
-import { once } from 'node:events';
 import { resolve } from 'node:path';
 import { bootstrapOwner, createOwnerAuth, readOwner } from '@ultra-craft/auth';
 import { readConfig } from './config.mjs';
-import { loadSavedConnections } from './connections.mjs';
-import { createApp } from './index.mjs';
+import { loadSavedConnections } from './modules/connections/connections.mjs';
+import { createApp } from './app';
 import { createStateStore } from './state-store.mjs';
 import { readServerConfig, repositoryRoot, supportsMacHostActions } from './config';
 import { installHttpPolicy } from './http';
@@ -14,24 +13,18 @@ async function start() {
   process.chdir(repositoryRoot);
   const { database, repository, owner } = await openWorkspaceStorage(config);
 
+  let server: ReturnType<typeof createApp> | undefined;
   try {
     const auth = createOwnerAuth(database.db, config.origin.origin, await authenticationSecret(config));
     const stateStore = createStateStore({ root: config.dataDirectory, repository });
-    let temperatureConfigured = false;
-    try {
-      await stateStore.readJson(resolve(config.dataDirectory, 'beszel-temperature.json'), { maxBytes: 32_768 });
-      temperatureConfigured = true;
-    } catch (error) {
-      if (!(error instanceof Error) || !('code' in error) || error.code !== 'ENOENT') throw error;
-    }
     const hardware = await loadSavedConnections(
       readConfig({ ...process.env, PORT: String(config.port) }),
       resolve(config.dataDirectory, 'connections.json'),
       stateStore,
     );
-    const server = createApp(hardware, {
+    server = createApp(hardware, {
       artifactsDirectory: config.dataDirectory, stateStore, browserAppConfiguration: config.mode === 'docker',
-      temperatureConfigured, macMetricsAvailable: supportsMacHostActions(config.mode),
+      macMetricsAvailable: supportsMacHostActions(config.mode),
     });
     const policy = { repository, ownerId: owner.id, auth };
     installHttpPolicy(server, config.mode === 'local' ? {
@@ -40,16 +33,22 @@ async function start() {
         provision: (email, password) => bootstrapOwner(database.db, email, password, 'local'),
       },
     } : { ...config, ...policy });
-    server.requestTimeout = 40_000;
     const hostname = config.mode === 'docker' ? '0.0.0.0' : '127.0.0.1';
-    server.listen(config.port, hostname);
-    await once(server, 'listening');
+    await server.listen({ port: config.port, host: hostname });
     console.log(`Ultra Craft ${config.mode} server listening on ${hostname}:${config.port}`);
 
-    for (const signal of ['SIGINT', 'SIGTERM']) process.once(signal, () => server.close());
-    await once(server, 'close');
+    const running = server;
+    await new Promise<void>((resolve, reject) => {
+      const stop = () => {
+        process.off('SIGINT', stop);
+        process.off('SIGTERM', stop);
+        void running.close().then(resolve, reject);
+      };
+      process.once('SIGINT', stop);
+      process.once('SIGTERM', stop);
+    });
   } finally {
-    await database.close();
+    try { await server?.close(); } finally { await database.close(); }
   }
 }
 

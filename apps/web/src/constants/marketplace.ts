@@ -60,6 +60,5 @@ export const marketplaceCopy = {
   removeTemplate: "Remove template",
   removeThisUnusedLocalTemplate: "Remove this unused local template. Referenced templates are protected by the bridge.",
   telemetryProviders: "Telemetry providers",
-  beszelConnectionSettings: "Beszel connection settings",
   truenasConnectionSettings: "TrueNAS connection settings",
 } as const;

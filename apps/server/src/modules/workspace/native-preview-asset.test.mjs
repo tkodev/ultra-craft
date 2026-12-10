@@ -1,0 +1,31 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { DatabaseSync } from 'node:sqlite';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { nativePreviewAsset } from './native-preview.mjs';
+import { readBoundedZip } from './native-assets.mjs';
+import { setNativeProfilePresentation } from './native-profile-presentation.mjs';
+
+test('preview resolves only an owned saved PNG and refuses mismatched owners and malformed data', async t => {
+  const directory = await mkdtemp(join(tmpdir(), 'ultra-preview-'));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const path = join(directory, 'fixture.umpf');
+  const db = new DatabaseSync(path);
+  db.exec('CREATE TABLE json_store(id INTEGER PRIMARY KEY,type TEXT,k1 TEXT,columns TEXT,data TEXT,sort_id INTEGER);CREATE TABLE file_store(owner_id INTEGER,file_name TEXT,data BLOB)');
+  db.prepare('INSERT INTO json_store VALUES(?,?,?,?,?,?)').run(1, 'profile', 'true', JSON.stringify({name:'Home',icon:'',preferred:true,showName:false}), '{}', 0);
+  db.close();
+  const entries = readBoundedZip(await readFile(new URL('../../../../../vendor/sanytron/plugin-packs/zoom-v1.0.0.zip', import.meta.url)));
+  const png = [...entries].find(([name]) => name.endsWith('.png'))[1];
+  setNativeProfilePresentation(path, {id:1,iconPng:png.toString('base64')});
+  assert.deepEqual(nativePreviewAsset(path, {kind:'profile',id:1}), png);
+  for (const input of [{kind:'profile',id:2},{kind:'widget',id:1},{kind:'../profile',id:1},{kind:'profile',id:0},{kind:'profile',id:'1'},{kind:'vivo',id:1,buttonId:1}]) assert.throws(() => nativePreviewAsset(path,input));
+  const changed = new DatabaseSync(path);
+  changed.prepare('INSERT INTO file_store SELECT owner_id,file_name,data FROM file_store').run();
+  assert.throws(() => nativePreviewAsset(path,{kind:'profile',id:1}), /unavailable/);
+  changed.exec('DELETE FROM file_store');
+  changed.prepare('INSERT INTO file_store VALUES(?,?,?)').run(1,'profile_icon',Buffer.from('not a PNG'));
+  assert.throws(() => nativePreviewAsset(path,{kind:'profile',id:1}), /PNG/);
+  changed.close();
+});

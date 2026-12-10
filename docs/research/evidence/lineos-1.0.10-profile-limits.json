@@ -1,0 +1,51 @@
+{
+  "artifact": {
+    "path": "artifacts/lineos-update-20261209/corebar-1.0.10.10010500.apk",
+    "sha256": "daf6999177daa565f6fbf43e5bfddf9ff876ebaf1b2910b4bff9b45d08d2dec9",
+    "member": "classes3.dex",
+    "memberSha256": "a9ec766cbbdee8f0e55a9d55e326979208841f1ecfca82d39250041db9786ac2"
+  },
+  "method": "Offline decoding of the retained APK's DEX enum initializers, handler registry, and selected method instructions. Offsets are byte offsets in classes3.dex.",
+  "registry": {
+    "MessageAction.<clinit>": "0x25a688",
+    "MessageFactory.<clinit>": "0x25b108",
+    "finding": "The inspected registry exposes whole-list profile replacement, profile selection, current profile metadata, profile labels, and the widget catalog. No incremental profile write or full installed profile-body read was found."
+  },
+  "actions": [
+    {
+      "id": 1002,
+      "locations": {"enumCode": "0x25a828", "GetComponentMessage.onMessage": "0x25f1d0"},
+      "finding": "Calls ProfileManager.getComponentV3 with the catalog parent ID."
+    },
+    {
+      "id": 1003,
+      "locations": {"enumCode": "0x25a842", "GetCurrentProfileMessage.onMessage": "0x2c1430", "reply": "0x2c147e"},
+      "finding": "Ignores request data and replies with id and name from SharedPreferencesUtils.getProfile().",
+      "verification": "Static only. No request was sent to a physical device."
+    },
+    {
+      "id": 1103,
+      "locations": {"enumCode": "0x25a69e", "ChangeProfileMessage.onMessage": "0x25f0ac"},
+      "finding": "Checks the supplied ID against existing profiles and triggers a profile change."
+    },
+    {
+      "id": 1108,
+      "locations": {"enumCode": "0x25a85c", "BatchProfileMessage.onMessage": "0x25eff0", "ProfileManager.batchSave": "0x272698", "setProfilesCall": "0x272fd0", "assignment": "0x256468"},
+      "finding": "Parses the supplied ProfileDTO array, converts it, and assigns the resulting list to AppData.profiles. The handler acknowledges before invoking module reload."
+    },
+    {
+      "id": 30710,
+      "locations": {"enumCode": "0x25aab0", "ProfileDependsMessage.onMessage": "0x261e1c", "projection": "0x261db8"},
+      "finding": "Maps installed profiles to dependency choices with value from ID, label from name, and last set to true."
+    },
+    {
+      "ids": [30770, 30771],
+      "locations": {"readEnumCode": "0x25abe8", "writeEnumCode": "0x25ac02", "AppDataProperty.<clinit>": "0x2b7b8c"},
+      "finding": "The property allowlist contains only fahrenheit, dateFormat, and screensaver."
+    }
+  ],
+  "http": {
+    "locations": {"WebServerConfig.onConfig": "0x26c06c", "UploadControllerAdapter.<init>": "0x26c140", "WidgetControllerAdapter.<init>": "0x26c904"},
+    "finding": "The examined routes register upload handlers, widget icons, and the /tgz and /module asset paths. No full profile-body route was found there."
+  }
+}

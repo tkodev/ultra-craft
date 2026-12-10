@@ -1,29 +1,30 @@
 'use client';
 
-import Link from 'next/link';
 import { forwardRef, useId, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
-import { ArrowRight, Monitor, Pencil, Radio } from 'lucide-react';
+import { ChevronDown, Monitor, Pencil, Radio } from 'lucide-react';
 import { bridgeApi, type DeviceStatus } from '@ultra-craft/api';
-import { bridgeInvalidations, useBridgeMutation, useDevice } from '@ultra-craft/query';
+import { bridgeInvalidations, useBridgeMutation, useDevice, useWorkspace } from '@ultra-craft/query';
 import {
+  Heading,
   Badge, Button, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter,
   DialogHeader, DialogTitle, DialogTrigger, Field, Input, Panel, Section, cn, cva, type SectionProps,
   type SectionRef,
 } from '@ultra-craft/ui';
 import { deviceConnectionStates, devicesCopy as copy } from '@/constants/devices';
+import { HardwareSettingsScreen } from './hardware-settings-screen';
+import { ModuleIdentitySettings } from './module-editor';
+import { DevicePreview } from '@/components/molecules/device-preview';
 
 const styles = {
   root: cva('grid gap-5'),
-  title: cva('text-page font-medium tracking-tight'),
-  intro: cva('text-sm text-muted-foreground'),
-  pageHeader: cva('flex flex-wrap items-end justify-between gap-3'),
+  group: cva('grid gap-3'),
+  inventory: cva('group/inventory rounded-md border border-border px-3'),
+  inventorySummary: cva('focus-ring flex min-h-10 cursor-pointer list-none items-center justify-between gap-2 rounded-md text-sm font-medium [&::-webkit-details-marker]:hidden'),
+  chevron: cva('size-4 shrink-0 text-muted-foreground transition-transform group-open/inventory:rotate-180'),
   panel: cva('grid gap-4 p-4'),
   details: cva('grid min-w-0 gap-1'),
-  heading: cva('text-section font-medium tracking-tight'),
-  identity: cva('flex min-w-0 flex-wrap items-center justify-between gap-3'),
   identityText: cva('flex min-w-0 items-center gap-3'),
-  iconTile: cva('grid size-10 shrink-0 place-items-center rounded-lg border border-border bg-raised text-muted-foreground'),
   icon: cva('size-5 shrink-0'),
   addressForm: cva('grid gap-4'),
   summary: cva('grid grid-cols-2 gap-3 border-y border-border py-3 sm:grid-cols-4'),
@@ -56,6 +57,7 @@ const DevicesScreen = forwardRef<DevicesScreenRef, DevicesScreenProps>((props, r
   // hooks
   const headingId = useId();
   const device = useDevice();
+  const workspace = useWorkspace();
   const addressForm = useForm<{ host: string }>({ defaultValues: { host: '' } });
   const address = useWatch({ control: addressForm.control, name: 'host' });
   const [addressOpen, setAddressOpen] = useState(false);
@@ -71,6 +73,7 @@ const DevicesScreen = forwardRef<DevicesScreenRef, DevicesScreenProps>((props, r
 
   // render vars
   const status = device.data;
+  const view = workspace.data?.configured ? workspace.data : null;
   const savedHost = status?.host ?? '';
   const addressChanged = addressOpen && address.trim() !== savedHost;
   const busy = operation.isPending || status?.pairing === true;
@@ -106,21 +109,11 @@ const DevicesScreen = forwardRef<DevicesScreenRef, DevicesScreenProps>((props, r
   // jsx
   return (
     <Section ref={ref} className={className} innerClassName={cn(styles.root(), innerClassName)} aria-labelledby={headingId} {...rest}>
-      <header className={cn(styles.pageHeader())}>
-        <div className={cn(styles.details())}>
-          <h1 id={headingId} className={cn(styles.title())}>{copy.title}</h1>
-          <p className={cn(styles.intro())}>{copy.intro}</p>
-        </div>
-        <Button asChild variant="secondary"><Link href="/profiles">{copy.chooseProfile}<ArrowRight aria-hidden="true" /></Link></Button>
-      </header>
+      <Heading as="h1" variant="page" id={headingId} description={copy.intro}>{copy.title}</Heading>
       <Panel className={cn(styles.panel())}>
-        <div className={cn(styles.identity())}>
-          <div className={cn(styles.identityText())}>
-            <div className={cn(styles.iconTile())}><Monitor aria-hidden="true" className={cn(styles.icon())} /></div>
-            <h2 className={cn(styles.heading())}>{copy.connection}</h2>
-          </div>
-          {status && <Badge role="status" variant={observation?.variant ?? 'secondary'}>{observation?.label ?? copy.neverChecked}</Badge>}
-        </div>
+        <Heading titleClassName={cn(styles.identityText())} badge={status && <Badge role="status" variant={observation?.variant ?? 'secondary'}>{observation?.label ?? copy.neverChecked}</Badge>}>
+          <Monitor aria-hidden="true" className={cn(styles.icon())} />{copy.connection}
+        </Heading>
         {device.isPending && <p className={cn(styles.supporting())} role="status">{copy.loading}</p>}
         {device.error && <div className={cn(styles.details())}>
           <p className={cn(styles.error())} role="alert">{device.error.message}</p>
@@ -206,6 +199,15 @@ const DevicesScreen = forwardRef<DevicesScreenRef, DevicesScreenProps>((props, r
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      <HardwareSettingsScreen id="hardware-settings" disabled={busy || addressChanged} />
+      {view && view.modules.modules.length > 0 && <details className={cn(styles.inventory())}>
+        <summary className={cn(styles.inventorySummary())}>{copy.moduleInventory}<ChevronDown aria-hidden="true" className={cn(styles.chevron())} /></summary>
+        <div className={cn(styles.group())}>{view.modules.modules.map((module) => <div key={module.id} className={cn(styles.group())}>
+          <Heading as="h3" variant="plain" size="item">{module.name}</Heading>
+          <ModuleIdentitySettings view={view} module={module} disabled={busy || addressChanged || view.phase !== 'ready' || view.sourceChanged} />
+        </div>)}</div>
+      </details>}
+      <DevicePreview />
     </Section>
   );
 });

@@ -63,7 +63,7 @@ test('keeps custom World Clock values editable and applies presets only to the l
   await expect(preset).toHaveValue('-1');
   expect(edits).toEqual([]);
   await page.locator('form').filter({ has: preset }).getByRole('button', { name: 'Update draft', exact: true }).click();
-  await expect(page.getByText('Draft updated. Review to save or apply.')).toBeVisible();
+  await expect(page.getByText('Draft updated locally.')).toBeVisible();
   expect(edits).toEqual([{ revision: initialRevision, id: 11, params: { offset: 'GMT+6:00', timeZone: 'Kathmandu - Nepal' } }]);
   expect(base.writes).toEqual([]);
 });
@@ -216,7 +216,6 @@ test('keeps Mac permissions opt-in and sends only choices confirmed for the runt
   }));
   await page.route('**/api/connections', (route) => route.fulfill({ json: {
     truenas: { url: '', name: 'TrueNAS', sensor: '', hasCredential: false },
-    beszel: { url: '', name: 'Beszel', sensor: '', hasCredential: false, systemId: '' },
   } }));
   await page.route('**/api/store/status', (route) => route.fulfill({ json: status }));
   await page.route('**/api/store/enable', (route) => {
@@ -297,7 +296,7 @@ test('keeps the Weather key private and retains it when saving only temperature 
     return route.fulfill({ json: saved });
   });
 
-  await page.goto('/settings');
+  await page.goto('/devices');
   await page.getByRole('button', { name: 'Read current settings' }).click();
   await page.getByText('Weather settings for export', { exact: true }).click();
   await expect(page.getByLabel('AccuWeather API key')).toHaveValue('');

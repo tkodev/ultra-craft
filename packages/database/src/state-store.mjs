@@ -58,7 +58,7 @@ export function createStateStore({ root, repository }) {
   }
   return {
     async readJson(path, { maxBytes } = {}) {
-      const value = await repository.readState(statePath(path));
+      const value = await repository.readState(statePath(path), { includeLegacyConnections: false });
       if (value !== undefined) {
         if (maxBytes && Buffer.byteLength(JSON.stringify(value)) > maxBytes) {
           throw Object.assign(new Error('State file exceeds the size limit'), { code: 'STATE_TOO_LARGE' });
@@ -76,7 +76,7 @@ export function createStateStore({ root, repository }) {
     },
     async writeJson(path, value) {
       const key = statePath(path);
-      if (await repository.readState(key) === undefined) await rejectUnmigrated(path);
+      if (await repository.readState(key, { includeLegacyConnections: false }) === undefined) await rejectUnmigrated(path);
       await repository.writeState(key, value);
     },
   };

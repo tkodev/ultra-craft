@@ -1,7 +1,4 @@
-import type { ServerResponse } from 'node:http';
-
 type Operation = { target: string; kind: string; recovery?: boolean };
-type Outcome = { finished: boolean; status: number; applicationUncertain: boolean; flush(): void };
 
 const routes = new Map<string, Omit<Operation, 'kind'>>([
   ['/api/automation/deploy', { target: 'corebar-automation' }],
@@ -50,7 +47,7 @@ export function hardwareOperation(path: string, input?: unknown): Operation | nu
   return operation ? { ...operation, kind: path.slice('/api/'.length) } : null;
 }
 
-function requiresRecovery(kind: string, payload: unknown) {
+export function requiresRecovery(kind: string, payload: unknown) {
   const result = record(payload);
   if (!result) return false;
   if (kind === 'device/check') return result.state !== 'authenticated';
@@ -62,37 +59,4 @@ function requiresRecovery(kind: string, payload: unknown) {
   }
   return [result, record(result.vivoDeployment), job].some((state) =>
     uncertainPhases.has(state?.state) || uncertainPhases.has(state?.phase));
-}
-
-/** Observes only the bounded JSON outcome from a guarded legacy operation. */
-export async function observeOutcome(response: ServerResponse, operation: Operation, run: () => Promise<void>): Promise<Outcome> {
-  const end = response.end;
-  let applicationUncertain = false;
-  let pendingEnd: unknown[] | undefined;
-  response.end = (...args: unknown[]) => {
-    const chunk = args[0];
-    if (typeof chunk === 'string' && Buffer.byteLength(chunk) <= 4 * 1024 * 1024) {
-      try {
-        applicationUncertain = requiresRecovery(operation.kind, JSON.parse(chunk));
-      } catch {
-        // Status and stream completion still cover transport failures.
-      }
-    }
-    pendingEnd = args;
-    return response;
-  };
-  try {
-    await run();
-    return {
-      finished: pendingEnd !== undefined,
-      status: response.statusCode,
-      applicationUncertain,
-      flush() {
-        if (pendingEnd && !response.destroyed) Reflect.apply(end, response, pendingEnd);
-        else if (!response.writableEnded) response.destroy();
-      },
-    };
-  } finally {
-    response.end = end;
-  }
 }

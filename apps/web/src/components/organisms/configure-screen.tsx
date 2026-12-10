@@ -1,60 +1,33 @@
 'use client';
 
-import Image from 'next/image';
-import Link from 'next/link';
 import { useState, useSyncExternalStore, type DragEvent, type FormEvent } from 'react';
 import {
-  AppWindow, ArrowLeft, ArrowRight, AudioLines, Box, CircleGauge, Clock3, CloudSun,
-  Cpu, HardDrive, Keyboard, MemoryStick, PanelTop, Plus, Radio, SlidersHorizontal, Timer, Wifi, X,
+  AppWindow, ArrowLeft, ArrowRight, AudioLines, Clock3, CloudSun,
+  Cpu, HardDrive, Keyboard, MemoryStick, Plus, Radio, SlidersHorizontal, Timer, Wifi, X,
 } from 'lucide-react';
-import { bridgeApi, type ConfiguredWorkspace, type Module, type Widget, type WorkspaceAction, type WorkspaceActionInput } from '@ultra-craft/api';
-import { useWorkspace, useBridgeMutation, bridgeInvalidations } from '@ultra-craft/query';
+import { bridgeApi, type ConfiguredWorkspace, type Profile, type Widget, type WorkspaceAction, type WorkspaceActionInput } from '@ultra-craft/api';
+import { useBridgeMutation, bridgeInvalidations } from '@ultra-craft/query';
 import {
+  Heading,
   Badge, Button, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter,
   DialogHeader, DialogTitle, Field, Input, Tabs, TabsList, TabsTrigger, TabsContent, cn, cva,
 } from '@ultra-craft/ui';
 import { copy } from '@/constants/application';
 import { configurationCopy as configCopy } from '@/constants/editor';
-import { DevicePreview, SavedImage } from '@/components/molecules/device-preview';
+import { SavedImage } from '@/components/molecules/device-preview';
 import { getWidgetSettings, WidgetSettingsEditor } from './widget-settings-editor';
 import { AddWidgetEditor } from './add-widget-editor';
 import { ModuleEditor } from './module-editor';
 import { ModuleManager } from './module-manager';
-import { HardwareSettingsScreen } from './hardware-settings-screen';
 import { useSelection } from '@/hooks/use-selection';
 
 const styles = {
   root: cva('min-w-0 space-y-5'),
-  title: cva('text-page font-medium tracking-tight'),
-  subtitle: cva('mt-1.5 text-sm text-muted-foreground'),
-  moduleArea: cva('space-y-2'),
-  editorTabs: cva('grid min-w-0 gap-4'),
-  editorTabList: cva('max-w-full flex-wrap'),
   editorContent: cva('min-w-0 space-y-4'),
-  sectionLabel: cva('text-sm font-medium text-foreground'),
-  moduleGrid: cva('grid grid-cols-2 gap-2 sm:grid-cols-[repeat(auto-fill,minmax(8.75rem,1fr))] sm:gap-3'),
-  moduleCard: cva('focus-ring flex min-w-0 items-center gap-2.5 rounded-lg border p-2.5 text-left motion-safe:transition-colors sm:gap-3 sm:p-3', {
-    variants: {
-      selected: {
-        true: 'border-control bg-raised text-foreground',
-        false: 'border-border bg-surface text-foreground hover:border-control hover:bg-raised',
-      },
-    },
-  }),
-  moduleIcon: cva('grid size-9 shrink-0 place-items-center rounded-md border border-border bg-background text-muted-foreground', {
-    variants: { selected: { true: 'border-control bg-surface text-foreground', false: '' } },
-  }),
-  moduleText: cva('min-w-0 space-y-0.5'),
-  cardTitle: cva('block truncate text-sm font-medium'),
-  moduleMeta: cva('flex min-w-0 items-center gap-1.5 text-xs leading-tight text-muted-foreground'),
-  statusDot: cva('size-1.5 shrink-0 rounded-full', {
-    variants: { online: { true: 'bg-success', false: 'border border-muted-foreground' } },
-  }),
   icon: cva('size-4 shrink-0'),
   workspace: cva('grid min-w-0 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(17.5rem,24rem)]'),
   stage: cva('min-w-0 overflow-hidden rounded-xl border border-border bg-surface'),
-  header: cva('flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5'),
-  heading: cva('text-base font-medium tracking-tight'),
+  header: cva('px-4 pb-3 sm:px-5'),
   toolbar: cva('flex flex-wrap items-center gap-2'),
   canvas: cva('bg-background bg-[radial-gradient(var(--color-border)_1px,transparent_1px)] bg-size-[16px_16px] px-3 py-8 sm:px-5 sm:py-12'),
   viewport: cva('mx-auto max-w-6xl rounded-lg border border-control bg-background p-1 sm:p-2'),
@@ -90,16 +63,6 @@ const styles = {
   iconButton: cva('shrink-0'),
   alert: cva('space-y-3 rounded-lg border border-border bg-surface p-4 text-sm leading-relaxed'),
   error: cva('text-sm text-destructive'),
-  image: cva('h-auto w-full rounded-md'),
-  referenceDialog: cva('sm:max-w-4xl'),
-};
-
-const moduleIcons = {
-  'knob-key': CircleGauge,
-  'dot-key': Keyboard,
-  'vivo-cube': Box,
-  'sense-cube': Radio,
-  unsupported: Box,
 };
 
 const widgetIcons = new Map([
@@ -131,26 +94,24 @@ function hasInspectorSpace() {
   return window.matchMedia(inspectorBreakpoint).matches;
 }
 
-export function ConfigureScreen() {
+export function ConfigureScreen({ view, profile, disabled }: { view: ConfiguredWorkspace; profile: Profile; disabled: boolean }) {
   // hooks
-  const workspace = useWorkspace();
   const { params, select, pending: selectionPending } = useSelection();
   const [adding, setAdding] = useState(false);
-  const [reference, setReference] = useState(false);
   const [drag, setDrag] = useState<WidgetDrag | null>(null);
   const [mobileWidgetId, setMobileWidgetId] = useState<number | null>(null);
   const desktopInspector = useSyncExternalStore(subscribeToInspectorBreakpoint, hasInspectorSpace, () => false);
   const mutation = useBridgeMutation(({ action, payload }: WorkspaceMutation) => bridgeApi.workspaceAction(action, payload), bridgeInvalidations.workspace);
 
   // render vars
-  const view = workspace.data?.configured ? workspace.data : null;
-  const profile = view?.project.profiles.find((item) => String(item.id) === params.get('profile'))
-    ?? view?.project.profiles.find((item) => item.preferred) ?? view?.project.profiles[0];
-  const module = view?.modules.modules.find((item) => String(item.id) === params.get('module'));
+  const inventory = view?.modules.modules ?? [];
+  const profileModuleIds = view?.profileModules && (view.profileModules.find((item) => item.profileId === profile?.id)?.moduleIds ?? []);
+  const modules = profileModuleIds ? profileModuleIds.flatMap((id) => inventory.find((module) => module.id === id) ?? []) : inventory;
+  const module = modules.find((item) => String(item.id) === params.get('module'));
   const mobileWidget = !desktopInspector && profile?.widgets.find((item) => item.id === mobileWidgetId);
   const widget = mobileWidget || profile?.widgets.find((item) => String(item.id) === params.get('widget')) || profile?.widgets[0];
   const layout = view?.layout.find((item) => item.profileId === profile?.id);
-  const locked = !view || view.phase !== 'ready' || view.sourceChanged || mutation.isPending || selectionPending;
+  const locked = disabled || view.phase !== 'ready' || view.sourceChanged || mutation.isPending || selectionPending;
   const canAdd = !locked && layout?.canAdd === true;
   const emptySlots = layout && !layout.unknownSize ? Math.max(0, layout.capacity - layout.usedSlots) : 0;
 
@@ -206,207 +167,126 @@ export function ConfigureScreen() {
   // jsx
   return (
     <div className={cn(styles.root())}>
-      <header>
-        <h1 className={cn(styles.title())}>{copy.configure}</h1>
-        <p className={cn(styles.subtitle())}>{configCopy.intro}</p>
-      </header>
-
-      {workspace.isPending && <p role="status" className={cn(styles.alert())}>{copy.loading}</p>}
-      {workspace.error && (
-        <div role="alert" className={cn(styles.alert())}>
-          <p>{copy.failed}. {workspace.error.message}</p>
-          <p>{copy.bridgeOffline}</p>
-          <Button variant="secondary" onClick={() => workspace.refetch()}>{copy.retry}</Button>
-        </div>
-      )}
-      {workspace.data && (!view || !profile) && (
-        <div className={cn(styles.alert())}>
-          <h2 className={cn(styles.heading())}>{copy.empty}</h2>
-          <p>{copy.emptyHelp}</p>
-          <Button asChild><Link href="/profiles">{copy.manageProfiles}</Link></Button>
-        </div>
-      )}
-
-      {view && profile && (
-        <>
-          <ModuleManager view={view} selected={module} disabled={locked} onRemoved={() => select({ module: null })}>
-          <nav aria-label={copy.moduleNavigation} className={cn(styles.moduleArea())}>
-            <div className={cn(styles.moduleGrid())}>
-              <ModuleCard selected={!module} onSelect={() => select({ module: null })} />
-              {view.modules.modules.map((item) => (
-                <ModuleCard key={item.id} module={item} selected={module?.id === item.id} onSelect={() => select({ module: String(item.id) })} />
-              ))}
-            </div>
-          </nav>
-          </ModuleManager>
-
+      <ModuleManager key={profile.id} view={view} profile={profile} modules={modules} selected={module} disabled={locked} onSelect={(id) => select({ module: id === null ? null : String(id) })}>
+        {(moduleToolbar) => <>
           {locked && !selectionPending && <p role="status" className={cn(styles.alert())}>{copy.locked}</p>}
-          <Tabs value={params.get('panel') === 'settings' ? 'settings' : 'content'} onValueChange={(value) => select({ panel: value === 'settings' ? 'settings' : null })} className={cn(styles.editorTabs())}>
-            <TabsList aria-label={configCopy.moduleEditor} className={cn(styles.editorTabList())}>
-              <TabsTrigger value="content">{!module ? configCopy.widgets : module.kind === 'vivo-cube' ? configCopy.widgetsAndActions : configCopy.actions}</TabsTrigger>
-              <TabsTrigger value="settings">{configCopy.hardwareSettings}</TabsTrigger>
-            </TabsList>
-            <TabsContent value="content" className={cn(styles.editorContent())}>
-              {module ? (
-                <ModuleEditor key={`${module.id}-${profile.id}`} view={view} module={module} profileId={profile.id} disabled={locked || view.gatewayLocal.modules.some((item) => item.id === module.id && item.change === 'added')} />
-              ) : (
-                <div className={cn(styles.workspace())}>
-                  <div className={cn(styles.root())}>
-                    <section aria-labelledby="corebar-layout-title" className={cn(styles.stage())}>
-                      <div className={cn(styles.header())}>
-                        <h2 id="corebar-layout-title" className={cn(styles.heading())}>{copy.screen}</h2>
-                        <div className={cn(styles.toolbar())}>
-                          {layout && !layout.unknownSize && (
-                            <Badge variant="secondary">
-                              <span className={cn(styles.count())}>{layout.usedSlots}/{layout.capacity}</span> {copy.slots}
-                            </Badge>
-                          )}
-                          <Button variant="secondary" disabled={!canAdd} onClick={() => setAdding(true)}>
-                            <Plus aria-hidden="true" />{copy.add}
-                          </Button>
+          <div className={cn(styles.editorContent())}>
+          {module ? (
+            <ModuleEditor key={`${module.id}-${profile.id}`} view={view} module={module} profileId={profile.id} disabled={locked} toolbar={moduleToolbar} />
+          ) : (
+            <div className={cn(styles.workspace())}>
+              <div className={cn(styles.root())}>
+                <section aria-labelledby="corebar-layout-title" className={cn(styles.stage())}>
+                  <Heading id="corebar-layout-title" className={cn(styles.header())} actions={<>
+                      {layout && !layout.unknownSize && (
+                        <Badge variant="secondary">
+                          <span className={cn(styles.count())}>{layout.usedSlots}/{layout.capacity}</span> {copy.slots}
+                        </Badge>
+                      )}
+                      <Button variant="secondary" disabled={!canAdd} onClick={() => setAdding(true)}>
+                        <Plus aria-hidden="true" />{copy.add}
+                      </Button>
+                  </>}>{copy.screen}</Heading>
+                  <div className={cn(styles.canvas())}>
+                    <div className={cn(styles.viewport())}>
+                      <div className={cn(styles.scroll())}>
+                        <div className={cn(styles.screen())}>
+                          {profile.widgets.map((item) => {
+                            const definition = view.widgetCatalog.find((entry) => entry.type === item.nativeType);
+                            const name = item.name || definition?.name || item.nativeType;
+                            const Icon = widgetIcons.get(item.nativeType)
+                              ?? (item.nativeType.startsWith('SENSE_CUBE') ? Radio : SlidersHorizontal);
+                            return (
+                              <button
+                                key={item.id}
+                                type="button"
+                                draggable={!locked && profile.widgets.length > 1}
+                                aria-label={name}
+                                aria-haspopup={desktopInspector ? undefined : 'dialog'}
+                                aria-pressed={widget?.id === item.id}
+                                title={name}
+                                className={cn(styles.tile({
+                                  selected: widget?.id === item.id,
+                                  wide: (definition?.slots ?? (item.nativeType === 'TIME' ? 2 : 1)) === 2,
+                                  dragging: drag?.source === item.id,
+                                  destination: drag?.target === item.id,
+                                }))}
+                                onClick={() => selectWidget(item.id)}
+                                onDragStart={(event) => startDrag(event, item.id)}
+                                onDragOver={(event) => hoverWidget(event, item.id)}
+                                onDrop={(event) => dropWidget(event, item.id)}
+                                onDragEnd={() => setDrag(null)}
+                              >
+                                {item.nativeType === 'TIME' ? (
+                                  <span className={cn(styles.clock())} aria-hidden="true">--:--</span>
+                                ) : (
+                                  <WidgetGlyph item={item} view={view} icon={Icon} />
+                                )}
+                                <span className={cn(styles.tileLabel())}>{name}</span>
+                              </button>
+                            );
+                          })}
+
+                          {Array.from({ length: emptySlots }, (_, index) => (
+                            <button
+                              key={index}
+                              type="button"
+                              disabled={!canAdd}
+                              aria-label={`${copy.add} · ${copy.emptySlot} ${(layout?.usedSlots ?? 0) + index + 1}`}
+                              className={cn(styles.emptySlot())}
+                              onClick={() => setAdding(true)}
+                            >
+                              <Plus aria-hidden="true" className={cn(styles.icon())} />
+                              <span className={cn(styles.slotLabel())}>{copy.emptySlot}</span>
+                            </button>
+                          ))}
                         </div>
                       </div>
-                      <div className={cn(styles.canvas())}>
-                        <div className={cn(styles.viewport())}>
-                          <div className={cn(styles.scroll())}>
-                            <div className={cn(styles.screen())}>
-                              {profile.widgets.map((item) => {
-                                const definition = view.widgetCatalog.find((entry) => entry.type === item.nativeType);
-                                const name = item.name || definition?.name || item.nativeType;
-                                const Icon = widgetIcons.get(item.nativeType)
-                                  ?? (item.nativeType.startsWith('SENSE_CUBE') ? Radio : SlidersHorizontal);
-                                return (
-                                  <button
-                                    key={item.id}
-                                    type="button"
-                                    draggable={!locked && profile.widgets.length > 1}
-                                    aria-label={name}
-                                    aria-haspopup={desktopInspector ? undefined : 'dialog'}
-                                    aria-pressed={widget?.id === item.id}
-                                    title={name}
-                                    className={cn(styles.tile({
-                                      selected: widget?.id === item.id,
-                                      wide: (definition?.slots ?? (item.nativeType === 'TIME' ? 2 : 1)) === 2,
-                                      dragging: drag?.source === item.id,
-                                      destination: drag?.target === item.id,
-                                    }))}
-                                    onClick={() => selectWidget(item.id)}
-                                    onDragStart={(event) => startDrag(event, item.id)}
-                                    onDragOver={(event) => hoverWidget(event, item.id)}
-                                    onDrop={(event) => dropWidget(event, item.id)}
-                                    onDragEnd={() => setDrag(null)}
-                                  >
-                                    {item.nativeType === 'TIME' ? (
-                                      <span className={cn(styles.clock())} aria-hidden="true">--:--</span>
-                                    ) : (
-                                      <WidgetGlyph item={item} view={view} icon={Icon} />
-                                    )}
-                                    <span className={cn(styles.tileLabel())}>{name}</span>
-                                  </button>
-                                );
-                              })}
-
-                              {Array.from({ length: emptySlots }, (_, index) => (
-                                <button
-                                  key={index}
-                                  type="button"
-                                  disabled={!canAdd}
-                                  aria-label={`${copy.add} · ${copy.emptySlot} ${(layout?.usedSlots ?? 0) + index + 1}`}
-                                  className={cn(styles.emptySlot())}
-                                  onClick={() => setAdding(true)}
-                                >
-                                  <Plus aria-hidden="true" className={cn(styles.icon())} />
-                                  <span className={cn(styles.slotLabel())}>{copy.emptySlot}</span>
-                                </button>
-                              ))}
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                      <div className={cn(styles.caption())}>
-                        <p className={cn(styles.captionMeta())}>
-                          <span>{configCopy.layoutPreview}</span>
-                          <span aria-hidden="true">·</span>
-                          <span className={cn(styles.count())}>{configCopy.pixelDimensions}</span>
-                        </p>
-                        <Button variant="ghost" onClick={() => setReference(true)}>{copy.renderer}</Button>
-                      </div>
-                      {layout?.unknownSize && <p className={cn(styles.caption(), styles.muted())}>{configCopy.unknownSlots}</p>}
-                      {layout && !layout.unknownSize && !layout.canAdd && <p className={cn(styles.caption(), styles.muted())}>{configCopy.full}</p>}
-                    </section>
-
-                    {mutation.error && <p role="alert" className={cn(styles.error())}>{mutation.error.message}</p>}
-                    <DevicePreview />
+                    </div>
                   </div>
+                  <div className={cn(styles.caption())}>
+                    <p className={cn(styles.captionMeta())}>
+                      <span>{configCopy.layoutPreview}</span>
+                      <span aria-hidden="true">·</span>
+                      <span className={cn(styles.count())}>{configCopy.pixelDimensions}</span>
+                    </p>
+                  </div>
+                  {layout?.unknownSize && <p className={cn(styles.caption(), styles.muted())}>{configCopy.unknownSlots}</p>}
+                  {layout && !layout.unknownSize && !layout.canAdd && <p className={cn(styles.caption(), styles.muted())}>{configCopy.full}</p>}
+                </section>
 
-                  {widget && (desktopInspector || mobileWidget) && (
-                    <WidgetInspector
-                      key={widget.id}
-                      widget={widget}
-                      view={view}
-                      profileId={profile.id}
-                      locked={locked}
-                      canMoveEarlier={profile.widgets[0]?.id !== widget.id}
-                      canMoveLater={profile.widgets.at(-1)?.id !== widget.id}
-                      onMove={move}
-                      onDismiss={mobileWidget ? () => setMobileWidgetId(null) : undefined}
-                    />
-                  )}
-                  {desktopInspector && !widget && (
-                    <p className={cn(styles.alert(), styles.muted())}>{configCopy.chooseWidget}</p>
-                  )}
-                </div>
+                {mutation.error && <p role="alert" className={cn(styles.error())}>{mutation.error.message}</p>}
+              </div>
+
+              {widget && (desktopInspector || mobileWidget) && (
+                <WidgetInspector
+                  key={widget.id}
+                  widget={widget}
+                  view={view}
+                  profileId={profile.id}
+                  locked={locked}
+                  canMoveEarlier={profile.widgets[0]?.id !== widget.id}
+                  canMoveLater={profile.widgets.at(-1)?.id !== widget.id}
+                  onMove={move}
+                  onDismiss={mobileWidget ? () => setMobileWidgetId(null) : undefined}
+                />
               )}
-
-              {module && <DevicePreview />}
-            </TabsContent>
-            <TabsContent value="settings" className={cn(styles.editorContent())}>
-              <HardwareSettingsScreen key={module?.id ?? 'corebar'} disabled={selectionPending} scope={module ? { kind: 'module', moduleId: module.id } : { kind: 'corebar' }} />
-            </TabsContent>
-          </Tabs>
-          <AddWidgetDialog view={view} profileId={profile.id} open={adding} onOpenChange={setAdding} />
-        </>
-      )}
-
-      <Dialog open={reference} onOpenChange={setReference}>
-        <DialogContent className={cn(styles.referenceDialog())}>
-          <DialogHeader>
-            <DialogTitle>{copy.rendererTitle}</DialogTitle>
-            <DialogDescription>{copy.rendererHelp}</DialogDescription>
-          </DialogHeader>
-          <Image src="/references/beszel-renderer.png" width={1424} height={280} alt={copy.rendererHelp} className={cn(styles.image())} />
-          <DialogFooter><DialogClose asChild><Button variant="secondary">{copy.cancel}</Button></DialogClose></DialogFooter>
-        </DialogContent>
-      </Dialog>
+              {desktopInspector && !widget && (
+                <p className={cn(styles.alert(), styles.muted())}>{configCopy.chooseWidget}</p>
+              )}
+            </div>
+          )}
+          </div>
+        </>}
+      </ModuleManager>
+      <AddWidgetDialog view={view} profileId={profile.id} open={adding} onOpenChange={setAdding} />
     </div>
-  );
-}
-
-function ModuleCard({ module, selected, onSelect }: { module?: Module; selected: boolean; onSelect: () => void }) {
-  // render vars
-  const kind = module?.kind as keyof typeof moduleIcons | undefined;
-  const Icon = kind ? moduleIcons[kind] ?? Box : PanelTop;
-  const name = module?.name ?? copy.corebar;
-  const type = kind ? configCopy.moduleKinds[kind] ?? configCopy.moduleKinds.unsupported : configCopy.homescreen;
-  const status = module?.online === true ? configCopy.connected : module?.online === false ? configCopy.disconnected : undefined;
-
-  // jsx
-  return (
-    <button type="button" aria-current={selected ? 'true' : undefined} title={name} className={cn(styles.moduleCard({ selected }))} onClick={onSelect}>
-      <span className={cn(styles.moduleIcon({ selected }))}><Icon className={cn(styles.icon())} aria-hidden="true" /></span>
-      <span className={cn(styles.moduleText())}>
-        <span className={cn(styles.cardTitle())}>{name}</span>
-        <span className={cn(styles.moduleMeta())}>
-          {status ? <><span className={cn(styles.statusDot({ online: module?.online }))} aria-hidden="true" />{status}</> : module && name === type ? configCopy.savedModule : type}
-        </span>
-      </span>
-    </button>
   );
 }
 
 function WidgetGlyph({ item, view, icon: Icon }: { item: Widget; view: ConfiguredWorkspace; icon: typeof Clock3 }) {
   // render vars
-  const usesSavedImage = ['beszelTelemetry', 'plugin', 'host', 'pcCtrl', 'pcCtrlGroup'].includes(item.kind);
+  const usesSavedImage = ['plugin', 'host', 'pcCtrl', 'pcCtrlGroup'].includes(item.kind);
   const fallback = <Icon className={cn(styles.tileIcon())} aria-hidden="true" />;
 
   // jsx
@@ -440,7 +320,7 @@ function WidgetInspector({ widget, view, profileId, locked, canMoveEarlier, canM
     <>
       <header className={cn(styles.inspectorHead())}>
         <div>
-          {onDismiss ? <DialogTitle className={cn(styles.inspectorTitle())}>{name}</DialogTitle> : <h2 className={cn(styles.inspectorTitle())}>{name}</h2>}
+          {onDismiss ? <DialogTitle className={cn(styles.inspectorTitle())}>{name}</DialogTitle> : <Heading as="h2" variant="plain" className={cn(styles.inspectorTitle())}>{name}</Heading>}
           {definition?.name !== name && <p className={cn(styles.inspectorType())}>{definition?.name ?? widget.nativeType}</p>}
         </div>
         <div className={cn(styles.toolbar())}>

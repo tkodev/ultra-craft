@@ -2,7 +2,7 @@
 
 ## Supported exchange format
 
-The current Profiles screen imports and exports native `.umpf` projects. Application
+Settings imports and exports native `.umpf` workspaces. Profiles edits their contents. Application
 settings and credentials use the [shared database](monorepo.md#storage), separately
 from these portable projects.
 

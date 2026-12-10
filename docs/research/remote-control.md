@@ -89,7 +89,7 @@ The working native connection is a LAN application protocol:
 4. Acceptance returns state 1 and a token. CoreBridge stores the authorization; the inspected build permits up to ten entries and reuses an existing client's token.
 5. Later connections send action 100 with the saved token. Successful authentication removes the authentication handler and permits application messages.
 
-Ultra Craft already implements and has hardware-verified this flow. Pairing does not enable Android debugging or grant a shell. See [protocol details](../architecture/corebar-protocol.md), [discovery source](../../packages/corebar/src/corebar.mjs), and [session source](../../packages/corebar/src/corebar-session.mjs).
+Ultra Craft already implements and has hardware-verified this flow. Pairing does not enable Android debugging or grant a shell. See [protocol details](../architecture/corebar-protocol.md), [discovery source](../../packages/corebar/src/corebar.ts), and [session source](../../packages/corebar/src/corebar-session.ts).
 
 CoreBridge's `BusinessProcessor.process` forwards authenticated requests through `MessageBridgeServer` as `TCP_REQUEST`. LineOS handles profile operations separately. On this investigation's fresh check, authentication succeeded but action 30710 timed out. The owner confirmed swipes and Settings still work. This points toward the application forwarding/response path, not failed pairing; the exact fault is unproven.
 
@@ -115,7 +115,7 @@ Separately, [issue 15](https://github.com/Qinkunex/UltraWorkspace/issues/15) des
 
 For another USB test, Sanytron [suggests USB-A-to-C through a Mac USB-C adapter](https://forum.sanytron.com/t/beta-testing-invitation-ultrabarx-for-macos/360/34), reporting possible direct C-to-C incompatibility. A later owner still failed through a dock; direct adapter testing remains a candidate, not a fix. Their [Windows driver screenshot](https://github.com/Qinkunex/UltraWorkspace/issues/3) shows CB01 interface 1, VID/PID `1F3A:2000`, unlike our WCH `1A86:E229`. It shows WinUSB selection, not established ADB access; the interface's mode and port remain unknown.
 
-The deferred fallback is to install the permission-free [settings helper](../../tools/android-settings-helper/README.md) through UltraBar Files from a USB drive, then inspect system debugging settings. This fallback still needs a physical installation test.
+The deferred fallback is to install the permission-free [settings helper](../../helpers/android-settings-helper/README.md) through UltraBar Files from a USB drive, then inspect system debugging settings. This fallback still needs a physical installation test.
 
 Without ADB, scrcpy's [OTG mode](https://github.com/Genymobile/scrcpy/blob/master/doc/otg.md) can supply keyboard/mouse input to compatible Android USB devices but provides no video. It does not turn a WCH keyboard-output bridge into Android input. A custom helper would need an actual installation path plus capture/input authorization. Neither route has passed on this device.
 

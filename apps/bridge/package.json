@@ -4,8 +4,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start:local": "node --import tsx --env-file-if-exists=../../.env index.mjs",
-    "check": "node --check index.mjs",
-    "typecheck": "node --check index.mjs"
+    "start:local": "node --import tsx --env-file-if-exists=../../.env index.ts",
+    "check": "tsc --noEmit",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@ultra-craft/typescript-config": "workspace:*"
   }
 }

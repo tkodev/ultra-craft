@@ -133,6 +133,16 @@ const moduleRemovalReview = z.object({
   ownedAttachmentCount: z.int(),
 })
 
+const profileModuleMembership = z.object({ profileId: z.int(), moduleIds: z.array(z.int()) })
+const profileModuleRemoval = z.object({
+  profileId: z.int(),
+  moduleId: z.int(),
+  scope: z.literal("profile"),
+  allowed: z.boolean(),
+  reason: z.string().nullable(),
+  removedWidgetIds: z.array(z.int()),
+})
+
 const configuredWorkspace = z.object({
   configured: z.literal(true),
   project: projectSchema,
@@ -151,6 +161,17 @@ const configuredWorkspace = z.object({
   modules: modulesSchema,
   appliedModules: modulesSchema,
   moduleRemoval: z.array(moduleRemovalReview).default([]),
+  profileModules: z.array(profileModuleMembership).optional(),
+  appliedProfileModules: z.array(profileModuleMembership).optional(),
+  appliedProfileId: z.int().nullable().optional(),
+  profileModuleRemoval: z.array(profileModuleRemoval).optional(),
+  profileChanges: z.array(z.object({
+    profileId: z.int(),
+    widgetsChanged: z.boolean(),
+    modulesChanged: z.boolean(),
+    bindingsChanged: z.boolean(),
+  })).optional(),
+  profileAutomationConflicts: z.array(z.object({ profileId: z.int(), ruleId: z.int().nullable(), name: z.string(), reason: z.string() })).optional(),
   profileDeletion: z.array(z.object({ id: z.int(), allowed: z.boolean(), reason: z.string().nullable() })),
   automation: workspaceAutomation,
   vivoLocal: localModuleChanges,
@@ -159,7 +180,6 @@ const configuredWorkspace = z.object({
   vivoDeployment: bridgeObject.nullable(),
   assetCleanup: z.looseObject({ pending: z.int() }),
   lastFailure: bridgeObject.nullable(),
-  beszelWidgets: z.array(bridgeObject),
   weather: z.object({
     available: z.boolean(),
     configured: z.boolean().optional(),
@@ -211,3 +231,20 @@ export type Workspace = z.infer<typeof workspaceSchema>
 
 /** The workspace view after configuration has been confirmed. */
 export type ConfiguredWorkspace = Extract<Workspace, { configured: true }>
+
+
+/** Device metadata only; firmware does not expose complete profile configurations. */
+export const profileSyncSchema = z.object({
+  revision: z.string(),
+  deviceRevision: z.string(),
+  checkedAt: z.string(),
+  profiles: z.array(z.object({ id: z.string(), name: z.string() })),
+  activeProfileId: z.string().nullable(),
+  changes: z.array(z.object({
+    id: z.string(),
+    kind: z.enum(["added", "removed", "renamed"]),
+    deviceName: z.string().nullable(),
+    localName: z.string().nullable(),
+  })),
+})
+export type ProfileSync = z.infer<typeof profileSyncSchema>

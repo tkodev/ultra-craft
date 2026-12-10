@@ -1,10 +1,10 @@
 'use client';
-import { useId, useState, type FormEvent } from 'react';
+import { useId, useState, type FormEvent, type ReactNode } from 'react';
 import { CircleDot, Hand, MousePointer2, RotateCcw, RotateCw } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { bridgeApi, type ConfiguredWorkspace, type Module, type WorkspaceAction } from '@ultra-craft/api';
 import { bridgeInvalidations, bridgeQueries, useBridgeMutation } from '@ultra-craft/query';
-import { Badge, Button, Checkbox, Field, Input, Select, cn, cva } from '@ultra-craft/ui';
+import { Heading, Button, Checkbox, Field, Input, Select, cn, cva } from '@ultra-craft/ui';
 import { ActionSequenceEditor } from './action-sequence-editor';
 import { VivoEditor } from './vivo-editor';
 import { configurationCopy as configCopy, editorCopy as copy } from '@/constants/editor';
@@ -14,16 +14,15 @@ const styles = {
   root: cva('min-w-0 space-y-4'),
   workspace: cva('grid min-w-0 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(17.5rem,24rem)]'),
   stage: cva('min-w-0 overflow-hidden rounded-xl border border-border bg-surface'),
-  header: cva('flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-3 sm:px-5'),
-  heading: cva('text-base font-semibold tracking-tight'),
-  stageBody: cva('space-y-4 p-4 sm:p-5'),
-  group: cva('space-y-2'),
+  header: cva('px-4 pb-3 sm:px-5'),
+  stageBody: cva('space-y-4 bg-background bg-[radial-gradient(var(--color-border)_1px,transparent_1px)] bg-size-[16px_16px] p-4 sm:p-5'),
+  group: cva('space-y-2 rounded-lg border border-control bg-background p-3'),
   label: cva('text-sm font-medium text-muted-foreground'),
-  cards: cva('grid grid-cols-1 gap-2 sm:grid-cols-[repeat(auto-fit,minmax(8.75rem,1fr))]'),
-  card: cva('focus-ring flex min-h-20 min-w-0 items-center gap-3 rounded-md border px-3 py-2 text-left motion-safe:transition-colors', {
+  cards: cva('grid grid-cols-2 gap-2 sm:grid-cols-[repeat(auto-fit,minmax(8.75rem,1fr))]'),
+  card: cva('focus-ring flex min-h-20 min-w-0 flex-col items-center justify-center gap-2 rounded-md border px-2 py-2 text-center motion-safe:transition-colors', {
     variants: {
       selected: {
-        true: 'border-control bg-raised text-foreground',
+        true: 'border-primary bg-raised text-foreground',
         false: 'border-border bg-background text-foreground hover:border-control hover:bg-raised',
       },
     },
@@ -38,14 +37,14 @@ const styles = {
   note: cva('text-sm leading-relaxed text-muted-foreground'),
   error: cva('text-sm text-destructive'),
   check: cva('flex min-h-11 items-center gap-2 text-sm'),
-  divider: cva('space-y-4 border-t border-border pt-4'),
+  divider: cva('space-y-4'),
   summary: cva('focus-ring min-h-11 cursor-pointer py-3 text-sm font-medium'),
   details: cva('rounded-lg border border-border bg-surface px-4'),
   detailsBody: cva('space-y-4 pb-4'),
   detailForm: cva('flex flex-wrap items-end gap-3'),
 };
 
-type Props = { view: ConfiguredWorkspace; module: Module; profileId: number; disabled?: boolean };
+type Props = { view: ConfiguredWorkspace; module: Module; profileId: number; disabled?: boolean; toolbar?: ReactNode };
 type Binding = Module['profiles'][number]['bindings'][number];
 type Group = keyof typeof configCopy.bindingGroups;
 
@@ -73,7 +72,7 @@ function bindingValue(binding: Binding, view: ConfiguredWorkspace) {
   return binding.state === 'disabled' ? `${label} · ${state}` : label;
 }
 
-export function ModuleEditor({ view, module, profileId, disabled }: Props) {
+export function ModuleEditor({ view, module, profileId, disabled, toolbar }: Props) {
   // hooks
   const [selected, setSelected] = useState(0);
 
@@ -88,24 +87,22 @@ export function ModuleEditor({ view, module, profileId, disabled }: Props) {
     group.push({ binding, index });
     groups.set(key, group);
   });
-  const kind = configCopy.moduleKinds[module.kind as keyof typeof configCopy.moduleKinds] ?? configCopy.moduleKinds.unsupported;
+  const isVivo = module.kind === 'vivo-cube';
+  const stageHeader = (
+    <Heading className={cn(styles.header())} description={module.name} actions={toolbar}>{isVivo ? configCopy.widgets : configCopy.actions}</Heading>
+  );
 
   // jsx
   return (
     <section aria-label={module.name} className={cn(styles.root())}>
-      {module.kind === 'vivo-cube' ? <VivoEditor view={view} moduleId={module.id} /> : (
+      {isVivo ? <VivoEditor view={view} moduleId={module.id} profileId={profileId} stageHeader={stageHeader} /> : (
         <div className={cn(styles.workspace())}>
-          <section aria-label={configCopy.controls} className={cn(styles.stage())}>
-            <header className={cn(styles.header())}>
-              <h2 className={cn(styles.heading())}>{module.name}</h2>
-              <Badge variant={module.online === true ? 'success' : 'secondary'}>
-                {module.online === false ? configCopy.disconnected : kind}
-              </Badge>
-            </header>
+          <section aria-label={configCopy.actions} className={cn(styles.stage())}>
+            {stageHeader}
             <div className={cn(styles.stageBody())}>
               {groups.size ? Array.from(groups, ([key, entries]) => (
                 <section key={key} className={cn(styles.group())}>
-                  <h3 className={cn(styles.label())}>{configCopy.bindingGroups[key as Group] ?? key}</h3>
+                  <Heading as="h3" variant="plain" className={cn(styles.label())}>{configCopy.bindingGroups[key as Group] ?? key}</Heading>
                   <div className={cn(styles.cards())}>
                     {entries.map(({ binding, index: buttonIndex }) => {
                       const Icon = eventIcons[binding.event as keyof typeof eventIcons] ?? (key === 'tap' ? Hand : CircleDot);
@@ -133,7 +130,7 @@ export function ModuleEditor({ view, module, profileId, disabled }: Props) {
 
           {binding && (
             <aside aria-label={bindingLabel(binding)} className={cn(styles.stage())}>
-              <header className={cn(styles.header())}><h2 className={cn(styles.heading())}>{bindingLabel(binding)}</h2></header>
+              <Heading variant="plain" className={cn(styles.header())}>{bindingLabel(binding)}</Heading>
               <div className={cn(styles.inspectorBody())}>
                 <BindingEditor key={`${index}-${view.revision}`} view={view} module={module} profileId={profileId} binding={binding} disabled={disabled} />
               </div>
@@ -141,10 +138,15 @@ export function ModuleEditor({ view, module, profileId, disabled }: Props) {
           )}
         </div>
       )}
-      <ModuleNameEditor key={view.revision} view={view} module={module} disabled={disabled} />
-      {module.kind !== 'vivo-cube' && <ReplacementReview view={view} module={module} disabled={disabled} />}
     </section>
   );
+}
+
+export function ModuleIdentitySettings({ view, module, disabled }: Pick<Props, 'view' | 'module' | 'disabled'>) {
+  return <>
+    <ModuleNameEditor key={view.revision} view={view} module={module} disabled={disabled} />
+    {module.kind !== 'vivo-cube' && <ReplacementReview view={view} module={module} disabled={disabled} />}
+  </>;
 }
 
 function ModuleNameEditor({ view, module, disabled }: Pick<Props, 'view' | 'module' | 'disabled'>) {
@@ -200,7 +202,7 @@ function BindingEditor({ view, module, profileId, binding, disabled }: Props & {
     {binding.canCreate || binding.canEdit ? <form className={cn(styles.form())} onSubmit={save}><Field label={copy.bindingTarget}>{(control) => <Select {...control} value={target} disabled={busy} onChange={(event) => setTarget(event.target.value)}>{rotation ? <><option value="pc:volume">{operationCopy.macVolume}</option><option value="local:volume">{copy.volume}</option><option value="local:bright">{copy.brightness}</option>{view.knobTargets.targets.map((item) => <option key={text(item.id)} value={text(item.id)}>{text(item.name)}</option>)}</> : view.project.profiles.map((item) => <option key={item.id} value={`profile_${item.id}`}>{item.name}</option>)}</Select>}</Field><Button type="submit" disabled={busy}>{copy.saveBinding}</Button></form> : <p className={cn(styles.note())}>{text(binding.reason, copy.unavailable)}</p>}
     <div className={cn(styles.row())}>{rotation && <Button variant="ghost" disabled={busy} onClick={() => mutation.mutate({ action: 'refresh-knob-targets', extra: {} })}>{copy.readTargets}</Button>}{([['canEnable','enable',copy.enable],['canDisable','disable',copy.disable],['canClear','clear',copy.clear]] as const).map(([capability, operation, label]) => binding[capability] && <Button key={operation} variant="secondary" disabled={busy} onClick={() => mutation.mutate({ action, extra: { operation } })}>{label}</Button>)}</div>
     {sequence?.supported === false && <p className={cn(styles.note())}>{text(sequence.reason, copy.unavailable)}</p>}
-    {sequence?.supported === true && <form className={cn(styles.divider())} onSubmit={(event) => { event.preventDefault(); mutation.mutate({ action: 'module-actions', extra: { operation: 'save', actions: actions.map(({ searches: _searches, ...action }) => action), promptText: prompt, promptEnabled: showPrompt } }); }}><h3>{copy.actions}</h3><Button variant="secondary" disabled={busy} onClick={() => mutation.mutate({ action: 'refresh-scene-actions', extra: {} })}>{copy.refreshActions}</Button><ActionSequenceEditor actions={actions} onChange={setActions} catalog={view.sceneCards.actions} profiles={view.project.profiles} disabled={busy} onRefreshCapabilities={(capabilities) => mutation.mutateAsync({ action: 'refresh-scene-actions', extra: { capabilities } })} /><Field label={copy.prompt}>{(control) => <Input {...control} maxLength={100} value={prompt} disabled={busy} onChange={(event) => setPrompt(event.target.value)} />}</Field><div className={cn(styles.check())}><Checkbox id={promptId} checked={showPrompt} disabled={busy} onCheckedChange={(checked) => setShowPrompt(checked === true)} /><label htmlFor={promptId}>{copy.showPrompt}</label></div><div className={cn(styles.row())}><Button type="submit" disabled={busy}>{copy.save}</Button>{sequence.empty === false && <><Button variant="secondary" disabled={busy || (sequence.enabled !== true && sequence.eligible !== true)} onClick={() => mutation.mutate({ action: 'module-actions', extra: { operation: sequence.enabled ? 'disable' : 'enable' } })}>{sequence.enabled ? copy.disable : copy.enable}</Button><Button variant="secondary" disabled={busy} onClick={() => mutation.mutate({ action: 'module-actions', extra: { operation: 'clear' } })}>{copy.clear}</Button></>}</div></form>}
+    {sequence?.supported === true && <form className={cn(styles.divider())} onSubmit={(event) => { event.preventDefault(); mutation.mutate({ action: 'module-actions', extra: { operation: 'save', actions: actions.map(({ searches: _searches, ...action }) => action), promptText: prompt, promptEnabled: showPrompt } }); }}><Heading as="h3">{copy.actions}</Heading><Button variant="secondary" disabled={busy} onClick={() => mutation.mutate({ action: 'refresh-scene-actions', extra: {} })}>{copy.refreshActions}</Button><ActionSequenceEditor actions={actions} onChange={setActions} catalog={view.sceneCards.actions} profiles={view.project.profiles} disabled={busy} onRefreshCapabilities={(capabilities) => mutation.mutateAsync({ action: 'refresh-scene-actions', extra: { capabilities } })} /><Field label={copy.prompt}>{(control) => <Input {...control} maxLength={100} value={prompt} disabled={busy} onChange={(event) => setPrompt(event.target.value)} />}</Field><div className={cn(styles.check())}><Checkbox id={promptId} checked={showPrompt} disabled={busy} onCheckedChange={(checked) => setShowPrompt(checked === true)} /><label htmlFor={promptId}>{copy.showPrompt}</label></div><div className={cn(styles.row())}><Button type="submit" disabled={busy}>{copy.save}</Button>{sequence.empty === false && <><Button variant="secondary" disabled={busy || (sequence.enabled !== true && sequence.eligible !== true)} onClick={() => mutation.mutate({ action: 'module-actions', extra: { operation: sequence.enabled ? 'disable' : 'enable' } })}>{sequence.enabled ? copy.disable : copy.enable}</Button><Button variant="secondary" disabled={busy} onClick={() => mutation.mutate({ action: 'module-actions', extra: { operation: 'clear' } })}>{copy.clear}</Button></>}</div></form>}
     {mutation.error && <p role="alert" className={cn(styles.error())}>{mutation.error.message}</p>}
   </div>;
 }

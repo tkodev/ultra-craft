@@ -1,0 +1,10 @@
+{
+  "extends": "@ultra-craft/typescript-config/base.json",
+  "compilerOptions": {
+    "allowImportingTsExtensions": true,
+    "allowJs": true
+  },
+  "include": [
+    "index.ts"
+  ]
+}

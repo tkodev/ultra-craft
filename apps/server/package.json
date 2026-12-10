@@ -13,10 +13,11 @@
   },
   "dependencies": {
     "@ultra-craft/auth": "workspace:*",
-    "@ultra-craft/database": "workspace:*",
-    "tsx": "^4.21.0",
     "@ultra-craft/corebar": "workspace:*",
-    "@ultra-craft/metrics": "workspace:*"
+    "@ultra-craft/database": "workspace:*",
+    "@ultra-craft/metrics": "workspace:*",
+    "fastify": "^5.12.8",
+    "tsx": "^4.21.0"
   },
   "devDependencies": {
     "@ultra-craft/typescript-config": "workspace:*"

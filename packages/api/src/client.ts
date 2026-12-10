@@ -3,7 +3,6 @@ import { z } from "zod"
 import {
   appsSchema,
   automationSchema,
-  beszelSystemsSchema,
   configurationPreviewSchema,
   configurationSchema,
   connectionsSchema,
@@ -19,7 +18,7 @@ import {
   storeStatusSchema,
   type PackageKind,
 } from "./schemas"
-import { modulesSchema, workspaceSchema } from "./workspace"
+import { modulesSchema, workspaceSchema, profileSyncSchema } from "./workspace"
 
 /** Transport options for a bridge client. Omit the base URL for same-origin requests. */
 export interface BridgeClientOptions {
@@ -54,6 +53,7 @@ export interface StoreCatalogInput {
 }
 
 type WithRevision = { revision: string }
+type ProfileSyncOptions = { scope?: "library"; deviceRevision?: string }
 type Confirmed = { confirm: true }
 type ProfileId = { id: number }
 type ProfileSelection = { profileId: number }
@@ -77,21 +77,22 @@ interface WorkspaceActions {
   "add-plugin": ProfileSelection & { identifier: string; buttonId: string }
   "plugin-scale": { id: number; scale: number }
   "rename-module": { moduleId: number; name: string }
-  "reorder-modules": { ids: number[] }
-  "remove-module": { moduleId: number; confirm: true }
+  "reorder-modules": ProfileSelection & { ids: number[] }
+  "remove-module": ProfileSelection & { moduleId: number } & Confirmed
+  "include-module": ProfileSelection & { moduleId: number } & Confirmed
   "configure-weather": { confirmLocal: true; isUnitFahrenheit: boolean; apiKey?: string; clearKey?: boolean }
   "refresh-knob-targets": object
   "refresh-scene-actions": { capabilities?: unknown[] }
   "refresh-integrations": object
   "confirm-module-reload": Confirmed
   "confirm-baseline": { baselineHash: string; authorityConfirmed: true }
-  deploy: { authorityConfirmed: true; profileId?: number }
-  "save-profile": object
+  deploy: { authorityConfirmed: true; profileId?: number } & ProfileSyncOptions
+  "save-draft": { profileId: number }
+  "save-profile": ProfileSelection & { authorityConfirmed: true } & ProfileSyncOptions
   restore: { authorityConfirmed: true }
   reset: object
   "add-shortcut-widget": Record<string, unknown>
   "add-host-widget": Record<string, unknown>
-  "add-beszel-widget": Record<string, unknown>
   "configure-host-widget": Record<string, unknown>
   "add-integration-widget": Record<string, unknown>
   "add-scene-card": Record<string, unknown>
@@ -152,7 +153,7 @@ interface StoreActions {
   inspect: Record<string, never>
   register: PackageReference & WithRevision & ({ replace?: false } | { replace: true; confirm: true })
   enable: RuntimeChoice & { textEntry?: boolean; localFiles?: boolean; commands?: boolean; volume?: boolean }
-  "enable-metrics": RuntimeChoice & { source?: "mac" | "beszel"; systemId?: string; temperature?: boolean }
+  "enable-metrics": RuntimeChoice
 }
 
 /** Actions available on the marketplace and local runtimes. */
@@ -175,7 +176,6 @@ export type SettingsAction = keyof SettingsActions
 type ConnectionFields = { url?: string; name?: string; sensor?: string }
 interface ConnectionUpdates {
   truenas: ConnectionFields & { key?: string }
-  beszel: ConnectionFields & { systemId?: string; token?: string }
 }
 
 const sharedContextPath = /^\/api\/(automation|configuration|workspace|settings|store)(?:[/?]|$)/
@@ -259,7 +259,10 @@ export function createBridgeClient({ baseURL = "", fetch: fetchOverride }: Bridg
     workspace: (signal?: AbortSignal) => get("/api/workspace", workspaceSchema, signal),
     modules: (signal?: AbortSignal) => get("/api/workspace/modules", modulesSchema, signal),
     apps: (signal?: AbortSignal) => get("/api/workspace/apps", appsSchema, signal),
-    modulePreparation: (signal?: AbortSignal) => get("/api/workspace/module-preparation", flexibleObject, signal),
+    modulePreparation(profileId?: number, signal?: AbortSignal) {
+      const query = profileId === undefined ? "" : `?${new URLSearchParams({ profileId: String(profileId) })}`
+      return get(`/api/workspace/module-preparation${query}`, flexibleObject, signal)
+    },
     prepareModule: (input: AdvancedWorkspaceInput) => post("/api/workspace/prepare-module", flexibleObject, input),
     openApp: (application: string) => post("/api/workspace/open-app", z.union([
       z.object({ opened: z.literal(true) }),
@@ -287,6 +290,8 @@ export function createBridgeClient({ baseURL = "", fetch: fetchOverride }: Bridg
         body: bytes,
       })
     },
+    renameConfiguration: (input: { id: string; name: string; revision: string }) =>
+      post("/api/configuration/rename", configurationSchema, input),
     activateConfiguration: (input: ConfigurationActivation) =>
       post("/api/configuration/activate", configurationSchema, input),
     exportWorkspace(signal?: AbortSignal) {
@@ -297,6 +302,8 @@ export function createBridgeClient({ baseURL = "", fetch: fetchOverride }: Bridg
         return response.arrayBuffer()
       })
     },
+
+    profileSync: (signal?: AbortSignal) => get("/api/workspace/profile-sync", profileSyncSchema, signal),
 
     automation: (signal?: AbortSignal) => get("/api/automation", automationSchema, signal),
     automationAction<Action extends AutomationAction>(action: Action, input: AutomationActionInput<Action>) {
@@ -320,13 +327,6 @@ export function createBridgeClient({ baseURL = "", fetch: fetchOverride }: Bridg
     connections: (signal?: AbortSignal) => get("/api/connections", connectionsSchema, signal),
     updateConnection<Kind extends keyof ConnectionUpdates>(kind: Kind, input: ConnectionUpdates[Kind]) {
       return post(`/api/connections/${encodeURIComponent(kind)}`, connectionsSchema, input)
-    },
-    loginBeszel: (input: { url: string; name: string; identity: string; password: string }) =>
-      post("/api/connections/beszel/login", connectionsSchema, input),
-    beszelSystems: (signal?: AbortSignal) => get("/api/connections/beszel/systems", beszelSystemsSchema, signal),
-    beszelMetrics(systemId: string, sensor = "", signal?: AbortSignal) {
-      const query = new URLSearchParams({ systemId, sensor })
-      return get(`/api/connections/beszel/metrics?${query}`, flexibleObject, signal)
     },
     metrics: (signal?: AbortSignal) => get("/api/metrics", z.object({ sources: z.array(flexibleObject) }), signal),
   }
