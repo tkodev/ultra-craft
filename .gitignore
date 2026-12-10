@@ -4,3 +4,12 @@ node_modules/
 .env.*
 !.env.example
 artifacts/
+
+.next/
+.turbo/
+*.tsbuildinfo
+
+test-results/
+playwright-report/
+
+/.claude/

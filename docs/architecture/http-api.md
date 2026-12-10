@@ -1,6 +1,14 @@
-# Local HTTP API
+# HTTP API
 
-Implemented in `src/server/index.mjs`. All endpoints are local to the bridge. The server rejects non-loopback Host values and cross-site Fetch Metadata. Connection/native mutation routes and pairing/discovery check a supplied Origin against the local host. No general remote authentication or CORS access is implemented.
+Domain handlers live in [index.mjs](../../apps/server/src/index.mjs). The server
+wraps them with owner authentication, workspace policy, and hardware-operation
+leases. The browser uses the same-origin Next.js proxy. Both local web and Docker
+require sign-in and enforce Host, Origin, and Fetch Metadata checks. See
+[deployment boundaries](monorepo.md#deployment-modes).
+
+This is a domain-route reference, not an exhaustive schema. Current request/response
+contracts live in `packages/api`; auth, runtime and preference routes are composed
+in `apps/server/src/http.ts`.
 
 | Method | Path | Purpose / input |
 | --- | --- | --- |
@@ -47,16 +55,22 @@ Implemented in `src/server/index.mjs`. All endpoints are local to the bridge. Th
 | POST | /api/workspace/add-app | `{revision,profileId,application}` |
 | POST | /api/workspace/remove-widget | `{revision,profileId,id}`; removes placement, preserves module configuration |
 | POST | /api/workspace/reset | `{revision}`; reset local copy to imported baseline, no device write |
-| POST | /api/workspace/deploy | `{revision,authorityConfirmed:true}`; reviewed full profile update |
+| POST | /api/workspace/deploy | `{revision,authorityConfirmed:true,profileId?}`; reviewed full profile update and selected-profile activation |
 | POST | /api/workspace/restore | `{revision,authorityConfirmed:true}`; reapply last successful snapshot |
 
 Legacy native mutation routes return 405. Operations serialize; stale revisions and changed source files block writes. Deployment failure attempts rollback. Inspect `phase`, `dirty`, `lastResult`, `lastFailure`, and `moduleReloadRequired` even after HTTP 200: a recovered failed deployment retains local edits. Interrupted or failed recovery requires explicit restoration.
 
-Connection request bodies are capped at 32,000 bytes; native edit bodies at 10,000. Errors return sanitized JSON. Exact validation and response shape remain in the owning modules and their tests. Bridge API requests must not include secrets in query strings. The vendor app configuration protocol itself requires a sessionToken query; the backend constructs it from a fresh device read and hands it directly to the OS opener without returning or logging it.
+Connection request bodies are capped at 32,000 bytes; native edit bodies at 10,000. Errors return sanitized JSON. Exact validation and response shape remain in the owning modules and their tests. Bridge API requests must not include secrets in query strings. The vendor app configuration protocol itself requires a sessionToken query. The backend constructs a fresh checked URL; local mode uses the OS opener and hosted mode returns it to the authenticated browser. Do not log or persist these URLs.
 
-`/` serves Profiles; `/device` serves connection and pairing; `/marketplace` serves Marketplace (`/store` is a compatibility alias); `/settings` serves Hardware settings; `/experiments` serves the telemetry editor; `/widget?source=truenas` and `/widget?source=beszel&sensor=<key>` serve browser development views. These are not device install endpoints. Static files are explicitly allowlisted; artifacts, environment files, source, and vendor binaries are not served.
+The web routes belong to Next.js: `/` configures the selected profile/module,
+`/profiles` manages native configurations, `/devices` manages connections and
+hardware, `/marketplace` manages packages, `/automations` manages rules, and
+`/settings` manages the application. Provider configuration lives at
+`/providers/[provider]`. Older paths redirect where supported. The domain server
+serves no HTML, JavaScript or CSS; private files and vendor binaries remain private.
 
-There is no firmware-update or LAN-hosting route.
+There is no firmware-update API. Hosted access uses the authenticated Docker
+composition rather than exposing the local hardware service directly.
 
 Device address bodies are capped at 1,000 bytes. Address/check mutations reject foreign origins. Address changes wait until pairing, checking, and catalog work finish. Concurrent checks share one probe.
 
@@ -64,7 +78,7 @@ Device address bodies are capped at 1,000 bytes. Address/check mutations reject 
 
 ## Apps and plugins
 
-`/store` serves the marketplace UI. Store writes have the same origin/body limits as native edits.
+The Next.js marketplace uses these store routes. Store writes have the same origin/body limits as native edits.
 
 | Method | Path | Input / result |
 | --- | --- | --- |
@@ -86,7 +100,7 @@ Poll or refresh status for completion. HTTP success starting a job is not instal
 
 ## CoreBAR and module settings
 
-`/settings` serves supported settings. Same-origin checks and the 10,000-byte body limit apply. Public results omit hardware serials.
+Configuration uses these routes for selected-module hardware controls; Settings uses them for maintenance and shared Weather settings. Same-origin checks and the 10,000-byte body limit apply. Sanitized results omit hardware serials.
 
 | Method | Path | Input / result |
 | --- | --- | --- |
@@ -218,12 +232,30 @@ pushes and rechecks that permission before each request. Nothing starts on deplo
 
 Wired discovery also retains a private, revision-bound five-minute cache. The same
 `prepare-module` endpoint accepts `{revision,operation:"add-discovered-wired",
-identities:[<scan identity>],confirmLocal:true}` for new Knob/Vivo records. It
+identities:[<scan identity>],confirmLocal:true}` for new wired Dot Key, Knob Key, Vivo Cube, Sense Cube and PC Boot records. It
 preserves old modules and saves only locally. `gatewayLocal.pending` blocks normal
 profile deployment until gateway application is resolved. Serial numbers and
-network configuration are never accepted from the browser or returned in review.
+network credentials are never accepted from the browser or returned in review.
+Vivo review exposes only the automatic/custom mode and a custom network name.
 New CAN serials use the uppercase form required by firmware join comparisons.
 
+
+### Module lifecycle
+
+`POST /api/workspace/reorder-modules` takes `{revision,ids}` with every module ID
+exactly once. `remove-module` takes `{revision,moduleId,confirm:true}`. These edit
+the local project, preserve stable IDs, and check current/applied dependencies.
+`moduleRemoval` contains eligibility and reasons. CoreBAR is not a removable module.
+
+`prepare-module` supports `apply-gateway` with
+`{revision,confirm:true,authorityConfirmed:true}`. It replaces the complete wired
+inventory using a sealed snapshot. `recheck-gateway`, `restore-gateway` and
+`verify-gateway` require `{revision,confirm:true,verificationId}`; verification also
+requires `modulesVerified:true`. The response exposes `gatewayDeployment` and
+`gatewayLocal`. Recheck reads status without resending the write. Physical
+confirmation is required after apply or restore. The journal survives restart;
+profile writes remain blocked until it is resolved. This does not enable mesh
+pairing or custom Wi-Fi editing.
 
 ### Vivo display deployment
 

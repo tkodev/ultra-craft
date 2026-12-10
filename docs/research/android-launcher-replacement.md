@@ -184,6 +184,59 @@ The next direction is this native provider before a launcher replacement solely
 for custom telemetry. See [prototype/update instructions](../../tools/beszel-provider/README.md#native-a2ui-prototype-2026-12-09)
 and [release/validation evidence](evidence/lineos-a2ui-prototype.json).
 
+## Docker Beszel bridge direction (2026-12-09)
+
+Historical alternative, superseded by the on-device decision below.
+
+The owner prefers configuring a widget URL in UltraWorkspace, backed by a Docker
+container that bridges Beszel. Desired outcome: no running Mac and no additional
+service installed on CoreBAR. Keep three host tiles, each showing CPU, memory,
+disk or available `corehdd` pool usage, and temperature.
+
+No generic URL-plus-refresh widget setting has been established in the inspected
+LineOS/UltraWorkspace paths. A2UI layouts alone do not fetch data from an arbitrary
+URL. UltraPulse supplies layouts, updates and actions through an Android plugin.
+Its plugin client's local connection refers to CoreBAR, not the Mac.
+
+An alternative may meet the deployment constraints: Docker fetches Beszel and
+pushes native A2UI updates through CoreBAR's existing authenticated network API.
+LineOS 1.0.10 contains `A2UIUpdateDataModelMessage`, accepting an instance ID,
+layout ID and data model. This is static evidence of an update handler, not proof
+that cards can be created or kept working without an Android plugin session.
+The inspected plugin server defaults to loopback port 39001; direct LAN plugin
+registration is not established.
+
+Next proof: create a temporary native card through the existing network protocol,
+update its values without installing a provider, then check Home reload,
+disconnect/reconnect, reboot and restoration. Resolve initial card registration,
+persisted layout, instance addressing and missing-provider behavior. Keep this as
+work in the existing plan, not a new milestone plan.
+
+Fallback: move the existing image-tile publisher into Docker. Image publication
+already works from the Mac, but container packaging and deployment are not done.
+Both push approaches differ from the owner's preferred URL-polling configuration;
+do not describe them as an existing UltraWorkspace URL feature. Defer an Android
+Beszel service while investigating the external bridge.
+
+Current checkpoint: LineOS 1.0.10 and CoreBridge 1.0.5 are installed and verified.
+Wireless ADB now survives reboot after correcting the underlying debugging flag.
+The native three-host layout passed emulator renderer checks only. No Docker
+bridge or native Beszel provider has been deployed. See the
+[active plan](../plan.md) and [hardware record](../operations/hardware-versions.md).
+
+## On-device Beszel provider decision (2026-12-09)
+
+The owner chose an Android service running on CoreBAR, with configuration stored
+on the device. Do not build a Docker bridge. The service should fetch Beszel and
+publish the three native A2UI cards without a running Mac.
+
+Provide an editable Beszel hub address, secure authentication and host/sensor
+selection. Implement a configuration interface and verify how Ultra Craft and
+UltraWorkspace can open or edit it; a URL field in either app is not yet proven
+for this provider. Verify saved settings and card updates across service restart,
+network loss and device reboot. Existing layout tests are not acceptance of the
+provider or configuration flow. The active plan tracks this work.
+
 ## Evidence and references
 
 - [Module protocol and controls](module-controls.md)

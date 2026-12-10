@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1796859301520,
+      "tag": "0000_happy_micromacro",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796859440781,
+      "tag": "0001_green_namora",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796860476498,
+      "tag": "0002_preference_theme_dark",
+      "breakpoints": true
+    }
+  ]
+}

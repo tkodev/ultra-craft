@@ -7,17 +7,28 @@
     "node": ">=24"
   },
   "scripts": {
-    "start": "node --env-file-if-exists=.env src/server/index.mjs",
-    "test": "node --test \"public/**/*.test.mjs\" \"src/**/*.test.mjs\"",
-    "check": "node --check public/app.mjs && node --check src/server/index.mjs",
+    "start": "turbo run start",
+    "test": "turbo run test",
+    "check": "pnpm typecheck && git diff --check",
     "device:inspect": "node scripts/inspect-corebar.mjs",
     "native:preview": "node scripts/preview-native-profiles.mjs",
-    "native:backup": "node scripts/native-backup.mjs"
+    "native:backup": "node scripts/native-backup.mjs",
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "test:backend": "pnpm --filter @ultra-craft/corebar --filter @ultra-craft/metrics --filter @ultra-craft/server test",
+    "test:e2e": "playwright test --config tests/redesign/playwright.config.ts"
   },
   "devDependencies": {
-    "happy-dom": "21.0.4"
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^24.0.0",
+    "tsx": "^4.21.0",
+    "turbo": "2.11.14",
+    "typescript": "5.9.3"
   },
   "dependencies": {
-    "@resvg/resvg-js": "2.6.2"
-  }
+    "@ultra-craft/corebar": "workspace:*",
+    "@ultra-craft/metrics": "workspace:*"
+  },
+  "packageManager": "pnpm@10.28.0"
 }

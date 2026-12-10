@@ -1,0 +1,21 @@
+{
+  "name": "@ultra-craft/corebar",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./native-widget-catalog": "./src/native-widget-catalog.mjs",
+    "./native-shortcuts": "./src/native-shortcuts.mjs",
+    "./native-file": "./src/native-file.mjs",
+    "./native-backup": "./src/native-backup.mjs",
+    "./native-project": "./src/native-project.mjs",
+    "./corebar": "./src/corebar.mjs",
+    "./corebar-session": "./src/corebar-session.mjs",
+    "./app-package": "./src/app-package.mjs",
+    "./corebar-inspection": "./src/corebar-inspection.mjs",
+    "./constants/world-clock": "./src/constants/world-clock.mjs"
+  },
+  "scripts": {
+    "test": "node --test \"src/**/*.test.mjs\""
+  }
+}

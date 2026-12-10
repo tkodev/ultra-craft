@@ -1,4 +1,4 @@
-import { backupNativeProject, restoreNativeBackup, verifyNativeBackup } from '../src/server/native-backup.mjs';
+import { backupNativeProject, restoreNativeBackup, verifyNativeBackup } from '@ultra-craft/corebar/native-backup';
 
 const [command, source, destination, ...extra] = process.argv.slice(2);
 try {

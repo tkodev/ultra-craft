@@ -1,14 +1,10 @@
 # UltraWorkspace research
 
-Research snapshot from 2026-11-05. Product priorities now follow the [replacement plan](../plan.md). Use this page over the [historical log](history/2026-11-05-investigation-log.md), which retains intermediate failures and superseded conclusions.
-
-## Evidence levels
-
-- **Live verified:** directed discovery, TLS handshake, physical pairing, saved-token authentication, heartbeat acknowledgement, native catalog reads, and Zoom/OBS pack downloads.
-- **Static artifact evidence:** profile replacement semantics, fixed built-in card renderers, sensor bindings, plugin declarations, and upload handlers.
-- **Fixture verified:** local source connectors, state handling, native editing/export, and browser DOM interactions.
-- **Vendor claim:** capabilities described on product/support pages but not exercised here.
-- **Open:** third-party APP home-card contract, complete profile read/restore, physical card deployment, official file reopening, and real authenticated telemetry.
+Initial research snapshot from 2026-11-05. It records the desktop and firmware
+investigation, not current implementation status. Later findings live in the linked
+contracts and [launcher replacement research](android-launcher-replacement.md);
+current priorities belong to [the plan](../plan.md). The
+[historical log](history/2026-11-05-investigation-log.md) retains intermediate failures.
 
 ## Artifact findings
 
@@ -24,15 +20,15 @@ The built-in CPU holder subscribes to a global CPU MetricsBus topic. Reusing tha
 
 The recovered plugin Features enum declares CALL, OPEN_ACTIVITY, REPORT_DATA, and EVENT. The inspected PluginServerManager inherits a no-op report listener. This is evidence about that implementation only. It does not prove that the downloadable HomeAssistant APP or every integration path lacks home-card support.
 
-The user reports working native decibel and presence cards and wants the same home experience. Investigation must follow actual APP packages and SenseCube binding before concluding that LineOS cannot support the requested cards. The replacement-home proposal was withdrawn and is out of scope.
+These initial renderer findings do not rule out app-provided cards or the later
+launcher proposal. See [current replacement findings](android-launcher-replacement.md).
 
-## Tools that worked
+## Investigation methods
 
-REA 6.7.0 CLI produced archive, APK, class, method, and Frida evidence. REA MCP was not registered in this session. Headless Android inspection works with the existing IntelliJ Java 21 runtime and the separately checksum-verified JADX provider JAR 0.7.1. Initial missing-provider failures are historical, not current blockers.
-
-Hopper worked when launched through Terminal with Automation permission; direct T3 Apple Events calls were denied. Avoid foreground Terminal/Hopper launches because the user asked to work without interruptions. Ordinary direct JADX dumps supplement REA records and must not be labelled REA Evidence.
-
-Frida successfully attached to the running native macOS UltraWorkSpace app. Passive QtNetwork/QUrl and OpenSSL hooks captured a real plugin CDN request. See [marketplace tracing](marketplace.md) and retained [tools](tools/README.md). No system proxy or trust settings were changed.
+REA CLI and checksum-verified JADX produced static artifact evidence; Frida's
+passive QtNetwork/OpenSSL hooks captured a plugin CDN request. No system proxy or
+trust settings were changed. Reproducible commands and tooling requirements are
+in [analysis helpers](tools/README.md) and [marketplace research](marketplace.md).
 
 ## Retention
 

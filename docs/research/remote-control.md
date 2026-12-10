@@ -1,5 +1,62 @@
 # CoreBAR remote control
 
+## Wireless ADB repair (2026-12-09)
+
+The Wi-Fi switch and Android's underlying debugging setting disagreed. A live
+root-shell capture found `persist.sys.wifi_adb.enabled=1` and TCP port 5555,
+but `settings get global adb_enabled` returned `0`. Persistent USB mode was
+`none`; current USB mode/state were `mtp`.
+
+The device's `/vendor/etc/init/hw/init.sun50iw10p1.usb.rc` starts/restarts `adbd`
+when the Wi-Fi property changes to 1. Android's `/init.usb.configfs.rc` stops that
+same daemon during `sys.usb.config=none` transitions and restarts it for modes
+containing `adb`. The Wi-Fi property need not change when Android stops the daemon,
+so its switch can remain on while the TCP listener is gone. The exact init event
+for each earlier disconnect was not captured, but the conflicting settings and
+restart rules were verified on this device.
+
+Applied one reversible settings change through the authorized root ADB shell:
+
+```sh
+adb -s 192.168.1.173:5555 shell settings put global adb_enabled 1
+```
+
+Android automatically changed persistent/current USB configuration to `adb`.
+Wi-Fi ADB remained enabled. No firmware/init files, authentication settings,
+watchdog, or background helper were changed. The default USB function remains
+**No data transfer**; that setting is separate from debugging. File transfer mode
+alone was not a fix.
+
+Verification passed:
+
+- USB reconfiguration requests for MTP and no data transfer recovered with ADB
+  running. Final configuration was `adb` in both cases; this does not prove MTP
+  file transfer works on this hardware.
+- Explicit client disconnect/reconnect succeeded without touching CoreBAR.
+- A normal reboot returned root ADB automatically after about 48 seconds. Both
+  debugging settings remained 1, the daemon was running, and port 5555 was open.
+- A further 60-second idle check retained the same daemon and working shell.
+- The pre/post reboot homescreen layout and protocol profile/module summaries
+  matched. The existing disconnected-sensor tiles still show zero; no profile
+  deployment or sensor repair was performed.
+
+Keep Wi-Fi ADB and the underlying debugging flag enabled for remote access. The
+user can still disable them. Rolling back `adb_enabled` to 0 can terminate remote
+access and reintroduce the conflict, so retain physical access before doing so.
+Original values and verification captures are private under
+`artifacts/adb-recovery-20261209/`; sanitized evidence is in
+[evidence/wireless-adb-repair.json](evidence/wireless-adb-repair.json).
+
+Separate compatibility follow-up: the existing protocol app-inventory read failed
+both before and after reboot on the updated software. Profile/module reads and
+ADB package-version reads succeeded. This is recorded in the active plan.
+
+Static JADX inspection found no incoming callers to LineOS 1.0.10's unchanged
+`RootAdbUtils` helper and no ADB/USB-configuration control commands in the inspected
+CoreBridge 1.0.5 code/native strings. Its HID writer opens `/dev/hidg0` without
+configuring the gadget. These bounded findings are retained privately under
+`artifacts/adb-daemon-20261209/`; they do not exclude every dynamic runtime path.
+
 Investigated 2026-11-10 against retained LineOS 1.0.9(9) and CoreBridge 1.0.4.4. Remote screen capture, touch input and live mirroring passed on 2026-11-10 after the owner enabled Wi-Fi ADB. Earlier unsuccessful checks below are retained as history. Priorities and owner intervention stay in [the plan](../plan.md).
 
 ## Verified access
@@ -32,7 +89,7 @@ The working native connection is a LAN application protocol:
 4. Acceptance returns state 1 and a token. CoreBridge stores the authorization; the inspected build permits up to ten entries and reuses an existing client's token.
 5. Later connections send action 100 with the saved token. Successful authentication removes the authentication handler and permits application messages.
 
-Ultra Craft already implements and has hardware-verified this flow. Pairing does not enable Android debugging or grant a shell. See [protocol details](../architecture/corebar-protocol.md), [discovery source](../../src/server/corebar.mjs), and [session source](../../src/server/corebar-session.mjs).
+Ultra Craft already implements and has hardware-verified this flow. Pairing does not enable Android debugging or grant a shell. See [protocol details](../architecture/corebar-protocol.md), [discovery source](../../packages/corebar/src/corebar.mjs), and [session source](../../packages/corebar/src/corebar-session.mjs).
 
 CoreBridge's `BusinessProcessor.process` forwards authenticated requests through `MessageBridgeServer` as `TCP_REQUEST`. LineOS handles profile operations separately. On this investigation's fresh check, authentication succeeded but action 30710 timed out. The owner confirmed swipes and Settings still work. This points toward the application forwarding/response path, not failed pairing; the exact fault is unproven.
 

@@ -1,0 +1,11 @@
+{
+  "name": "@ultra-craft/bridge",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start:local": "node --import tsx --env-file-if-exists=../../.env index.mjs",
+    "check": "node --check index.mjs",
+    "typecheck": "node --check index.mjs"
+  }
+}

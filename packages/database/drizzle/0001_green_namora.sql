@@ -1,0 +1,1 @@
+ALTER TABLE "bridge_state" ALTER COLUMN "content" SET DATA TYPE text;

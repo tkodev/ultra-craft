@@ -1,0 +1,35 @@
+{
+  "name": "@ultra-craft/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev --hostname 127.0.0.1 --port 3140",
+    "build": "next build",
+    "start": "next start --hostname 127.0.0.1 --port 3140",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test src/server/*.test.ts"
+  },
+  "dependencies": {
+    "@tanstack/react-query": "5.108.7",
+    "@ultra-craft/api": "workspace:*",
+    "@ultra-craft/query": "workspace:*",
+    "@ultra-craft/ui": "workspace:*",
+    "geist": "^1.4.2",
+    "lucide-react": "^0.577.0",
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-hook-form": "^7.93.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@ultra-craft/typescript-config": "workspace:*",
+    "tailwindcss": "4.3.5",
+    "tsx": "^4.21.0",
+    "typescript": "5.9.3"
+  }
+}

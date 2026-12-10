@@ -1,0 +1,15 @@
+{
+  "name": "@ultra-craft/auth",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "scripts": { "typecheck": "tsc --noEmit" },
+  "dependencies": {
+    "@better-auth/drizzle-adapter": "1.7.30",
+    "@ultra-craft/database": "workspace:*",
+    "better-auth": "1.7.30",
+    "drizzle-orm": "0.45.4"
+  },
+  "devDependencies": { "@ultra-craft/typescript-config": "workspace:*" }
+}

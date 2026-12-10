@@ -1,6 +1,6 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
-import { createBeszelA2uiCard, createBeszelA2uiUpdate } from '../../src/providers/beszel-a2ui.mjs';
+import { createBeszelA2uiCard, createBeszelA2uiUpdate } from '@ultra-craft/metrics/beszel-a2ui';
 
 const directory = resolve(process.argv[2] ?? 'artifacts/beszel-a2ui-prototype');
 const now = Date.parse('2026-12-09T17:00:00Z');

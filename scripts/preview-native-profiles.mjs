@@ -2,8 +2,8 @@ import { writeFile, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { createHash } from 'node:crypto';
-import { previewNativeProfiles } from '../src/server/native-project.mjs';
-import { readClosedNativeFile } from '../src/server/native-file.mjs';
+import { previewNativeProfiles } from '@ultra-craft/corebar/native-project';
+import { readClosedNativeFile } from '@ultra-craft/corebar/native-file';
 
 const [source, output, ...extra] = process.argv.slice(2);
 if (!source || !output || extra.length) {

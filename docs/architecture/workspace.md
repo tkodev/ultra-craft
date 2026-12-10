@@ -1,46 +1,52 @@
-# Architecture
+# Domain services and native workspace
 
-Version 0.1.0 uses Node.js 24 ESM, native HTTP/TLS/UDP/WebSocket/SQLite APIs, and buildless browser JavaScript/CSS. `happy-dom` 21.0.4 is the test-only dependency. There is no frontend build step.
+Ultra Craft uses a Next.js frontend and an authenticated Node backend. Start with
+[the monorepo map](monorepo.md#repository-layout) for process/package boundaries.
+The same hardware and native-project services run in local and Docker deployments.
 
-## Code map
+## Domain code map
 
-| Path | Responsibility |
+| Source path | Responsibility |
 | --- | --- |
-| public/configuration.mjs | Browser import review, export and prior configuration selection |
-| src/server/configuration.mjs | Private upload validation, atomic selection and shared operation guard |
-| public/app.mjs | Routes native workspace and telemetry experiments |
-| public/native-workspace.mjs | Native editing, review, deployment, and recovery UI |
-| public/store.mjs | Catalog, download, installation, plugin templates and Mac runtime controls |
-| public/telemetry.mjs | Retained browser-only telemetry editor |
-| public/profiles.mjs | Internal profile validation, storage, import/export |
-| public/widgets.mjs | Card rendering |
-| public/connections.mjs | Telemetry connection forms |
-| public/device.mjs | CoreBAR address, authentication checks, and pairing controls |
-| public/constants/copy.mjs | UI text |
-| src/server/index.mjs | Local HTTP routes, static allowlist, request boundaries |
-| src/server/config.mjs | Environment validation |
-| src/server/connections.mjs | Private connection persistence and connector lifecycle |
-| src/server/connectors.mjs | TrueNAS stream and Beszel polling |
-| src/shared/metrics.mjs | Normalization, temperature selection, freshness |
-| src/server/corebar.mjs | Directed UDP discovery |
-| src/server/corebar-session.mjs | Pinned TLS transport, frames, pairing/authentication |
-| src/server/corebar-inspection.mjs | Read-only authenticated inventory; used by scripts/inspect-corebar.mjs |
-| src/server/corebar-manager.mjs | Private pairing/address persistence, recent authentication checks, and sanitized catalog reads |
-| src/server/native-project.mjs | Native SQLite working copy, widget edits, and cleaned export |
-| src/server/native-workspace.mjs | Revision checks, immutable snapshots, deployment and rollback |
-| src/server/corebar-profile-refresh.mjs | Legacy incremental PNG upload and homescreen reload |
-| src/server/workspace-owned-assets.mjs | Private deployment image journals, transport path mapping and retained-reference cleanup |
-| src/server/corebar-owned-assets.mjs | Bounded authenticated owned-directory upload, cleanup and restore |
+| [`apps/server/src/index.mjs`](../../apps/server/src/index.mjs) | Domain HTTP routes |
+| [`apps/server/src/config.mjs`](../../apps/server/src/config.mjs) | Hardware and provider environment validation |
+| [`apps/server/src/configuration.mjs`](../../apps/server/src/configuration.mjs) | Private upload validation, atomic selection, and shared operation guard |
+| [`apps/server/src/connections.mjs`](../../apps/server/src/connections.mjs) | Private provider settings and connector lifecycle |
+| [`apps/server/src/connectors.mjs`](../../apps/server/src/connectors.mjs) | TrueNAS stream and Beszel polling |
+| [`apps/server/src/providers/`](../../apps/server/src/providers/) | Beszel sampling and Home Assistant temperature publication |
+| [`apps/server/src/corebar-manager.mjs`](../../apps/server/src/corebar-manager.mjs) | Pairing and address state, authentication checks, and sanitized catalog reads |
+| [`apps/server/src/native-workspace.mjs`](../../apps/server/src/native-workspace.mjs) | Revision checks, snapshots, deployment, and rollback |
+| [`apps/server/src/corebar-profile-refresh.mjs`](../../apps/server/src/corebar-profile-refresh.mjs) | Incremental PNG upload and homescreen reload |
+| [`apps/server/src/workspace-owned-assets.mjs`](../../apps/server/src/workspace-owned-assets.mjs) | Private image journals, transport paths, and reference cleanup |
+| [`apps/server/src/corebar-owned-assets.mjs`](../../apps/server/src/corebar-owned-assets.mjs) | Bounded owned-directory upload, cleanup, and restore |
+| [`packages/corebar/src/corebar.mjs`](../../packages/corebar/src/corebar.mjs) | Directed UDP discovery |
+| [`packages/corebar/src/corebar-session.mjs`](../../packages/corebar/src/corebar-session.mjs) | Pinned TLS transport, frames, pairing, and authentication |
+| [`packages/corebar/src/corebar-inspection.mjs`](../../packages/corebar/src/corebar-inspection.mjs) | Read-only authenticated inventory |
+| [`packages/corebar/src/native-project.mjs`](../../packages/corebar/src/native-project.mjs) | Native SQLite working copy, widget edits, and cleaned export |
+| [`packages/metrics/src/metrics.mjs`](../../packages/metrics/src/metrics.mjs) | Normalization, temperature selection, and freshness |
 
 ## State and boundaries
 
-Browser localStorage stores only internal profiles. The bridge keeps `.env`, saved connection settings, pairing credentials, and native working copies private. See [profile formats](profile-formats.md) and [local operation](../operations/local-development.md).
+`apps/server` composes these services with authentication, ownership checks and a
+Drizzle state adapter. Application state uses local PGlite or hosted PostgreSQL;
+native working copies and large assets remain private files. See
+[storage and recovery](monorepo.md#storage) and [local operation](../operations/local-development.md).
 
-TrueNAS streams into in-memory source state. Beszel is polled on metrics requests, with deduplication and a five-second minimum attempt interval. The HTTP API exposes normalized readings and public configuration only. All deployed browser assets are explicitly allowlisted.
+The browser uses the same-origin Next.js proxy and typed API/query packages. Both
+web modes require sign-in. Private preview images and exports pass through the
+protected API; they do not belong in `apps/web/public`. The retired root frontend,
+static route allowlist and browser-only profile editor are no longer served.
 
-The local server binds to 127.0.0.1, restricts Host/Origin and cross-site requests, disables caching, and sets a same-origin CSP. This is a local bridge, not a LAN-authenticated hosting service. A future device-facing endpoint requires a deliberate serving/authentication design.
+TrueNAS streams into in-memory source state. Beszel metrics reads use deduplicated
+polling. Responses contain sanitized settings/readings, never stored credentials.
+See [telemetry](telemetry.md) for data and freshness rules.
 
-Native SQLite and internal browser profiles are separate editing paths. Native deployment sends full profiles, refreshes the homescreen, selects the default profile, and checks labels on a fresh session. See [HTTP API](http-api.md), [telemetry](telemetry.md), and [device protocol](corebar-protocol.md).
+Native editing preserves the imported `.umpf` schema and unknown records. Saving a
+profile is local. Applying sends the reviewed full profile configuration, reloads
+the homescreen and selects the requested profile without changing the saved default.
+Fresh-session readback and recovery state matter; editor selection alone cannot
+establish the physical screen. See [profile formats](profile-formats.md),
+[HTTP API](http-api.md) and [device protocol](corebar-protocol.md).
 
 ## Package boundary
 

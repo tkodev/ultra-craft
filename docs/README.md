@@ -1,31 +1,32 @@
 # Ultra Craft documentation
 
-Start with [the plan](plan.md). It is the only active roadmap and owns priorities, product decisions, milestone status and completion criteria.
+## Start here
 
-| Location | Purpose |
+| Need | Document |
 | --- | --- |
-| [plan.md](plan.md) | What is next and what counts as done |
-| [operations/](operations/local-development.md) | Running, configuring and recovering Ultra Craft |
-| [architecture/](architecture/workspace.md) | Implemented behavior and recovered protocol contracts |
-| [research/](research/ultraworkspace.md) | Findings, feature gaps and evidence; no separate priorities |
-| [history/](history/mvp-acceptance.md) | Completed MVP scope and acceptance record |
+| Install and understand the project | [Root README](../README.md) |
+| Priorities, milestone status and open work | [Plan](plan.md), the only active roadmap |
+| Coding-agent conventions and safeguards | [AGENTS.md](../AGENTS.md) |
+| Folder/package ownership and backend boundaries | [Monorepo](architecture/monorepo.md), [domain services](architecture/workspace.md) |
+| Run, configure, back up or recover | [Local operation](operations/local-development.md), [Docker](operations/docker.md) |
+| Current UX contract and acceptance evidence | [Experience design](design/experience.md), [verification](design/design-qa.md) |
+| Installed firmware and device evidence | [Hardware versions](operations/hardware-versions.md) |
+| Completed delivery records | [MVP acceptance](history/mvp-acceptance.md), [parity history](history/parity-plan.md) |
 
-## Technical references
+## Protocol and research references
 
-- [Installed hardware versions](operations/hardware-versions.md): verified versions, owner-reported updates and firmware not yet applied.
-- [Android launcher replacement](research/android-launcher-replacement.md): owner intent, hardware findings and a reversible migration approach.
+Research records dated observations, not current completion status; use the plan
+for remaining work. Original evidence and historical logs remain with their sources.
 
-- [CoreBAR protocol](architecture/corebar-protocol.md): discovery, pairing and deployment.
-- [Remote control](research/remote-control.md): Android debugging, USB paths and remaining access blockers.
-- [Desktop deployment](architecture/desktop-deployment.md): serializer, module IDs and assets.
-- [Profile formats](architecture/profile-formats.md): native SQLite and experimental browser JSON.
-- [HTTP API](architecture/http-api.md): local routes.
-- [Telemetry](architecture/telemetry.md): experimental connectors.
-- [Desktop gap audit](research/desktop-parity-gaps.md): static evidence and unverified feature leads.
-- [Native widgets](research/native-widget-contracts.md): editor shapes, sizes, sounds and integration gaps.
-- [Automation](research/automation-contract.md): rule serialization and replacement semantics.
-- [Module controls](research/module-controls.md): ordinary controls and provisioning blockers.
-- [Marketplace](research/marketplace.md): APP/Plugin contracts.
-- [Vendor sources](research/vendor-sources.md) and [retained downloads](../vendor/sanytron/README.md).
-
-Update the existing owning document when scope or behavior changes. Keep new research in research/, completed delivery records in history/, and credentials, user projects and raw device captures in ignored private storage. Historical material is not standing permission to operate devices.
+- [CoreBAR protocol](architecture/corebar-protocol.md): discovery, pairing and transport.
+- [Desktop deployment](architecture/desktop-deployment.md): serialization, module IDs and assets.
+- [Profile formats](architecture/profile-formats.md): native SQLite, preservation and export limits.
+- [HTTP API](architecture/http-api.md): domain routes behind the authenticated backend.
+- [Telemetry](architecture/telemetry.md): connector data and freshness rules.
+- [Remote control](research/remote-control.md): Android debugging and USB findings.
+- [Launcher replacement](research/android-launcher-replacement.md): replacement feasibility and on-device widgets.
+- [Desktop gap audit](research/desktop-parity-gaps.md): dated inventory and feature leads.
+- [Native widgets](research/native-widget-contracts.md), [automation](research/automation-contract.md),
+  [module controls](research/module-controls.md) and [marketplace](research/marketplace.md): recovered contracts.
+- [Initial investigation](research/ultraworkspace.md), [analysis helpers](research/tools/README.md),
+  [vendor sources](research/vendor-sources.md) and [retained downloads](../vendor/sanytron/README.md): methods and provenance.

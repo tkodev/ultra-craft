@@ -1,0 +1,22 @@
+/** Interface copy for action sequence. */
+export const actionSequenceCopy = {
+  action: "Action ",
+  actionType: "Action type",
+  readTheCurrentActionCatalog: "Read the current action catalog before editing this saved action.",
+  chooseAnOption: "Choose an option",
+  playsTheSelectedSoundThis: "Plays the selected sound. This action does not stop an existing sound.",
+  moveEarlier: "Move earlier",
+  moveLater: "Move later",
+  removeAction: "Remove action",
+  addAction: "Add action",
+  macAction: "Mac action",
+  chooseAMacAction: "Choose a Mac action",
+  theAppliedActionRunsThis: "The applied action runs this exact shell command only while Mac commands are enabled.",
+  appCapability: "App capability",
+  chooseACapability: "Choose a capability",
+  yes: "Yes",
+  no: "No",
+  selectTheRequiredValuesAnd: "Select the required values and refresh choices.",
+  searchChoices: "Search choices",
+  refreshParameterChoices: "Refresh parameter choices",
+} as const;

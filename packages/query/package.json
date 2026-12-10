@@ -1,0 +1,24 @@
+{
+  "name": "@ultra-craft/query",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "node --import tsx --test src/*.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@tanstack/react-query": "5.108.7",
+    "@ultra-craft/api": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": "^19.3.1"
+  },
+  "devDependencies": {
+    "@ultra-craft/typescript-config": "workspace:*",
+    "react": "19.3.1"
+  }
+}

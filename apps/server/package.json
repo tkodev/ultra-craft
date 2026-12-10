@@ -1,0 +1,24 @@
+{
+  "name": "@ultra-craft/server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --import tsx --env-file-if-exists=../../.env src/start.ts",
+    "start": "node --import tsx --env-file-if-exists=../../.env src/start.ts",
+    "owner": "node --import tsx --env-file-if-exists=../../.env src/owner.ts",
+    "import:legacy": "node --import tsx --env-file-if-exists=../../.env src/import-legacy.ts",
+    "test": "node --import tsx --test \"src/**/*.test.mjs\" \"src/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@ultra-craft/auth": "workspace:*",
+    "@ultra-craft/database": "workspace:*",
+    "tsx": "^4.21.0",
+    "@ultra-craft/corebar": "workspace:*",
+    "@ultra-craft/metrics": "workspace:*"
+  },
+  "devDependencies": {
+    "@ultra-craft/typescript-config": "workspace:*"
+  }
+}

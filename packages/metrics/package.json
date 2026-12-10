@@ -1,0 +1,18 @@
+{
+  "name": "@ultra-craft/metrics",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./metrics": "./src/metrics.mjs",
+    "./beszel-tile": "./src/beszel-tile.mjs",
+    "./beszel-a2ui": "./src/beszel-a2ui.mjs",
+    "./beszel-card-model": "./src/beszel-card-model.mjs"
+  },
+  "scripts": {
+    "test": "node --test \"src/**/*.test.mjs\""
+  },
+  "dependencies": {
+    "@resvg/resvg-js": "2.6.2"
+  }
+}

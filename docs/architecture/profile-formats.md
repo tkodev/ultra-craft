@@ -1,24 +1,16 @@
 # Profile formats
 
-## Browser development profiles
+## Supported exchange format
 
-`public/profiles.mjs` owns the internal `.ultracraft.json` format. It is not a native .umpf file or a deploy payload.
+The current Profiles screen imports and exports native `.umpf` projects. Application
+settings and credentials use the [shared database](monorepo.md#storage), separately
+from these portable projects.
 
-```json
-{
-  "format": "ultra-craft",
-  "version": 1,
-  "name": "Servers",
-  "widgets": [
-    {"id": "nas", "kind": "truenas", "sourceId": "truenas", "name": "TrueNAS", "sensor": ""},
-    {"id": "stats", "kind": "beszel", "sourceId": "beszel", "name": "Beszel", "sensor": "cpu-sensor"}
-  ]
-}
-```
-
-Profiles have up to eight widgets. Names are nonempty and at most 100 characters. IDs contain letters, numbers, underscore, or hyphen, with length 1–80; widget IDs are unique within a profile. `kind` and `sourceId` each accept truenas/beszel. Sensor keys are at most 200 characters. Validation returns only explicit allowed fields, excluding imported credentials and unknown metadata.
-
-Browser storage key: `ultra-craft.profiles.v1`. Stored profiles additionally have an internal profile ID. Export omits that profile ID. Loading validates 1–50 profiles and unique profile IDs. The editor supports creation, rename, duplicate, deletion, import/export, widget settings, and left/right ordering.
+The retired telemetry prototype used `.ultracraft.json` files and browser key
+`ultra-craft.profiles.v1`. That eight-widget format was never a native deploy payload
+and is not supported by the current editor. Removing the old frontend does not
+clear existing browser storage. Older research/test references describe that
+prototype, not the current five-slot CoreBAR layout.
 
 ## Native .umpf: observed SQLite schema
 
@@ -36,7 +28,7 @@ Desktop Plugin records contain metadata/configuration in json_store and attachme
 
 ## Implemented native editing
 
-Browser configuration import selects a private uploaded source without restart. `NATIVE_PROJECT_FILE` remains the initial fallback; see [configuration operation](../operations/local-development.md#configuration-importexport). Initial import requires a closed file without pending WAL/journal data and publishes a validated private working copy named `artifacts/native-editor-<path-hash>.umpf`. An invalid import leaves no working copy. Edits operate on that copy: create an empty profile, change default, rename profile/widget, and reorder widgets within one profile. Reordering requires the exact existing ID set. Default selection updates the observed preferred field and index transactionally.
+Browser configuration import selects a private uploaded source without restart. `NATIVE_PROJECT_FILE` remains the initial fallback; see [configuration operation](../operations/local-development.md#main-flows). Initial import requires a closed file without pending WAL/journal data and publishes a validated private working copy named `artifacts/native-editor-<path-hash>.umpf`. An invalid import leaves no working copy. Edits operate on that copy: create an empty profile, change default, rename profile/widget, and reorder widgets within one profile. Reordering requires the exact existing ID set. Default selection updates the observed preferred field and index transactionally.
 
 Export preserves unknown records, parameters, attachment data, and module bindings. It clears known host token fields and runs VACUUM so old token bytes are removed. This is targeted token cleanup, not a guarantee that arbitrary third-party plugin data contains no secrets. Inspect any export before sharing it externally.
 

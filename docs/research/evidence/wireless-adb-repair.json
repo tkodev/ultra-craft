@@ -1,0 +1,90 @@
+{
+  "date": "2026-12-09",
+  "device": {
+    "model": "Sanytron CB01",
+    "android": "10",
+    "lineos": {
+      "version": "1.0.10",
+      "code": 10010500
+    },
+    "corebridge": {
+      "version": "1.0.5",
+      "code": 5
+    }
+  },
+  "before": {
+    "global.adb_enabled": "0",
+    "persist.sys.wifi_adb.enabled": "1",
+    "persist.sys.usb.config": "none",
+    "sys.usb.config": "mtp",
+    "service.adb.tcp.port": "5555"
+  },
+  "finding": "Wi-Fi ADB was enabled while Android global adb_enabled was 0. Vendor init starts adbd on Wi-Fi enable; USB init stops the shared daemon during none transitions and starts it for adb-bearing modes.",
+  "causeLimit": "The exact init event behind each historical disconnect was not captured.",
+  "initSources": [
+    "/vendor/etc/init/hw/init.sun50iw10p1.usb.rc",
+    "/init.usb.configfs.rc"
+  ],
+  "appliedCommand": "settings put global adb_enabled 1",
+  "usbAndClientChecks": [
+    {
+      "transition": "mtp",
+      "adb_enabled": "1",
+      "wifi_adb": "1",
+      "persistent_usb": "adb",
+      "usb_config": "adb",
+      "usb_state": "adb",
+      "daemon": "running",
+      "tcp_port": "5555"
+    },
+    {
+      "transition": "no data transfer",
+      "adb_enabled": "1",
+      "wifi_adb": "1",
+      "persistent_usb": "adb",
+      "usb_config": "adb",
+      "usb_state": "adb",
+      "daemon": "running",
+      "tcp_port": "5555"
+    },
+    {
+      "transition": "explicit disconnect/reconnect",
+      "adb_enabled": "1",
+      "wifi_adb": "1",
+      "persistent_usb": "adb",
+      "usb_config": "adb",
+      "usb_state": "adb",
+      "daemon": "running",
+      "tcp_port": "5555"
+    }
+  ],
+  "usbCheckLimit": "MTP and no-data reconfiguration requests both ended with adb configuration. MTP file transfer was not verified.",
+  "reboot": {
+    "boot_complete": "1",
+    "adb_enabled": "1",
+    "wifi_adb": "1",
+    "persistent_usb": "adb",
+    "usb_config": "adb",
+    "daemon": "running",
+    "tcp_port": "5555",
+    "uptime": "46.00 53.25",
+    "waitSeconds": 47.6
+  },
+  "idle": {
+    "durationSeconds": 61.83,
+    "successfulChecks": 7,
+    "sameDaemon": true
+  },
+  "preservation": {
+    "homescreenLayoutMatched": true,
+    "profileAndModuleSummariesMatched": true,
+    "bothConnectedModulesOnline": true,
+    "noProfileDeployment": true,
+    "noFirmwareOrInitFileChanges": true,
+    "noAuthenticationChanges": true,
+    "noWatchdogOrHelperInstalled": true
+  },
+  "followUp": "App-inventory inspection failed before and after reboot on updated firmware; profile/module reads and ADB package reads succeeded.",
+  "privateCaptureDirectory": "artifacts/adb-recovery-20261209/",
+  "rollback": "settings put global adb_enabled 0 (can terminate remote ADB; retain physical access)"
+}

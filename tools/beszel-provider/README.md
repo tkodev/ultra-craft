@@ -2,11 +2,18 @@
 
 ## Native A2UI prototype (2026-12-09)
 
-`src/providers/beszel-a2ui.mjs` now builds native card layouts based on UltraPulse's
-contract: one 261-pixel card for each host with a two-by-two CPU, memory, storage
-and temperature grid. It emits initial `A2UIItem` definitions and full data-model
-updates addressed to the host's render instance. `corehdd` preference and stale,
-missing and paused handling share the current image tile's data model.
+**Current direction:** run the Android Beszel provider and store its configuration
+on CoreBAR. Expose an editable hub URL, authentication and host/sensor selection.
+No Docker container or Mac runtime should be needed for ongoing updates. The
+provider and configuration interface still need implementation. See the
+[decision](../../docs/research/android-launcher-replacement.md#on-device-beszel-provider-decision-2026-12-09).
+
+The A2UI renderer builds native card layouts based on UltraPulse's contract.
+Each host gets a 261-pixel card with a two-by-two CPU, memory, storage, and
+temperature grid. The renderer sends initial `A2UIItem` definitions and full
+data-model updates to each host's render instance. The image tile and A2UI use
+the same `corehdd` preference and handling for stale, missing, and paused values.
+[A2UI renderer](../../packages/metrics/src/beszel-a2ui.mjs).
 
 The prototype was executed in a local Android emulator using the actual renderer
 from the official LineOS 1.0.10 APK. All three cards rendered without errors;
@@ -83,13 +90,14 @@ An invalid reported pool value shows unavailable rather than substituting anothe
 Regulus and Sirius report this pool; Arcturus does not. The field contract is
 [Beszel’s system types](https://github.com/henrygd/beszel/blob/main/internal/entities/system/system.go).
 
-`src/providers/beszel-tile.mjs` renders an opaque PNG in a stock `PC_CONTROL`
-card with `output:0`, so tapping it performs no action. Live images refresh every
-30 seconds using unique filenames to bypass Glide's memory cache. The dedicated
+The tile renderer creates an opaque PNG in a stock `PC_CONTROL` card with
+`output:0`, so tapping it performs no action. Live images refresh every 30 seconds
+using unique filenames to bypass Glide's memory cache. The dedicated
 owned directory retains current/previous frames. Updates preserve every profile
 and module field, change only combined tile icon paths, then reload Home.
 They do not select a profile. The private workspace journal records intent before
-uploading; an unconfirmed write stops sharing and requires normal Restore.
+uploading. An unconfirmed write stops sharing and requires normal Restore.
+[Tile renderer](../../packages/metrics/src/beszel-tile.mjs).
 
 Each tile has its own system and explicit temperature sensor. Missing or stale
 values show dashes. A source failure shows UNAVAILABLE. Stop publishes PAUSED and
@@ -105,9 +113,10 @@ not live readings or Beszel credentials.
 
 The earlier native composition remains a fallback: CPU, memory and storage cards,
 plus a temperature entity supplied through the existing Home Assistant integration.
-`src/providers/beszel-native-sampler.mjs` checks identity and observation age.
+The native sampler checks identity and observation age.
 The native request contains only a metric type, so same-type legacy tiles share
 one source. The combined image renderer is independent of that limitation.
+[Native sampler](../../apps/server/src/providers/beszel-native-sampler.mjs).
 
 ## Static evidence
 
@@ -140,8 +149,8 @@ would change a working integration and is not part of this implementation.
 
 ## Legacy four-tile setup
 
-Sign in to Beszel at `/experiments` and choose a system. Add native CPU, memory
-and storage widgets to a profile and apply it. In Marketplace → Your library,
+Configure Beszel at `/providers/beszel` and choose a system. Add native CPU, memory
+and storage widgets to a profile and apply it. In Settings → Metrics Source,
 choose Beszel, load its systems, select the system and explicitly enable sharing.
 The Mac metrics helper is not needed for this source.
 
@@ -151,7 +160,7 @@ sensor key, an entity ID in `sensor.ultra_craft_*`, and a unique ownership marke
 Keep it mode 600 and out of exports/git. The running Arcturus setup uses the CPU
 package sensor. No household device services are called.
 
-When configured, Marketplace offers a separate temperature checkbox. The publisher
+When configured, Metrics Source offers a separate temperature checkbox. The publisher
 checks ownership before every write, uses actual °C values, and marks missing or
 stale readings unavailable. Stop drains pending work and marks its entity
 unavailable. Repeated stop/close calls do not overwrite a new runtime's reading.

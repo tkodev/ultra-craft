@@ -1,8 +1,31 @@
 # Module lifecycle and device controls
 
-Research, 2026-11-08. This is evidence for [M10 in the plan](../plan.md), not another roadmap. No discovery, pairing, property write, gateway write, reboot or firmware request was sent during this pass.
+Research, 2026-11-08. This is evidence for [historical M10](../history/parity-plan.md), not another roadmap. No discovery, pairing, property write, gateway write, reboot or firmware request was sent during this pass.
 
 The installed UltraWorkspace 1.0.1 binary (release bundle 1.0.1.0) was inspected using the arm64 section of `artifacts/parity/desktop-assembly.txt`. SHA-256: `ea6b297b39b3c627e3a6aa8100b60a0f657eb5bed65d1d2bd54812541bc6babd`. This is ordinary assembly/source inspection, not new REA Evidence output. LineOS source below is retained locally under `/tmp/ultra-craft-research/decompiled-lineos`, with the earlier display and action decompilations under `m4-screensaver-decompiled` and `parity-auto-decompiled`.
+
+## Current module workflow, 2026-12-10
+
+Configuration now exposes wired discovery/add, persistent module order, guarded
+removal and a separate gateway apply/recovery workflow. See the
+[API contract](../architecture/http-api.md#module-lifecycle) and
+[experience design](../design/experience.md#configuration-and-preview). Historical
+limitations below describe the state at their recorded dates.
+
+Multiple Vivo endpoints are supported by the inspected protocol: each has its own
+serial, CAN address, processor state and upload/cache target. Retained LineOS
+`ModuleSupervisor.java` creates a product per endpoint, and `QLinkVivoCube.java`
+keeps Wi-Fi/resource state per instance. Evidence is under the ignored
+`artifacts/m10-recovery-audit/source/` tree. Hardware evidence covers one cube;
+simultaneous multiple-cube operation has not been physically verified.
+
+`QLinkVivoCube.java` lines 94–126 and 243–264 use explicit `extraConfig.netConfig`
+when both credentials are present. Otherwise, when CoreBAR hotspot settings are
+available, they supply the fallback credentials over CAN. Wi-Fi serves display
+transfers; ordinary controls use the module connector. A full gateway apply can
+reinitialize retained cubes and reconcile their network settings too. The UI
+shows this behavior and preserves imported custom credentials without exposing a
+password editor. Gateway registration does not verify installed display assets.
 
 ## Rename: implemented locally
 
@@ -10,7 +33,7 @@ The installed UltraWorkspace 1.0.1 binary (release bundle 1.0.1.0) was inspected
 
 `ProjectDbModuleBean::populateColumns` reads offset `0xc0` at `0x1000eeb28` and writes JSON key `name` at `0x1000eeba4`. The serializer also contains `gatewayType`, `productId`, `sn`, `netId`, `workMode` and `extraConfig`; these are separate fields. Native profile deployment serializes module `productId`, `serialNo` (from `sn`) and per-profile `config`, without the local module name.
 
-`renameNativeModule(path, {moduleId, name})` in `src/server/native-module-lifecycle.mjs` changes only the selected module's `columns.name`. It preserves row ID, serial number, network ID, product ID, gateway type, configuration, bindings, attachments and other records. A known native identity is required. Names are trimmed, limited to 100 characters and cannot contain control characters; the length limit is Ultra Craft policy. The return value is `{moduleId, name}`. The workspace should wrap it in its existing revision check, backup and local-edit transaction flow. No hardware deployment is needed to rename this project label.
+`renameNativeModule(path, {moduleId, name})` in `apps/server/src/native-module-lifecycle.mjs` changes only the selected module's `columns.name`. It preserves row ID, serial number, network ID, product ID, gateway type, configuration, bindings, attachments and other records. A known native identity is required. Names are trimmed, limited to 100 characters and cannot contain control characters; the length limit is Ultra Craft policy. The return value is `{moduleId, name}`. The workspace should wrap it in its existing revision check, backup and local-edit transaction flow. No hardware deployment is needed to rename this project label.
 
 Fixture checks prove that the generated profile payload is unchanged and that widget references, automation records, unknown fields and attachments survive. They do not establish a new device-side rename feature.
 

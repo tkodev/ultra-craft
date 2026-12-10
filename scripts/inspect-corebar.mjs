@@ -1,7 +1,7 @@
 import { readFile, mkdir, open, rm } from 'node:fs/promises';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { inspectCorebar } from '../src/server/corebar-inspection.mjs';
+import { inspectCorebar } from '@ultra-craft/corebar/corebar-inspection';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const args = process.argv.slice(2);

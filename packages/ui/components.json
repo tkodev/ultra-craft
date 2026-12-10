@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema.json",
+  "style": "radix-vega",
+  "rsc": true,
+  "tsx": true,
+  "tailwind": {
+    "config": "",
+    "css": "src/themes/theme.css",
+    "baseColor": "neutral",
+    "cssVariables": true
+  },
+  "iconLibrary": "lucide",
+  "aliases": {
+    "components": "@ultra-craft/ui/components",
+    "utils": "@ultra-craft/ui/utils/theme",
+    "ui": "@ultra-craft/ui/components/atoms",
+    "lib": "@ultra-craft/ui/utils",
+    "hooks": "@ultra-craft/ui/hooks"
+  }
+}
