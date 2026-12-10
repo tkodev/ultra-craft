@@ -242,16 +242,16 @@ const ProfilesScreen = forwardRef<ProfilesScreenRef, ProfilesScreenProps>((props
           }}>{restoreMutation.isPending ? reviewCopy.busy : reviewCopy.restore}</Button></div>
         </Panel>}
         <section aria-labelledby="profile-library-title" className={cn(styles.library())}>
-          <Heading id="profile-library-title" badge={workspace.dirty && <Badge variant="warning">{copy.dirty}</Badge>} actions={<>
+          <Heading id="profile-library-title" subtitle={copy.manageProfiles} badge={workspace.dirty && <Badge variant="warning">{copy.dirty}</Badge>} actions={<>
             <Button variant="ghost" disabled={busy} onClick={() => { void syncProfiles('from'); }}><ArrowDownToLine aria-hidden="true" />{syncIntent === 'from' && syncQuery.isFetching ? copy.checkingDevice : copy.syncFrom}</Button>
             <Button ref={syncTrigger} disabled={busy || !selected || !editingAllowed} onClick={() => { void syncProfiles('to'); }}><ArrowUpFromLine aria-hidden="true" />{copy.syncTo}</Button>
-          </>}>{copy.library}</Heading>
+          </>}>{copy.title}</Heading>
           {syncIntent === 'from' && syncQuery.error && <p role="alert" className={cn(styles.error())}>{message(syncQuery.error)}</p>}
           {observed && <p role="status" className={cn(styles.summary())}>
             {Number.isFinite(observationTime) && copy.checked(deviceTime.format(observationTime))}
             {observed.activeProfileId === null && <> {copy.activeUnknown}</>}
           </p>}
-          <TilePicker headingAs="h3" headingId="profile-picker-title" label={copy.title}
+          <TilePicker headingAs="h3" headingId="profile-picker-title" label={copy.library}
             footer={profiles.length === 0 && <p className={cn(styles.summary())}>{copy.emptyProfiles}</p>}
           >
             {profiles.map((profile) => <ProfileCard key={profile.id} profile={profile} view={workspace} observed={observed}

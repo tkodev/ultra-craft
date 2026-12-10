@@ -16,7 +16,7 @@ export const copy = {
   corebar: 'CoreBAR', moduleNavigation: 'Module selection', moduleSaved: 'Saved configuration',
   loading: 'Loading workspace…', failed: 'Workspace unavailable', retry: 'Try again',
   empty: 'Start with your current configuration', emptyHelp: 'Import a .umpf configuration to preserve your profiles, widgets and module bindings.',
-  manageProfiles: 'Manage profiles', screen: 'CoreBAR layout', dimensions: '1424 × 280',
+  screen: 'CoreBAR layout', dimensions: '1424 × 280',
   diagram: 'Placement diagram · not a rendered screen',
   slots: 'slots', add: 'Add widget', emptySlot: 'Empty slot', selectWidget: 'Select a widget to edit its content.',
   content: 'Content', appearance: 'Appearance', action: 'Action', displayName: 'Display name',

@@ -32,7 +32,7 @@ test('downloads binary configuration and requires a reviewed import before local
     return route.fallback();
   });
   await page.goto('/profiles');
-  await expect(page.getByRole('heading', { name: 'Profile library' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Library', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Import configuration', exact: true })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Export configuration', exact: true })).toHaveCount(0);
 
