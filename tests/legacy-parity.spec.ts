@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { type ConfiguredWorkspace } from '../../packages/api/src/index';
+import { type ConfiguredWorkspace } from '../packages/api/src/index';
 import { initialRevision, mockBridge } from './bridge-fixture';
 
 async function readWorkspace(page: Page) {

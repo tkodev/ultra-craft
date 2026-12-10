@@ -11,7 +11,7 @@ export const navigation = [
 /** Shared copy for the initial redesign surfaces. */
 export const copy = {
   brand: 'Ultra Craft', unchecked: 'Unchecked', local: 'Local workspace', hosted: 'Hosted workspace', skip: 'Skip to workspace', navigation: 'Main navigation',
-  profile: 'Editing profile', device: 'Selected device', noProfile: 'No profile', noDevice: 'No device configured',
+  profile: 'Current profile', device: 'Selected device', noProfile: 'No profile', noDevice: 'No device configured',
   saved: 'No pending changes', draft: 'Changes not applied', review: 'Review',
   configure: 'Configure', configureHelp: 'Select a module, then the item you want to change.',
   corebar: 'CoreBAR', moduleNavigation: 'Module selection', moduleSaved: 'Saved configuration',

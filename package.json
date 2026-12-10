@@ -17,7 +17,7 @@
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
     "test:backend": "pnpm --filter @ultra-craft/corebar --filter @ultra-craft/metrics --filter @ultra-craft/server test",
-    "test:e2e": "playwright test --config tests/redesign/playwright.config.ts"
+    "test:e2e": "playwright test --config tests/playwright.config.ts"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",

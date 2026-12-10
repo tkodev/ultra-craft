@@ -5,7 +5,7 @@ import { deploymentFailure, initialRevision, mockBridge, staleRevisionMessage } 
 async function capture(page: Page, name: string) {
   await page.addStyleTag({ content: 'nextjs-portal { visibility: hidden; }' });
   await page.screenshot({
-    path: fileURLToPath(new URL(`../../artifacts/redesign-qa/${name}.png`, import.meta.url)),
+    path: fileURLToPath(new URL(`../artifacts/redesign-qa/${name}.png`, import.meta.url)),
     fullPage: true,
     animations: 'disabled',
   });
@@ -15,7 +15,7 @@ test('switches editor profiles through the URL without sending a device command'
   const bridge = await mockBridge(page);
 
   await page.goto('/');
-  const profile = page.getByRole('combobox', { name: 'Editing profile' });
+  const profile = page.getByRole('combobox', { name: 'Current profile' });
   await expect(profile).toHaveValue('1');
   await expect(page.getByRole('button', { name: /Studio clock/ })).toBeVisible();
   await capture(page, 'configure-desktop');
@@ -128,7 +128,7 @@ test('keeps Configure and Profiles within the mobile viewport', async ({ page })
       viewport: document.documentElement.clientWidth,
     }));
     expect(dimensions.content).toBeLessThanOrEqual(dimensions.viewport);
-    const profileWidth = await page.getByRole('combobox', { name: 'Editing profile' }).evaluate((element) => element.getBoundingClientRect().width);
+    const profileWidth = await page.getByRole('combobox', { name: 'Current profile' }).evaluate((element) => element.getBoundingClientRect().width);
     expect(profileWidth).toBeGreaterThan(180);
 
     if (path === '/profiles') await expect(page.getByText('Sample configuration')).toBeVisible();
@@ -269,7 +269,7 @@ test('opens focused widget settings from the mobile canvas and restores focus on
   expect(bounds?.x).toBeGreaterThanOrEqual(0);
   expect((bounds?.x ?? 0) + (bounds?.width ?? 0)).toBeLessThanOrEqual(375);
   await page.addStyleTag({ content: 'nextjs-portal { visibility: hidden; }' });
-  await page.screenshot({ path: fileURLToPath(new URL('../../artifacts/redesign-qa/widget-inspector-mobile.png', import.meta.url)), animations: 'disabled' });
+  await page.screenshot({ path: fileURLToPath(new URL('../artifacts/redesign-qa/widget-inspector-mobile.png', import.meta.url)), animations: 'disabled' });
   await dialog.getByRole('button', { name: 'Close widget settings' }).click();
   await expect(dialog).toBeHidden();
   await expect(tile).toBeFocused();

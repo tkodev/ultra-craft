@@ -23,7 +23,7 @@ Profiles then selects the configuration to work on. Configuration is the single
 home for module setup; there is no separate Modules page. Profiles can still be
 edited while the device is offline.
 
-The shared header shows device context, the labeled **Editing profile** selector,
+The shared header shows device context, the labeled **Current profile** selector,
 draft status and **Review**. Profile selection changes what the editor shows.
 Keep the selected profile, default profile and profile observed on CoreBAR distinct.
 Connection status reflects a recent check. A saved pairing identifies the device
@@ -76,7 +76,7 @@ Keep previews flat, with device output at its original aspect ratio. Use the
 
 **Review** names the device, summarizes changes and offers two actions. **Save**
 keeps the configuration locally. **Save and apply** deploys the full configuration
-and opens the editing profile, including when the draft is unchanged. Applying
+and opens the current profile, including when the draft is unchanged. Applying
 preserves the default profile.
 
 Imported baseline confirmation, draft reset and device restoration have separate

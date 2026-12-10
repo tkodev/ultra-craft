@@ -7,7 +7,7 @@ import { bridgeApi, type ConfiguredWorkspace, type Module } from '@ultra-craft/a
 import { bridgeInvalidations, bridgeQueries, useBridgeMutation } from '@ultra-craft/query';
 import { Badge, Button, Checkbox, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogTitle, cn, cva } from '@ultra-craft/ui';
 import { moduleCopy as copy } from '@/constants/modules';
-import { record, records, text } from '@/utils/records';
+import { record, text } from '@/utils/records';
 import { ModuleDiscovery } from './module-discovery';
 import { ConfirmOperation } from './secondary-controls';
 
@@ -31,16 +31,13 @@ export function ModuleManager({ view, selected, disabled, onRemoved, children }:
   // hooks
   const [adding, setAdding] = useState(false);
   const [checkedRevision, setCheckedRevision] = useState('');
-  const [removing, setRemoving] = useState<{ module: Module; revision: string } | null>(null);
+  const [removing, setRemoving] = useState<Module | null>(null);
   const connections = useQuery({ ...bridgeQueries.modules(), enabled: false });
   const reorder = useBridgeMutation((ids: number[]) => bridgeApi.workspaceAction('reorder-modules', { revision: view.revision, ids }), bridgeInvalidations.workspace);
-  const remove = useBridgeMutation((target: NonNullable<typeof removing>) => bridgeApi.workspaceAction('remove-module', { revision: target.revision, moduleId: target.module.id, confirm: true }), bridgeInvalidations.workspace);
 
   // render vars
-  const busy = disabled || reorder.isPending || remove.isPending;
+  const busy = disabled || reorder.isPending;
   const index = view.modules.modules.findIndex((item) => item.id === selected?.id);
-  const eligibility = records(view.moduleRemoval).find((item) => item.moduleId === removing?.module.id);
-  const stale = Boolean(removing && removing.revision !== view.revision);
   const observed = checkedRevision === view.revision ? connections.data?.modules.find((item) => item.id === selected?.id) : undefined;
   const connection = record(selected?.connection);
   const status = observed?.online === true ? copy.online : observed?.online === false ? copy.offline : copy.unknown;
@@ -72,7 +69,7 @@ export function ModuleManager({ view, selected, disabled, onRemoved, children }:
         <div className={cn(styles.actions())}>
           <Button variant="ghost" size="icon" aria-label={copy.earlier} disabled={busy || index <= 0} onClick={() => move(-1)}><ArrowLeft /></Button>
           <Button variant="ghost" size="icon" aria-label={copy.later} disabled={busy || index < 0 || index >= view.modules.modules.length - 1} onClick={() => move(1)}><ArrowRight /></Button>
-          <Button variant="ghost" disabled={busy} onClick={() => { remove.reset(); setRemoving({ module: selected, revision: view.revision }); }}><Trash2 className={cn(styles.icon())} />{copy.remove}</Button>
+          <Button variant="ghost" disabled={busy} onClick={() => setRemoving(selected)}><Trash2 className={cn(styles.icon())} />{copy.remove}</Button>
         </div>
       </div>
       <details className={cn(styles.panel())} open={selected.kind === 'vivo-cube'}>
@@ -92,14 +89,41 @@ export function ModuleManager({ view, selected, disabled, onRemoved, children }:
     {(connections.error || reorder.error) && <p role="alert" className={cn(styles.error())}>{(connections.error ?? reorder.error)?.message}</p>}
     <GatewayChanges view={view} />
     <Dialog open={adding} onOpenChange={setAdding}><DialogContent><DialogTitle>{copy.add}</DialogTitle><DialogDescription>{copy.addHelp}</DialogDescription><ModuleDiscovery view={view} embedded /><DialogFooter><DialogClose asChild><Button variant="ghost">{copy.cancel}</Button></DialogClose></DialogFooter></DialogContent></Dialog>
-    <Dialog open={Boolean(removing)} onOpenChange={(open) => { if (!open && !remove.isPending) setRemoving(null); }}><DialogContent>
-      <DialogTitle>{copy.removeTitle(removing?.module.name ?? '')}</DialogTitle><DialogDescription>{copy.removeHelp}</DialogDescription>
-      {eligibility?.allowed !== true && <p className={cn(styles.note())}>{text(eligibility?.reason, copy.dependencies)}</p>}
-      {stale && <p role="alert" className={cn(styles.error())}>{copy.changed}</p>}
-      {remove.error && <p role="alert" className={cn(styles.error())}>{remove.error.message}</p>}
-      <DialogFooter><DialogClose asChild><Button variant="ghost" disabled={remove.isPending}>{copy.cancel}</Button></DialogClose><Button variant="destructive" disabled={busy || stale || eligibility?.allowed !== true} onClick={() => { if (removing) remove.mutate(removing, { onSuccess: () => { setRemoving(null); onRemoved(); } }); }}>{copy.remove}</Button></DialogFooter>
-    </DialogContent></Dialog>
+    {removing && <RemoveModuleDialog module={removing} onClose={() => setRemoving(null)} onRemoved={() => { setRemoving(null); onRemoved(); }} />}
   </section>;
+}
+
+function RemoveModuleDialog({ module, onClose, onRemoved }: { module: Module; onClose: () => void; onRemoved: () => void }) {
+  // hooks
+  const query = useQuery({ ...bridgeQueries.workspace(), staleTime: 0, refetchOnMount: 'always' });
+  const remove = useBridgeMutation((revision: string) => bridgeApi.workspaceAction('remove-module', { revision, moduleId: module.id, confirm: true }), bridgeInvalidations.workspace);
+
+  // render vars
+  const view = query.data?.configured ? query.data : null;
+  const eligibility = view?.moduleRemoval.find((item) => item.moduleId === module.id);
+  const reason = query.error ? copy.removalReadFailed
+    : !view ? copy.removalUnavailable
+    : view.phase !== 'ready' || view.automation.phase !== 'ready' ? copy.removalRecovery
+    : view.sourceChanged ? copy.removalSourceChanged
+    : !eligibility ? copy.removalUnavailable
+    : !eligibility.allowed ? eligibility.reason ?? copy.dependencies
+    : null;
+  const busy = query.isFetching || query.isPending || remove.isPending;
+
+  // jsx
+  return <Dialog open onOpenChange={(open) => { if (!open && !remove.isPending) onClose(); }}><DialogContent>
+    <DialogTitle>{copy.removeTitle(module.name)}</DialogTitle>
+    <DialogDescription>{copy.removeHelp}</DialogDescription>
+    {query.isFetching || query.isPending
+      ? <p role="status" className={cn(styles.note())}>{copy.checkingRemoval}</p>
+      : reason && <p role="alert" className={cn(styles.note())}>{reason}</p>}
+    {remove.error && <p role="alert" className={cn(styles.error())}>{remove.error.message}</p>}
+    <DialogFooter>
+      <DialogClose asChild><Button variant="ghost" disabled={remove.isPending}>{copy.cancel}</Button></DialogClose>
+      <Button variant="secondary" disabled={busy} onClick={() => { void query.refetch(); }}><RefreshCw aria-hidden="true" />{copy.refreshRemoval}</Button>
+      <Button variant="destructive" disabled={busy || Boolean(reason)} onClick={() => { if (view && !busy && !reason) remove.mutate(view.revision, { onSuccess: onRemoved }); }}>{remove.isPending ? copy.removing : copy.remove}</Button>
+    </DialogFooter>
+  </DialogContent></Dialog>;
 }
 
 function GatewayChanges({ view }: { view: ConfiguredWorkspace }) {

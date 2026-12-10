@@ -70,6 +70,44 @@ test('shows dependency blocks and confirms module removal across profiles', asyn
   expect(writes).toEqual([{ revision: initialRevision, moduleId: 10, confirm: true }]);
 });
 
+test('refreshes cached removal checks when opening the dialog and submits the reviewed revision', async ({ page }) => {
+  const blocked = { moduleId: 10, scope: 'project', profileIds: [], ownedAttachmentCount: 0, allowed: false, reason: 'Old dependency check' };
+  const state = await setup(page, { moduleRemoval: [blocked] });
+  await page.getByRole('navigation', { name: 'Module selection' }).getByRole('button', { name: /Left Vivo/ }).click();
+  state.set({ ...state.get(), revision: 'fresh-removal-review', moduleRemoval: [{ ...blocked, allowed: true, reason: null }] });
+  const writes: unknown[] = [];
+  await page.route('**/api/workspace/remove-module', (route) => {
+    writes.push(route.request().postDataJSON());
+    return route.fulfill({ json: state.get() });
+  });
+  await page.getByRole('button', { name: 'Remove module', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Remove Left Vivo?' });
+  await expect(dialog.getByRole('button', { name: 'Remove module', exact: true })).toBeEnabled();
+  await expect(dialog.getByText('Old dependency check')).toHaveCount(0);
+  await dialog.getByRole('button', { name: 'Remove module', exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+  expect(writes).toEqual([{ revision: 'fresh-removal-review', moduleId: 10, confirm: true }]);
+});
+
+test('explains a failed removal check and lets the user retry without issuing a removal', async ({ page }) => {
+  const state = await setup(page, { moduleRemoval: [
+    { moduleId: 10, scope: 'project', profileIds: [], ownedAttachmentCount: 0, allowed: true, reason: null },
+  ] });
+  await page.getByRole('navigation', { name: 'Module selection' }).getByRole('button', { name: /Left Vivo/ }).click();
+  let fail = true;
+  await page.route('**/api/workspace', (route) => fail
+    ? route.fulfill({ status: 503, json: { error: 'Temporary fixture failure' } })
+    : route.fulfill({ json: state.get() }));
+  await page.getByRole('button', { name: 'Remove module', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Remove Left Vivo?' });
+  await expect(dialog.getByRole('alert')).toContainText('Could not check module dependencies');
+  await expect(dialog.getByRole('button', { name: 'Remove module', exact: true })).toBeDisabled();
+  fail = false;
+  await dialog.getByRole('button', { name: 'Check again' }).click();
+  await expect(dialog.getByRole('button', { name: 'Remove module', exact: true })).toBeEnabled();
+  expect(state.bridge.writes).toEqual([]);
+});
+
 test('explains automatic and imported Vivo networks and checks per-module connection status', async ({ page }) => {
   await setup(page);
   await page.route('**/api/workspace/modules', (route) => route.fulfill({ json: { ...inventory, modules: inventory.modules.map((module) => ({ ...module, online: module.id === 10 })) } }));

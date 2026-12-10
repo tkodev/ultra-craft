@@ -11,7 +11,7 @@ Application code lives in `apps/` and reusable libraries live in `packages/`.
 | --- | --- |
 | `apps/` | Processes and client entry points; see package map below |
 | `packages/` | Reusable workspace libraries; see package map below |
-| `tests/redesign/` | Current Playwright browser fixtures, including retained legacy coverage |
+| `tests/` | Current Playwright browser fixtures, including retained legacy coverage |
 | `scripts/` | Operator/developer commands and macOS helper source; may access real hardware |
 | `tools/` | Separate Android-settings helper and Beszel Android rendering experiments |
 | `docker/` | Container entrypoint; root Dockerfile/Compose build and connect services |

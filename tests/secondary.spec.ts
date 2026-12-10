@@ -1,6 +1,6 @@
 import { expect, test, type Page, type Route } from '@playwright/test';
 import { resolve } from 'node:path';
-import { automationSchema, connectionsSchema, settingsSchema, storeCatalogSchema, storeStatusSchema, type ConfiguredWorkspace } from '../../packages/api/src/index';
+import { automationSchema, connectionsSchema, settingsSchema, storeCatalogSchema, storeStatusSchema, type ConfiguredWorkspace } from '../packages/api/src/index';
 import { mockBridge } from './bridge-fixture';
 
 const automationBase = {

@@ -5,7 +5,7 @@ import {
   workspaceSchema,
   type ConfiguredWorkspace,
   type Profile,
-} from '../../packages/api/src/index';
+} from '../packages/api/src/index';
 
 export const initialRevision = 'fixture-workspace-revision';
 export const staleRevisionMessage = 'Project changed. Refresh before editing';

@@ -6,7 +6,7 @@ const chrome = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 
 export default defineConfig({
   testDir: '.',
-  outputDir: fileURLToPath(new URL('../../artifacts/redesign-qa/playwright/', import.meta.url)),
+  outputDir: fileURLToPath(new URL('../artifacts/redesign-qa/playwright/', import.meta.url)),
   reporter: 'list',
   use: {
     baseURL: process.env.REDESIGN_BASE_URL ?? 'http://127.0.0.1:16140',
