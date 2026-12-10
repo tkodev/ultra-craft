@@ -25,8 +25,8 @@ const styles = {
   grid: cva('grid gap-3 sm:grid-cols-2 xl:grid-cols-3'),
   card: cva('grid min-w-0 content-start gap-3 p-4'),
   package: cva('grid min-w-0 grid-rows-[auto_1fr_auto] gap-3 p-4'),
-  packageTop: cva('flex min-w-0 items-start gap-3'),
-  packageIntro: cva('flex-1'),
+  packageTitle: cva('flex min-w-0 items-center gap-3'),
+  packageName: cva('min-w-0 wrap-break-word'),
   packageDescription: cva('line-clamp-3 wrap-break-word text-sm text-muted-foreground'),
   packageActions: cva('flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3'),
   packageBadges: cva('flex flex-wrap items-center gap-1.5'),
@@ -34,7 +34,7 @@ const styles = {
   iconImage: cva('size-full object-contain'),
   icon: cva('size-5 shrink-0'),
   spinning: cva('motion-safe:animate-spin'),
-  row: cva('grid min-w-0 gap-3 border-t border-border py-3'),
+  row: cva('grid min-w-0 gap-3 border-t border-border py-3 [header+&]:border-t-0'),
   inline: cva('flex flex-wrap items-center gap-2'),
   split: cva('flex flex-wrap items-center justify-between gap-3'),
   toolbar: cva('flex min-w-0 flex-wrap items-end justify-between gap-3'),
@@ -131,15 +131,15 @@ function Discover({ status }: { status?: StoreStatus }) {
           const hasDetails = item.description || item.changeLog || item.previews.length > 0;
           return (
             <Panel key={item.id} className={cn(styles.package())}>
-              <div className={cn(styles.packageTop())}>
-                <div className={cn(styles.iconTile())}>
+              <Heading variant="card" inset={false} size="item" titleClassName={cn(styles.packageTitle())}
+                subtitle={[item.versionName, item.author].filter(Boolean).join(' · ')}>
+                <span className={cn(styles.iconTile())}>
                   {item.icon
                     ? <Image unoptimized src={item.icon} alt="" width={44} height={44} className={cn(styles.iconImage())} />
                     : <Icon aria-hidden="true" className={cn(styles.icon())} />}
-                </div>
-                <Heading variant="card" inset={false} size="item" className={cn(styles.packageIntro())} titleClassName={cn(styles.name())}
-                  subtitle={[item.versionName, item.author].filter(Boolean).join(' · ')}>{item.name}</Heading>
-              </div>
+                </span>
+                <span className={cn(styles.packageName())}>{item.name}</span>
+              </Heading>
               <div className={cn(styles.detailContent())}>
                 {item.description && <p className={cn(styles.packageDescription())}>{item.description}</p>}
                 {(saved || registered || item.official) && <div className={cn(styles.packageBadges())}>

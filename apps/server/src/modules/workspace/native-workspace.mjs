@@ -1,7 +1,7 @@
 import {profileLabels,profileSyncReview,profileListConflicts} from './profile-sync.mjs';
 import {stageSelectedProfile,profileChanges} from './profile-snapshot.mjs';
 import {profileGateway,planProfileDevices,verifyProfileDisplayBaseline,sendProfileGateway,sendProfileDisplay} from './profile-device-sync.mjs';
-import {nativeProfileModuleMembership,setNativeProfileModuleIncluded,nativeProfileModuleRemovalReviews,nativeProfileModuleIncluded,nativeProfileModuleOrders,reorderNativeProfileModules,filterProfileBindings} from '../hardware/profile-module-scope.mjs';
+import {nativeProfileModuleMembership,removeNativeProfileModule,nativeProfileModuleRemovalReviews,nativeProfileModuleIncluded,filterProfileBindings} from '../hardware/profile-module-scope.mjs';
 import {nativePreviewAsset} from './native-preview.mjs';
 import {stageVivoDeployment,vivoDeploymentPayload} from '../vivo/native-vivo-deployment.mjs';
 import {uploadVivoArchive,verifyVivoArchiveCache} from '../vivo/corebar-vivo-upload.mjs';
@@ -18,13 +18,13 @@ import {profilesAllowMacVolume} from '../host-actions/host-volume.mjs';
 import {addNativeShortcutWidget} from './native-shortcut-widget.mjs';
 import {hostActionsFromProfiles,uniqueHostActions} from './native-host-actions.mjs';
 import {nativeModuleActions,editNativeModuleActions} from '../hardware/native-module-actions.mjs';
-import {setNativeProfilePresentation} from './native-profile-presentation.mjs';
+import {setNativeProfilePresentation,showNativeProfileNames} from './native-profile-presentation.mjs';
 import {openAppConfiguration,validAppPackage} from '../marketplace/app-configuration.mjs';
 import { writeFile, mkdir, rename, unlink } from 'node:fs/promises';
 import { join } from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
-import { createNativeProject, summarizeNativeProject, previewNativeProfiles, nativeProjectIdentity, nativeAppReferences } from '@ultra-craft/corebar/native-project';
+import { createNativeProject, summarizeNativeProject, previewNativeProfiles, nativeProjectIdentity, nativeAppReferences, renameNativeWidget } from '@ultra-craft/corebar/native-project';
 import { backupNativeProject, verifyNativeBackup } from '@ultra-craft/corebar/native-backup';
 import { readClosedNativeFile } from '@ultra-craft/corebar/native-file';
 import {registerNativePlugin,listNativePlugins,addNativePluginButton,setNativePluginScale,buildNativeWidgetAssets,listNativePluginShortcuts,setNativePluginShortcut,listNativePluginGroups,addNativePluginGroup} from './native-plugin.mjs';
@@ -72,6 +72,7 @@ const gatewayApplyReason='Gateway deployment is required before applying profile
 const gatewayRecoveryReason='Check or restore the pending gateway deployment before continuing.';
 const gatewayProfilesRecoveryReason='The profile write could not be confirmed. Restore the previous gateway and profiles.';
 const gatewayOperations=new Set(['apply-gateway','restore-gateway','recheck-gateway','verify-gateway']);
+export const deferredModuleStatus={profiles:[],modules:[],deferred:true};
 
 export function createNativeWorkspace({ source, workingCopy, directory, device, openUrl, browserAppConfiguration=false, ownedAssetsTransport, vivoTransport={upload:uploadVivoArchive,verify:verifyVivoArchiveCache}, vivoWait=wait, gatewayWait=wait, discoveryWait=wait, stateStore=fileStateStore }) {
   const project = createNativeProject(source, workingCopy);
@@ -193,13 +194,14 @@ export function createNativeWorkspace({ source, workingCopy, directory, device, 
   }
   async function review() {
     const current = await readClosedNativeFile(await project.path());
-    const request = previewNativeProfiles(workingCopy).request;
-    const applied = previewNativeProfiles(fileFor(state.applied)).request;
+    const profileEdits = path => previewNativeProfiles(path).request.data.map(({showName,...profile})=>profile);
+    const request = profileEdits(workingCopy);
+    const applied = profileEdits(fileFor(state.applied));
     const modules=moduleSettings(workingCopy),appliedModules=moduleSettings(fileFor(state.applied));
     const gatewayLocal=gatewayLocalChanges(modules,appliedModules),vivoLocal=vivoLocalChanges(gatewayLocal);
     const profileModules=nativeProfileModuleMembership(workingCopy),appliedProfileModules=nativeProfileModuleMembership(fileFor(state.applied));
     const membership=profiles=>profiles.map(({profileId,moduleIds})=>({profileId,moduleIds:[...moduleIds].sort((a,b)=>a-b)})).sort((a,b)=>a.profileId-b.profileId);
-    const membershipDirty=!isDeepStrictEqual(membership(profileModules),membership(appliedProfileModules))||!isDeepStrictEqual(nativeProfileModuleOrders(workingCopy),nativeProfileModuleOrders(fileFor(state.applied)));
+    const membershipDirty=!isDeepStrictEqual(membership(profileModules),membership(appliedProfileModules));
     const moduleMetadataDirty=!isDeepStrictEqual(moduleMetadata(modules),state.savedModuleMetadata??moduleMetadata(appliedModules));
     let automationStatus;try{const a=await automation.review();automationStatus={phase:a.phase,dirty:a.dirty,authorityConfirmed:a.authorityConfirmed};}catch{automationStatus={phase:'unavailable',dirty:false,authorityConfirmed:false};}
     const appliedIds=new Set(summarizeNativeProject(fileFor(state.applied)).profiles.map(p=>p.id)),profileDeletion=[];
@@ -358,17 +360,19 @@ export function createNativeWorkspace({ source, workingCopy, directory, device, 
     let candidate = state.applied;
     if (!restoring) {
       candidate = `snapshot-${randomUUID()}`;
-      if(scoped&&!librarySync){
-        const staging=`${workingCopy}.${randomUUID()}.profile-stage`;
-        try{
+      const staging=`${workingCopy}.${randomUUID()}.profile-stage`;
+      try{
+        if(scoped&&!librarySync){
           const staged=await stageSelectedProfile(workingCopy,fileFor(state.applied),selectedProfileId,staging);
           if(staged.sourceRevision!==input.revision)throw Error('Project changed while preparing deployment');
-          await backupNativeProject(staging,snapshotPath(candidate));
-        }finally{await unlink(staging).catch(()=>{});}
-      }else{
-        const snapshot = await backupNativeProject(workingCopy, snapshotPath(candidate));
-        if(snapshot.sha256!==input.revision)throw Error('Project changed while preparing deployment');
-      }
+        }else{
+          const bytes=await readClosedNativeFile(workingCopy);
+          if(hash(bytes)!==input.revision)throw Error('Project changed while preparing deployment');
+          await writeFile(staging,bytes,{mode:0o600,flag:'wx'});
+        }
+        showNativeProfileNames(staging);
+        await backupNativeProject(staging,snapshotPath(candidate));
+      }finally{await unlink(staging).catch(()=>{});}
     }
     const stagedRequest = previewNativeProfiles(fileFor(candidate)).request;
     const priorDisplayId=restoring?state.recoveryProfileId:syncReview?.activeProfileId;
@@ -776,10 +780,9 @@ export function createNativeWorkspace({ source, workingCopy, directory, device, 
         const cache=moduleDiscoveryCache,age=cache?Date.now()-cache.fetchedAt:-1;
         if(!cache||cache.revision!==input.revision||age<0||age>=300000)throw Error('Scan connected modules again before adding them');
         if(!Array.isArray(input.identities)||!input.identities.length||input.identities.length>16||new Set(input.identities).size!==input.identities.length)throw Error('Choose discovered modules to add');
-        const known=new Set(nativeModuleIdentities(workingCopy).map(module=>module.serialNo.toLowerCase()));
         const discoveries=input.identities.map(identity=>{
           const matches=cache.discoveries.filter(event=>hash(event.data.serialNumber).slice(0,12)===identity);
-          if(matches.length!==1||known.has(matches[0].data.serialNumber))throw Error('Choose an unconfigured module from the latest scan');
+          if(matches.length!==1)throw Error('Choose a module from the latest scan');
           return matches[0];
         });
         await verifyNativeBackup(snapshotPath(state.applied));
@@ -817,14 +820,21 @@ export function createNativeWorkspace({ source, workingCopy, directory, device, 
       }
       return prepareNativeModuleChange(workingCopy,input);
     }); },
-    async modules() { return exclusive(async()=>{
+    async modules() {
+      if(busy)return deferredModuleStatus;
+      await ensure();
+      if(busy||state.phase!=='ready')return deferredModuleStatus;
       const identities=nativeModuleIdentities(workingCopy);const settings=moduleSettings(workingCopy);
+      if(!identities.length)return settings;
       const serialNo=nativeProjectIdentity(fileFor('baseline'));
-      try{const states=await device.withSession(async session=>(await session.request(30730,identities.map(m=>m.serialNo))).data,{serialNo});
-        if(!Array.isArray(states))throw new Error('Invalid inventory');
-        return {...settings,modules:settings.modules.map(m=>({...m,online:states.find(s=>s.serialNo===identities.find(i=>i.id===m.id)?.serialNo)?.online??null}))};
+      try{const response=await device.readModuleStatus(identities.map(module=>module.serialNo),{serialNo});
+        if(response===null)return deferredModuleStatus;
+        if(response?.code!==200||!Array.isArray(response.data)||response.data.some(item=>typeof item?.serialNo!=='string'||typeof item.online!=='boolean'))throw new Error('Invalid module status');
+        const states=new Map(response.data.map(item=>[item.serialNo.toLowerCase(),item.online]));
+        const serials=new Map(identities.map(item=>[item.id,item.serialNo?.toLowerCase()]));
+        return {...settings,modules:settings.modules.map(module=>({...module,online:states.get(serials.get(module.id))??false}))};
       }catch{return {...settings,modules:settings.modules.map(m=>({...m,online:null})),error:'Module connection status unavailable'};}
-    }); },
+    },
     async refreshKnobTargets(input){return exclusive(async()=>{await assertEditable();if(input?.revision!==(await review()).revision)throw Error('Project changed. Refresh before editing');await loadKnobTargets();return review();});},
     async plugins() { if(!source)return []; return exclusive(()=>listNativePlugins(workingCopy)); },
     async importPlugin(bytes, revision, replace=false) { return exclusive(async()=>{
@@ -894,6 +904,22 @@ export function createNativeWorkspace({ source, workingCopy, directory, device, 
         case 'add-host-widget': addNativeHostWidget(workingCopy,input); break;
         case 'configure-host-widget': configureNativeHostWidget(workingCopy,input); break;
         case 'plugin-shortcut': setNativePluginShortcut(workingCopy,input.id,input.keys,input.buttonId); break;
+        case 'configure-plugin-widget': {
+          const {id,name,scale,shortcuts=[]}=input;
+          if(!Array.isArray(shortcuts)||shortcuts.length>50)throw Error('Invalid widget shortcuts');
+          const original=await readClosedNativeFile(workingCopy),temporary=`${workingCopy}.${randomUUID()}.widget`;
+          if(hash(original)!==view.revision)throw Error('Project changed. Refresh before editing');
+          try {
+            await writeFile(temporary,original,{mode:0o600,flag:'wx'});
+            if(name!==undefined)renameNativeWidget(temporary,id,name);
+            if(scale!==undefined)setNativePluginScale(temporary,id,scale);
+            for(const {buttonId,keys} of shortcuts)setNativePluginShortcut(temporary,id,keys,buttonId);
+            await readClosedNativeFile(temporary);
+            if(hash(await readClosedNativeFile(workingCopy))!==view.revision)throw Error('Project changed. Refresh before editing');
+            await rename(temporary,workingCopy);
+          } finally { await unlink(temporary).catch(()=>{}); }
+          break;
+        }
         case 'add-plugin-group': addNativePluginGroup(workingCopy,input); break;
         case 'sense-profile': setSenseCubeProfile(workingCopy,input); break;
         case 'add-scene-card': addNativeSceneCard(workingCopy,input,currentSceneActionCatalog()?.apps,currentSceneActionCatalog()?.capabilities); break;
@@ -902,17 +928,12 @@ export function createNativeWorkspace({ source, workingCopy, directory, device, 
         case 'knob-binding': editKnobKey(workingCopy,input,currentKnobTargetCatalog()?.targets); break;
         case 'remove-plugin': if(input.confirm!==true)throw new Error('Confirm plugin removal');removeNativePlugin(workingCopy,input.identifier);break;
         case 'rename-module': renameNativeModule(workingCopy,input); break;
-        case 'reorder-modules': if(input.profileId!==undefined)reorderNativeProfileModules(workingCopy,input);else reorderNativeModules(workingCopy,input);break;
-        case 'include-module': {
-          await backupWorkingCopy();
-          setNativeProfileModuleIncluded(workingCopy,{...input,included:true});
-          break;
-        }
+        case 'reorder-modules': reorderNativeModules(workingCopy,input);break;
         case 'remove-module': {
           if(input.profileId!==undefined){
             await backupWorkingCopy();
             if(hash(await readClosedNativeFile(workingCopy))!==view.revision)throw Error('Project changed. Refresh before editing');
-            setNativeProfileModuleIncluded(workingCopy,{...input,included:false});
+            removeNativeProfileModule(workingCopy,input);
             break;
           }
           if(input.confirm!==true)throw Error('Confirm project-wide module removal');

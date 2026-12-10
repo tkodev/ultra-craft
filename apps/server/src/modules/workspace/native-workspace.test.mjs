@@ -19,12 +19,14 @@ async function fixture(t) {
   db.close();
   const hardware = { profiles:[{id:'profile_1',name:'Original'}], writes:[], failWrites:0, failRefresh:0, sessions:0, visible:[],
     apps:[{application:'com.ultrabar.calculator',appName:'Calculator',icon:'http://192.0.2.1:8080/widget/icon?id=com.ultrabar.calculator',allowProfile:true,sessionToken:'must-not-leak'}] };
-  const device = { async withSession(task, identity) {
+  const device = { async readModuleStatus(serials, identity) {
+    return this.withSession(session=>session.request(30730,serials),identity);
+  }, async withSession(task, identity) {
     assert.equal(identity.serialNo,'fixture-device'); hardware.sessions++;
     return task({ async request(act,data) {
       if(act===30710)return {data:hardware.profiles.map(p=>({value:p.id,label:p.name}))};
       if(act===1000)return {data:hardware.apps};
-      if(act===30730)return {data:data.map(serialNo=>({serialNo,online:hardware.moduleOnline!==false}))};
+      if(act===30730)return {code:200,data:data.map(serialNo=>({serialNo,online:hardware.moduleOnline!==false}))};
       if(act===1002)return {act,code:200,data:hardware.integrationCatalog?.[data]??[]};
       if(act===1300){if(hardware.failIntegrationStatus)throw Error('Status unavailable');return {act,code:200,data:hardware.integrationStates??[]};}
       if(act===30750)return {code:200,data:hardware.capabilityActions??[]};
@@ -69,6 +71,19 @@ test('standalone USB shortcut edits remain local until reviewed deployment',asyn
  view=await workspace.edit('plugin-shortcut',{revision:view.revision,id,keys:[225,4]});view=await workspace.deploy({revision:view.revision,authorityConfirmed:true});
  assert.deepEqual(hardware.visible[0].widget[1].param,{output:5,keys:[225,4]});assert.equal(view.dirty,false);
  view=await workspace.edit('remove-widget',{revision:view.revision,id,profileId:1});view=await workspace.deploy({revision:view.revision,authorityConfirmed:true});assert.equal(hardware.visible[0].widget.length,1);
+});
+
+test('one plugin widget update saves its name, scale and shortcut together',async t=>{
+ const {workspace,hardware}=await fixture(t);let view=await workspace.review();
+ view=await workspace.edit('add-shortcut-widget',{revision:view.revision,profileId:1,name:'Spotlight',keys:[227,44]});
+ const id=view.pluginShortcuts.widgets[0].id,revision=view.revision;
+ const update={revision,id,name:'Notes',scale:72,shortcuts:[{keys:[225,4]}]};
+ await assert.rejects(workspace.edit('configure-plugin-widget',{...update,shortcuts:[{keys:[]}]}),/Choose one to six/);
+ assert.equal((await workspace.review()).revision,revision);
+ view=await workspace.edit('configure-plugin-widget',update);
+ const widget=view.project.profiles[0].widgets.find(item=>item.id===id);
+ assert.equal(widget.name,'Notes');assert.equal(widget.iconScale,72);
+ assert.deepEqual(view.pluginShortcuts.widgets[0].keys,[225,4]);assert.deepEqual(hardware.writes,[]);
 });
 
 test('Knob integration targets refresh explicitly, block stale deployment and retain applied provider dependencies',async t=>{
@@ -400,12 +415,16 @@ test('scene app actions refresh choices explicitly, expire and recheck availabil
  const restarted=createNativeWorkspace(options);assert.equal((await restarted.review()).sceneCards.appsLoaded,false);assert.equal((await restarted.review()).sceneCards.widgets[0].editable,false);
 });
 
-test('profile visibility stays local until deployment and rollback restores its previous value',async t=>{
+test('deployment enables profile names and rollback preserves the previously applied visibility',async t=>{
  const {workspace,hardware}=await fixture(t);let view=await confirm(workspace);
- view=await workspace.edit('profile-presentation',{revision:view.revision,id:1,showName:true});
- assert.equal(view.project.profiles[0].showName,true);assert.equal(view.appliedProject.profiles[0].showName,false);assert.equal(hardware.writes.length,0);
- hardware.failWrites=1;view=await workspace.deploy({revision:view.revision,authorityConfirmed:true});assert.equal(view.dirty,true);assert.equal(hardware.profiles[0].showName,false);
- view=await workspace.deploy({revision:view.revision,authorityConfirmed:true});assert.equal(view.dirty,false);assert.equal(hardware.visible[0].showName,true);
+ assert.equal(view.project.profiles[0].showName,false);assert.equal(hardware.writes.length,0);
+ await assert.rejects(workspace.edit('profile-presentation',{revision:view.revision,id:1,showName:false}),/Invalid profile presentation/);
+ hardware.failWrites=1;
+ view=await workspace.deploy({revision:view.revision,authorityConfirmed:true});
+ assert.ok(view.lastFailure);assert.equal(hardware.profiles[0].showName,false);
+ view=await workspace.deploy({revision:view.revision,authorityConfirmed:true});
+ assert.equal(view.dirty,false);assert.equal(hardware.visible[0].showName,true);
+ assert.equal(view.appliedProject.profiles[0].showName,true);
 });
 
 test('module sequences require fresh app eligibility and online modules, and preserve recovery notices',async t=>{

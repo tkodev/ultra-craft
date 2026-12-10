@@ -4,10 +4,9 @@ import {summarizeNativeProject} from '@ultra-craft/corebar/native-project';
 import {validateIconPng} from './native-assets.mjs';
 
 const object=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
-export function setNativeProfilePresentation(path,{id,showName,iconPng,clearIcon}={}) {
-  if(!Number.isSafeInteger(id)||id<=0||showName!==undefined&&typeof showName!=='boolean'
-    ||clearIcon!==undefined&&typeof clearIcon!=='boolean'||clearIcon&&iconPng!==undefined
-    ||showName===undefined&&iconPng===undefined&&clearIcon!==true)throw Error('Invalid profile presentation');
+export function setNativeProfilePresentation(path,{id,iconPng,clearIcon}={}) {
+  if(!Number.isSafeInteger(id)||id<=0||clearIcon!==undefined&&typeof clearIcon!=='boolean'
+    ||clearIcon&&iconPng!==undefined||iconPng===undefined&&clearIcon!==true)throw Error('Invalid profile presentation');
   let bytes;
   if(iconPng!==undefined){
     if(typeof iconPng!=='string'||iconPng.length>700000||!iconPng.length||!/^[A-Za-z0-9+/]+={0,2}$/.test(iconPng))throw Error('Invalid PNG icon');
@@ -19,7 +18,6 @@ export function setNativeProfilePresentation(path,{id,showName,iconPng,clearIcon
     if(!row)throw Error('Unknown native profile');
     const columns=JSON.parse(row.columns),data=JSON.parse(row.data);
     if(!object(columns)||!object(data)||data.ultraCraft!==undefined&&!object(data.ultraCraft))throw Error('Unsupported profile presentation');
-    if(showName!==undefined)columns.showName=showName;
     if(bytes){
       const sha256=createHash('sha256').update(bytes).digest('hex'),name=`image/profile-${id}-${sha256}.png`;
       const rows=db.prepare("SELECT owner_id FROM file_store WHERE owner_id=? AND file_name='profile_icon'").all(id);
@@ -34,6 +32,20 @@ export function setNativeProfilePresentation(path,{id,showName,iconPng,clearIcon
     db.prepare("UPDATE json_store SET columns=?,data=? WHERE type='profile' AND id=?").run(JSON.stringify(columns),JSON.stringify(data),id);
     db.exec('COMMIT');
   }catch(error){db.exec('ROLLBACK');throw error;}}finally{db.close();}
+}
+
+export function showNativeProfileNames(path) {
+  const db = new DatabaseSync(path);
+  try {
+    db.exec('PRAGMA trusted_schema=OFF; BEGIN IMMEDIATE');
+    const update = db.prepare("UPDATE json_store SET columns=? WHERE type='profile' AND id=?");
+    for (const row of db.prepare("SELECT id,columns FROM json_store WHERE type='profile'").all()) {
+      const columns = JSON.parse(row.columns);
+      if (!object(columns)) throw Error('Unsupported profile presentation');
+      if (columns.showName !== true) update.run(JSON.stringify({...columns,showName:true}),row.id);
+    }
+    db.exec('COMMIT');
+  } finally { db.close(); }
 }
 
 export function appendNativeProfileIcons(db,entries,hasFiles){

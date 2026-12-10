@@ -6,7 +6,8 @@ import {join} from 'node:path';
 import {DatabaseSync} from 'node:sqlite';
 import test from 'node:test';
 import {deflateSync} from 'node:zlib';
-import {setNativeProfileModuleIncluded} from '../hardware/profile-module-scope.mjs';
+import {removeNativeProfileModule} from '../hardware/profile-module-scope.mjs';
+import {addNativeWiredModules} from '../hardware/native-module-onboarding.mjs';
 import {prepareNativeModuleChange,reviewNativeModulePreparation} from '../hardware/native-module-preparation.mjs';
 import {crc32} from '../workspace/native-assets.mjs';
 import {nativePreviewAsset} from '../workspace/native-preview.mjs';
@@ -129,7 +130,7 @@ test('Vivo button removal clears only its owning profile binding and restores it
   db.prepare('UPDATE json_store SET data=? WHERE id=?').run(JSON.stringify(saved),moduleId);
   db.close();
   await copyFile(baseline,current);
-  const change = {operation:'remove-button',layerId:1,buttonId:101,removeBindings:true};
+  const change = {operation:'remove-button',layerId:1,buttonId:101};
   const result = await saveLocalVivoChanges(current,baseline,editInput(work,await revision(current),[change]));
   assert.deepEqual(result.bindingCleanup,{buttons:1,profileCount:1});
   assert.deepEqual(data(current).profiles,{profile_1:owner,profile_2:{deployConfig:[]}});
@@ -160,14 +161,21 @@ test('detaching a Vivo or deleting its profile prunes only the corresponding sco
   await saveLocalVivoChanges(current,baseline,editInput(home,await revision(current),[greenButton]));
   await saveLocalVivoChanges(current,baseline,editInput(work,await revision(current),[blueButton]));
   const homeArchive = archive(current,home);
-  const detached = setNativeProfileModuleIncluded(current,{profileId:work,moduleId,included:false,confirm:true});
+  const detached = removeNativeProfileModule(current,{profileId:work,moduleId,confirm:true});
   assert.equal(detached.ownedAttachmentCount,3);
   assert.deepEqual(archive(current,home),homeArchive);
   assert.deepEqual(archive(current,work),archive(baseline));
   assert.throws(() => nativePreviewAsset(current,{kind:'vivo',id:moduleId,buttonId:101,profileId:work}),/Add this module/);
   await assert.rejects(saveLocalVivoChanges(current,baseline,editInput(work,await revision(current),[blueButton])),/Add this module/);
-  setNativeProfileModuleIncluded(current,{profileId:work,moduleId,included:true});
-  await saveLocalVivoChanges(current,baseline,editInput(work,await revision(current),[blueButton]));
+  const added = addNativeWiredModules(current,{profileId:work,discoveries:[{act:30102,code:200,data:{
+    interfaceType:'can',serialNumber:'0011223344556677',productId:268435459,netId:3,workMode:0,
+  }}]});
+  assert.equal(added.added[0].id,moduleId);
+  assert.deepEqual(added.previousGateway,added.nextGateway);
+  assert.equal(nativeVivoLayerReview(current,work)[0].layers[0].widgets.length,0);
+  assert.deepEqual(archive(current,home),homeArchive);
+  assert.deepEqual(archive(current),archive(baseline));
+  await saveLocalVivoChanges(current,baseline,editInput(work,await revision(current),[originalButton]));
   assert.equal(nativeProfileDeletionReview(current,work).allowed,true);
   removeNativeProfile(current,{id:work});
   assert.deepEqual(archive(current,home),homeArchive);

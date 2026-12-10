@@ -12,6 +12,12 @@ async function capture(page: Page, name: string, fullPage = true) {
   });
 }
 
+const profileIcon = {
+  name: 'profile.png',
+  mimeType: 'image/png',
+  buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jNs0AAAAASUVORK5CYII=', 'base64'),
+};
+
 const observedProfiles: ProfileSync = {
   revision: initialRevision,
   deviceRevision: 'fixture-device-profiles',
@@ -29,28 +35,31 @@ test('switches editor profiles through the URL without sending a device command'
   const bridge = await mockBridge(page);
 
   await page.goto('/');
-  const studio = page.getByRole('button', { name: 'Edit profile Studio', exact: true });
-  const workshop = page.getByRole('button', { name: 'Edit profile Workshop', exact: true });
+  const selection = page.getByRole('navigation', { name: 'Select profile' });
+  const studio = selection.getByRole('button', { name: 'Edit profile Studio', exact: true });
+  const workshop = selection.getByRole('button', { name: 'Edit profile Workshop', exact: true });
   await expect(studio).toHaveAttribute('aria-pressed', 'true');
-  await expect(studio.locator('[title="Draft layout diagram"]')).toHaveCount(0);
   await expect(page.getByRole('button', {name:'Import configuration',exact:true})).toHaveCount(0);
-  const profilesHeading = page.getByRole('heading', { name: 'Profiles', exact: true, level: 2 });
+  const profilesHeading = page.getByRole('heading', { name: 'Library', exact: true, level: 2 });
   const libraryHeader = profilesHeading.locator('xpath=ancestor::header[1]');
-  const editingSection = page.getByRole('region', { name: 'Studio', exact: true });
-  const editingHeader = editingSection.locator('[data-slot="heading"]').first();
+  await expect(page.getByRole('heading', { name: 'Editor - Studio', exact: true })).toHaveCount(0);
   await expect(libraryHeader).toHaveAttribute('data-slot', 'heading');
   await expect(libraryHeader).toHaveCSS('border-top-width', '1px');
-  await expect(editingHeader).toHaveCSS('border-top-width', '1px');
-  await expect(editingSection).toHaveCSS('border-top-width', '0px');
-  await expect(profilesHeading).toHaveCSS('font-size', await page.getByRole('heading', { name: 'Studio', exact: true }).evaluate(element => getComputedStyle(element).fontSize));
-  const picker = page.getByRole('region', { name: 'Library', exact: true });
+  const picker = page.getByRole('region', { name: 'Library', exact: true }).getByRole('region', { name: 'Profiles', exact: true });
   await expect(picker.locator('header')).toHaveCSS('border-top-width', '0px');
-  await expect(picker.getByRole('button', { name: 'New profile', exact: true })).toBeVisible();
+  await expect(picker.locator('header')).toHaveCSS('border-bottom-width', '1px');
+  const createButton = picker.getByRole('button', { name: 'New profile', exact: true });
+  await expect(selection.getByRole('button').last()).toHaveAccessibleName('New profile');
+  await createButton.click();
+  const create = page.getByRole('dialog', { name: 'New profile', exact: true });
+  await expect(create).toBeVisible();
+  await create.getByRole('button', { name: 'Cancel', exact: true }).click();
   await expect(libraryHeader.getByRole('button', {name:'Sync to device',exact:true})).toBeVisible();
   await expect(page.getByRole('button', { name: /Studio clock/ })).toBeVisible();
   await capture(page, 'configure-desktop');
 
-  await workshop.click();
+  await workshop.focus();
+  await workshop.press('Enter');
   await expect(page).toHaveURL(/\?profile=2$/);
   await expect(page.getByRole('button', { name: /Workshop timer/ })).toBeVisible();
 
@@ -75,25 +84,37 @@ test('observes the device library without importing device-only profiles or chan
     return route.fulfill({ json: observedProfiles });
   });
   await page.goto('/profiles?profile=2');
-  const studio = page.getByRole('button', { name: 'Edit profile Studio', exact: true });
-  const workshop = page.getByRole('button', { name: 'Edit profile Workshop', exact: true });
+  const selection = page.getByRole('navigation', { name: 'Select profile' });
+  const studio = selection.getByRole('button', { name: 'Edit profile Studio', exact: true });
+  const workshop = selection.getByRole('button', { name: 'Edit profile Workshop', exact: true });
   await expect(workshop).toHaveAttribute('aria-pressed', 'true');
   expect(reads).toBe(0);
-  await expect(studio.getByText('Not synced')).toBeVisible();
-  await expect(studio.getByText('Active on device')).toHaveCount(0);
+  await expect(studio).toContainText('Not synced');
+  await expect(studio).not.toContainText('Active on device');
 
   await page.getByRole('button', { name: 'Sync from device', exact: true }).click();
-  await expect(studio.getByText('Active on device')).toBeVisible();
-  await expect(studio.getByText('Device name “Studio on CoreBAR”')).toBeVisible();
-  await expect(workshop.getByText('Local only')).toBeVisible();
+  await expect(studio).toContainText('Active on device');
+  await expect(workshop).toContainText('Local only');
   await expect(workshop).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('region', { name: 'Device only' }).getByText('Device-only office')).toBeVisible();
-  await expect(page.getByRole('button', { name: /Edit profile Device-only office/ })).toHaveCount(0);
+  await expect(selection.getByRole('button', { name: /Device-only office/ })).toHaveCount(0);
   expect(reads).toBe(1);
   expect(bridge.writes).toEqual([]);
   await capture(page, 'profiles-sync-desktop');
   await page.setViewportSize({ width: 375, height: 825 });
+  const profileBox = await studio.boundingBox();
+  const pillBoxes = await studio.locator('[data-slot="badge"]').evaluateAll((pills) => pills.map((pill) => {
+    const { top, bottom } = pill.getBoundingClientRect();
+    return { top, bottom };
+  }));
+  expect(pillBoxes).toHaveLength(3);
+  for (const pill of pillBoxes) {
+    expect(pill.top).toBeGreaterThanOrEqual(profileBox!.y);
+    expect(pill.bottom).toBeLessThanOrEqual(profileBox!.y + profileBox!.height);
+  }
   await capture(page, 'profiles-sync-mobile');
+  await studio.click();
+  await expect(page.getByText('Device name “Studio on CoreBAR”')).toBeVisible();
 });
 
 test('reviews library replacement, including other local drafts, and sends the reviewed device revision', async ({ page }) => {
@@ -169,7 +190,7 @@ test('renames a profile in the draft using the reviewed revision', async ({ page
   await dialog.getByRole('button', { name: 'Save name' }).click();
 
   await expect(dialog).toBeHidden();
-  await expect(page.getByRole('button', { name: 'Edit profile Studio afternoon', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Edit profile Studio afternoon', exact: true })).toHaveCount(1);
   await expect(page.getByText('Profile draft updated.')).toBeVisible();
   await expect(page.getByText('Unsynced changes')).toBeVisible();
   expect(bridge.writes).toEqual([{
@@ -229,7 +250,7 @@ test('keeps Configure and Profiles within the mobile viewport', async ({ page })
   await page.setViewportSize({ width: 375, height: 812 });
 
   for (const [path, heading, screenshot] of [
-    ['/', 'CoreBAR layout', 'configure'],
+    ['/', 'Customize', 'configure'],
     ['/profiles', 'Profiles', 'profiles'],
   ]) {
     await page.goto(path);
@@ -251,15 +272,20 @@ test('keeps Configure and Profiles within the mobile viewport', async ({ page })
 });
 
 
-test('returns keyboard focus after closing Options', async ({ page }) => {
+test('returns keyboard focus after closing profile options', async ({ page }) => {
   await mockBridge(page);
+  await page.setViewportSize({ width: 375, height: 812 });
   await page.goto('/');
-  const trigger = page.getByRole('button', { name: 'Options' });
+  const trigger = page.getByRole('button', { name: 'Profile options', exact: true });
   await expect(trigger).toBeEnabled();
   await trigger.focus();
   await page.keyboard.press('Enter');
-  const dialog = page.getByRole('dialog', { name: 'Profile options' });
+  const dialog = page.getByRole('dialog', { name: 'Options - Studio' });
   await expect(dialog).toBeVisible();
+  await expect(dialog.locator('header')).toHaveCSS('border-bottom-width', '1px');
+  const actions = dialog.locator('[data-slot="dialog-footer"]');
+  await expect(actions).toHaveCSS('justify-content', /^(?:(?:flex|flow)-)?start$/);
+  await expect(actions.getByRole('button')).toHaveText(['Save', 'Cancel']);
   for (let index = 0; index < 5; index++) {
     await page.keyboard.press('Tab');
     await expect.poll(() => dialog.evaluate((element) => element.contains(document.activeElement))).toBe(true);
@@ -281,20 +307,48 @@ test('restores an uncertain deployment from the inline recovery action', async (
 
 test('saves profile presentation to the draft without switching the device', async ({ page }) => {
   const bridge = await mockBridge(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/profiles');
-  await page.getByRole('button', { name: 'Options', exact: true }).click();
-  const card = page.getByRole('dialog', { name: 'Profile options' });
+  const libraryRegion = page.getByRole('region', { name: 'Library', exact: true });
+  const card = libraryRegion.getByRole('complementary', { name: 'Options - Studio', exact: true });
+  await expect(card).toBeVisible();
+  await expect(card.getByText('Profile image (PNG)', { exact: true })).toHaveCount(0);
+  await expect(card.locator('[data-slot="dialog-footer"]')).toHaveCSS('justify-content', /^(?:(?:flex|flow)-)?start$/);
+  const [library, modules, inspector, corebarOptions] = await Promise.all([
+    libraryRegion.getByRole('region', { name: 'Profiles', exact: true }).boundingBox(),
+    page.getByRole('region', { name: 'Modules', exact: true }).boundingBox(),
+    card.boundingBox(),
+    page.getByRole('complementary', { name: 'CoreBAR', exact: true }).boundingBox(),
+  ]);
+  expect(inspector!.x).toBeGreaterThanOrEqual(library!.x + library!.width);
+  expect(inspector!.y).toBeCloseTo(library!.y);
+  expect(inspector!.height).toBeCloseTo(library!.height);
+  expect(modules!.y).toBeGreaterThanOrEqual(library!.y + library!.height);
+  expect(corebarOptions!.x).toBeCloseTo(inspector!.x);
+  expect(corebarOptions!.y).toBeCloseTo(modules!.y);
+  expect(corebarOptions!.height).toBeCloseTo(modules!.height);
+  const widgetOptions = page.getByRole('complementary', { name: 'Studio clock' });
+  await expect(widgetOptions).toBeVisible();
+  const headerFontSize = await page.getByRole('heading', { name: 'Modules', exact: true }).evaluate((heading) => getComputedStyle(heading).fontSize);
+  await expect(card.getByRole('heading')).toHaveCSS('font-size', headerFontSize);
+  await expect(widgetOptions.getByRole('heading')).toHaveCSS('font-size', headerFontSize);
+  const [layout, widgetPanel] = await Promise.all([
+    page.getByRole('region', { name: 'Customize' }).boundingBox(),
+    widgetOptions.boundingBox(),
+  ]);
+  expect(widgetPanel!.y).toBeCloseTo(layout!.y);
+  expect(widgetPanel!.x).toBeCloseTo(inspector!.x);
+  expect(widgetPanel!.height).toBeCloseTo(layout!.height);
   await expect(card.getByRole('textbox', { name: 'Profile name' })).toHaveCount(0);
-  await card.getByRole('checkbox', { name: 'Show profile name', exact: true }).check();
+  await expect(card.getByRole('checkbox', { name: 'Show profile name', exact: true })).toHaveCount(0);
+  await expect(card.getByRole('button', { name: 'Save', exact: true })).toBeDisabled();
+  await card.getByLabel('Choose profile image').setInputFiles(profileIcon);
   await card.getByRole('button', { name: 'Save', exact: true }).click();
-  await expect(card).toBeHidden();
-  await expect(page.getByRole('button', { name: 'Options', exact: true })).toBeFocused();
+  await expect(card.getByRole('heading', { name: 'Options - Studio' })).toBeFocused();
   await expect(page.getByText('Unsynced changes')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Save', exact: true })).toHaveCount(0);
   await page.reload();
-  await page.getByRole('button', { name: 'Options', exact: true }).click();
-  await expect(card.getByRole('checkbox', { name: 'Show profile name', exact: true })).toBeChecked();
-  expect(bridge.writes).toEqual([{ path: '/api/workspace/profile-presentation', method: 'POST', body: { revision: initialRevision, id: 1, showName: true } }]);
+  await expect(card.getByRole('checkbox', { name: 'Remove saved image', exact: true })).toBeVisible();
+  expect(bridge.writes).toEqual([{ path: '/api/workspace/profile-presentation', method: 'POST', body: { revision: initialRevision, id: 1, iconPng: profileIcon.buffer.toString('base64') } }]);
 });
 
 test('Sync to device applies the selected unchanged profile without changing the default', async ({ page }) => {
@@ -373,6 +427,11 @@ test('opens focused widget settings from the mobile canvas and restores focus on
   await tile.click();
   const dialog = page.getByRole('dialog', { name: 'Studio clock', exact: true });
   await expect(dialog.getByRole('textbox', { name: 'Display name' })).toHaveValue('Studio clock');
+  const trash = dialog.locator('header').getByRole('button', { name: 'Remove widget' });
+  await trash.click();
+  const confirmation = page.getByRole('dialog', { name: 'Remove this widget?' });
+  await confirmation.getByRole('button', { name: 'Cancel' }).click();
+  await expect(trash).toBeFocused();
   const bounds = await dialog.boundingBox();
   expect(bounds?.x).toBeGreaterThanOrEqual(0);
   expect((bounds?.x ?? 0) + (bounds?.width ?? 0)).toBeLessThanOrEqual(375);
@@ -403,14 +462,20 @@ test('places profile deletion beside Rename and requires confirmation before cha
   });
   await expect(page.getByRole('button', { name: 'Delete profile Studio' })).toBeDisabled();
   await page.getByRole('button', { name: 'Edit profile Workshop', exact: true }).click();
-  const rename = page.getByRole('button', { name: 'Rename profile Workshop' });
-  const remove = page.getByRole('button', { name: 'Delete profile Workshop', exact: true });
+  const header = page.getByRole('heading', { name: 'Options - Workshop' }).locator('xpath=ancestor::header[1]');
+  const rename = header.getByRole('button', { name: 'Rename profile Workshop' });
+  const remove = header.getByRole('button', { name: 'Delete profile Workshop', exact: true });
   for (const width of [1440, 375]) {
     await page.setViewportSize({ width, height: 900 });
+    if (width === 375) await page.getByRole('button', { name: 'Profile options', exact: true }).click();
     await expect(remove).toBeVisible();
-    const renameBox = await rename.boundingBox();
-    const removeBox = await remove.boundingBox();
-    expect(Math.abs(renameBox!.y - removeBox!.y)).toBeLessThan(1);
+    await expect(header.getByRole('button', { name: 'Set Workshop as default' })).toBeEnabled();
+    await expect(rename).toHaveText('');
+    await expect(remove).toHaveText('');
+    await expect.poll(async () => {
+      const [renameBox, removeBox] = await Promise.all([rename.boundingBox(), remove.boundingBox()]);
+      return Math.abs(renameBox!.y - removeBox!.y);
+    }).toBeLessThan(1);
   }
   await remove.click();
   const dialog = page.getByRole('dialog', { name: 'Delete profile Workshop' });
@@ -424,29 +489,32 @@ test('places profile deletion beside Rename and requires confirmation before cha
   await dialog.getByRole('checkbox').check();
   await confirm.click();
   await expect(dialog).toBeHidden();
-  await expect(page.getByRole('heading', { name: 'Workshop', exact: true })).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Edit profile Workshop' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Profile options', exact: true })).toBeFocused();
   expect(writes).toEqual([{ revision: initialRevision, id: 2 }]);
   expect(bridge.writes).toEqual([]);
 });
 
-test('keeps Options separate from Rename and preserves input after a stale-revision error', async ({ page }) => {
+test('keeps the profile image editor separate from Rename and preserves input after a stale-revision error', async ({ page }) => {
   const bridge = await mockBridge(page);
+  await page.setViewportSize({ width: 375, height: 812 });
   await page.goto('/profiles');
-  const trigger = page.getByRole('button', { name: 'Options', exact: true });
-  const rename = page.getByRole('button', { name: 'Rename profile Studio', exact: true });
-  const [optionsBox, renameBox] = await Promise.all([trigger.boundingBox(), rename.boundingBox()]);
-  expect(Math.abs(optionsBox!.y - renameBox!.y)).toBeLessThan(1);
+  const trigger = page.getByRole('button', { name: 'Profile options', exact: true });
   await trigger.click();
-  const dialog = page.getByRole('dialog', { name: 'Profile options', exact: true });
-  const showName = dialog.getByRole('checkbox', { name: 'Show profile name', exact: true });
+  const dialog = page.getByRole('dialog', { name: 'Options - Studio', exact: true });
+  const rename = dialog.locator('header').getByRole('button', { name: 'Rename profile Studio', exact: true });
+  await rename.click();
+  await page.getByRole('dialog', { name: 'Rename profile Studio' }).getByRole('button', { name: 'Cancel' }).click();
+  await expect(rename).toBeFocused();
+  const image = dialog.getByLabel('Choose profile image');
   await expect(dialog.getByRole('textbox', { name: 'Profile name' })).toHaveCount(0);
-  await showName.check();
+  await image.setInputFiles(profileIcon);
   await dialog.getByRole('button', { name: 'Cancel', exact: true }).click();
   await expect(trigger).toBeFocused();
   expect(bridge.writes).toEqual([]);
   await trigger.click();
-  await expect(showName).not.toBeChecked();
-  await showName.check();
+  await expect(image).toHaveValue('');
+  await image.setInputFiles(profileIcon);
   const state = await page.evaluate(async () => (await fetch('/api/workspace')).json());
   const writes: unknown[] = [];
   await page.route('**/api/workspace/profile-presentation', (route) => {
@@ -456,14 +524,15 @@ test('keeps Options separate from Rename and preserves input after a stale-revis
   await page.route('**/api/workspace', (route) => route.fulfill({ json: { ...state, revision: 'external-edit' } }));
   await dialog.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(dialog.getByRole('alert')).toHaveText(staleRevisionMessage);
-  await expect(showName).toBeChecked();
+  await expect(image).toHaveValue(/profile\.png$/);
   await dialog.getByRole('button', { name: 'Save', exact: true }).click();
   await expect.poll(() => writes.length).toBe(2);
-  expect(writes).toEqual(Array(2).fill({ revision: initialRevision, id: 1, showName: true }));
+  expect(writes).toEqual(Array(2).fill({ revision: initialRevision, id: 1, iconPng: profileIcon.buffer.toString('base64') }));
   await dialog.getByRole('button', { name: 'Cancel', exact: true }).click();
   await trigger.click();
-  await expect(showName).not.toBeChecked();
+  await expect(image).toHaveValue('');
+  await image.setInputFiles(profileIcon);
   await dialog.getByRole('button', { name: 'Save', exact: true }).click();
   await expect.poll(() => writes.length).toBe(3);
-  expect(writes[2]).toEqual({ revision: 'external-edit', id: 1, showName: false });
+  expect(writes[2]).toEqual({ revision: 'external-edit', id: 1, iconPng: profileIcon.buffer.toString('base64') });
 });

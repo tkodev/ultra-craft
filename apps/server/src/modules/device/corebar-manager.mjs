@@ -7,6 +7,8 @@ import { discoverCorebar } from '@ultra-craft/corebar/corebar';
 import { connectCorebar } from '@ultra-craft/corebar/corebar-session';
 import { refreshCorebarProfiles } from './corebar-profile-refresh.mjs';
 
+const moduleStatusTimeoutMs = 1000;
+
 export function createCorebarManager(initialHost, {
   stateFile = fileURLToPath(new URL('../../../../../artifacts/corebar-auth.json', import.meta.url)),
   settingsFile = join(dirname(stateFile), 'corebar-device.json'),
@@ -37,9 +39,13 @@ export function createCorebarManager(initialHost, {
     try { await stateStore.writeJson(file, state); }
     catch { throw new Error('Cannot save CoreBAR settings locally'); }
   }
-  function run(kind, operation) {
-    if (active) return active.kind === kind ? active.promise : Promise.reject(new Error('CoreBAR operation in progress'));
-    const promise = Promise.resolve().then(init).then(operation).finally(() => { active = null; });
+  function run(kind, operation, coalesce = true) {
+    const pendingStatus = active?.kind === 'module-status' ? active.promise.catch(() => {}) : null;
+    if (active && !pendingStatus) return coalesce && active.kind === kind ? active.promise : Promise.reject(new Error('CoreBAR operation in progress'));
+    // Reserve the foreground operation while the status session closes.
+    const promise = (pendingStatus ?? Promise.resolve()).then(init).then(operation).finally(() => {
+      if (active?.promise === promise) active = null;
+    });
     active = { kind, promise };
     return promise;
   }
@@ -54,18 +60,18 @@ export function createCorebarManager(initialHost, {
       state: !host ? 'unconfigured' : fresh ? observation.state : 'unchecked',
       checkedAt: observation?.checkedAt ?? null, version: observation?.version ?? null };
   }
-  async function find() {
+  async function find(timeoutMs) {
     if (!host) throw new Error('Configure a CoreBAR address first');
-    try { return await discover(host); }
+    try { return await discover(host, timeoutMs === undefined ? undefined : { timeoutMs }); }
     catch (error) { record('unreachable'); throw error; }
   }
-  async function authenticatedSession(device, saved) {
+  async function authenticatedSession(device, saved, timeoutMs) {
     if (device.serialNo !== saved.serialNo) {
       record('identity-changed', device);
       throw new Error('CoreBAR identity changed; pair the intended device again');
     }
     let session;
-    try { session = await connect(host, { port: device.advertisedTcpPort }); }
+    try { session = await connect(host, { port: device.advertisedTcpPort, ...(timeoutMs === undefined ? {} : { timeoutMs }) }); }
     catch (error) { record('connection-failed', device); throw error; }
     try { await session.authenticate(saved.token); record('authenticated', device); return session; }
     catch (error) { record('authentication-failed', device); session.close(); throw error; }
@@ -74,16 +80,14 @@ export function createCorebarManager(initialHost, {
     status,
     async savedIdentity() { await init(); return (await load())?.serialNo ?? null; },
     async openEvents({serialNo} = {}) {
-      if (active) throw new Error('CoreBAR operation in progress');
       return run('events', async () => {
         const saved = await load();
         if (!saved) throw new Error('Pair CoreBAR first');
         if(serialNo&&saved.serialNo!==serialNo)throw new Error('Project belongs to a different CoreBAR');
         return authenticatedSession(await find(), saved);
-      });
+      }, false);
     },
     async withSession(operation, { serialNo } = {}) {
-      if (active) throw new Error('CoreBAR operation in progress');
       return run('workspace', async () => {
         const saved = await load();
         if (!saved) throw new Error('Pair CoreBAR first');
@@ -91,16 +95,25 @@ export function createCorebarManager(initialHost, {
         const session = await authenticatedSession(await find(), saved);
         try { return await operation(session, { host, refreshProfiles: options => refreshProfiles(host,options) }); }
         finally { session.close(); }
+      }, false);
+    },
+    async readModuleStatus(serials, { serialNo } = {}) {
+      if (active) return null;
+      return run('module-status', async () => {
+        const saved = await load();
+        if (!saved) throw new Error('Pair CoreBAR first');
+        if (serialNo && saved.serialNo !== serialNo) throw new Error('Project belongs to a different CoreBAR');
+        const session = await authenticatedSession(await find(moduleStatusTimeoutMs), saved, moduleStatusTimeoutMs);
+        try { return await session.request(30730, serials); }
+        finally { session.close(); }
       });
     },
     setHost(value) {
       if (isIP(value) !== 4) return Promise.reject(new Error('Enter an IPv4 address'));
-      // Never coalesce different address updates.
-      if (active) return Promise.reject(new Error('CoreBAR operation in progress'));
       return run('address', async () => {
         await save(settingsFile, { host: value }); host = value; observation = null;
         return status();
-      });
+      }, false);
     },
     discover() {
       return run('discover', async () => {
@@ -124,8 +137,6 @@ export function createCorebarManager(initialHost, {
     /** @param {string | null} parent */
     async catalog(parent = null) {
       if (parent !== null && (typeof parent !== 'string' || parent.length > 512)) throw new Error('Invalid catalog category');
-      // Different categories must not share a result.
-      if (active) throw new Error('CoreBAR operation in progress');
       return run('catalog', async () => {
         const saved = await load();
         if (!saved) throw new Error('Pair CoreBAR first');
@@ -139,7 +150,7 @@ export function createCorebarManager(initialHost, {
             type: typeof item.type === 'string' ? item.type.slice(0, 100) : null, leaf: item.last === true,
           }));
         } finally { session.close(); }
-      });
+      }, false);
     },
     pair() {
       return run('pair', async () => {

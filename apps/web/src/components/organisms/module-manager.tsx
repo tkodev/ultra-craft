@@ -1,25 +1,25 @@
 'use client';
 
-import { useRef, useState, type ReactNode } from 'react';
+import { useId, useRef, useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft, ArrowRight, Cable, RefreshCw, Trash2, Wifi } from 'lucide-react';
+import { RefreshCw } from 'lucide-react';
 import { bridgeApi, type ConfiguredWorkspace, type Module, type Profile } from '@ultra-craft/api';
 import { bridgeInvalidations, bridgeQueries, useBridgeMutation } from '@ultra-craft/query';
-import { Heading, Badge, Button, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogTitle, cn, cva } from '@ultra-craft/ui';
+import { Badge, Button, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogTitle, cn, cva } from '@ultra-craft/ui';
 import { copy as appCopy } from '@/constants/application';
 import { configurationCopy } from '@/constants/editor';
 import { moduleCopy as copy } from '@/constants/modules';
 import { ModulePreview } from '@/components/molecules/module-preview';
 import { AddTile, SelectionTile, TilePicker } from '@/components/molecules/tile-picker';
 import { ModuleDiscovery } from './module-discovery';
+import { ModuleOptions } from './module-options';
 
 const styles = {
   heading: cva('text-sm font-medium'),
-  actions: cva('flex flex-wrap items-center gap-2'),
   note: cva('text-sm leading-relaxed text-muted-foreground'),
   error: cva('text-sm text-destructive'),
-  icon: cva('size-4 shrink-0'),
-  panel: cva('space-y-3 rounded-lg border border-border bg-surface p-4'),
+  online: cva('text-success'),
+  connection: cva('mt-0.5 block'),
 };
 
 type Props = {
@@ -29,34 +29,27 @@ type Props = {
   selected?: Module;
   disabled: boolean;
   onSelect: (moduleId: number | null) => void;
-  children: (moduleActions: ReactNode) => ReactNode;
+  children: (picker: ReactNode, options: ReactNode) => ReactNode;
 };
 
 export function ModuleManager({ view, profile, modules, selected, disabled, onSelect, children }: Props) {
   // hooks
   const [adding, setAdding] = useState(false);
-  const [checkedRevision, setCheckedRevision] = useState('');
+  const statusId = useId();
+  const addedModule = useRef<number | undefined>(undefined);
   const [removing, setRemoving] = useState<Module | null>(null);
   const corebarButton = useRef<HTMLButtonElement>(null);
   const connectButton = useRef<HTMLButtonElement>(null);
   const removeButton = useRef<HTMLButtonElement>(null);
   const removedModule = useRef(false);
-  const connections = useQuery({ ...bridgeQueries.modules(), enabled: false });
+  const connections = useQuery({ ...bridgeQueries.modules(view.revision), enabled: modules.length > 0 && view.phase === 'ready' });
   const reorder = useBridgeMutation((ids: number[]) => bridgeApi.workspaceAction('reorder-modules', { revision: view.revision, profileId: profile.id, ids }), bridgeInvalidations.workspace);
-  const include = useBridgeMutation((moduleId: number) => bridgeApi.workspaceAction('include-module', { revision: view.revision, profileId: profile.id, moduleId, confirm: true }), bridgeInvalidations.workspace);
 
   // render vars
-  const busy = disabled || reorder.isPending || include.isPending;
+  const busy = disabled || reorder.isPending;
   const index = modules.findIndex((item) => item.id === selected?.id);
-  const excluded = view.modules.modules.filter((item) => !modules.some((module) => module.id === item.id));
-  const checked = checkedRevision === view.revision ? connections.data?.modules : undefined;
-  const observed = checked?.find((item) => item.id === selected?.id);
-  const isVivo = selected?.kind === 'vivo-cube';
-  const connectionMode = selected?.connection?.mode;
-  const ConnectionIcon = isVivo ? Wifi : Cable;
-  const connectionLabel = !isVivo ? copy.qLink : connectionMode === 'automatic' ? copy.hotspot
-    : connectionMode === 'custom' ? copy.importedWifi : copy.unknownWifi;
-  const status = observed?.online === true ? copy.online : observed?.online === false ? copy.offline : copy.unknown;
+  const checked = connections.isSuccess ? connections.data : undefined;
+  const error = reorder.error?.message ?? checked?.error ?? connections.error?.message;
 
   // handlers
   function move(direction: -1 | 1) {
@@ -66,58 +59,43 @@ export function ModuleManager({ view, profile, modules, selected, disabled, onSe
     reorder.mutate(ids);
   }
 
-  function addSavedModule(moduleId: number) {
-    include.mutate(moduleId, { onSuccess: () => { setAdding(false); onSelect(moduleId); } });
-  }
-
-  function checkConnections() {
-    const revision = view.revision;
-    void connections.refetch().then((result) => { if (result.isSuccess) setCheckedRevision(revision); });
-  }
-
   // jsx
-  return <>
+  const picker = (
     <TilePicker id="module-connections" headingId="module-connections-title" label={copy.title} navigationLabel={appCopy.moduleNavigation}
-      actions={<Button variant="ghost" disabled={connections.isFetching || disabled} onClick={checkConnections}>
-        <RefreshCw aria-hidden="true" className={cn(styles.icon())} />{copy.refresh}
-      </Button>}
-      footer={(checked || connections.error || reorder.error) && <>
-        {checked && <p role="status" className={cn(styles.note())}>{copy.checked(checked.filter((item) => item.online === true).length, checked.length)}</p>}
-        {(connections.error || reorder.error) && <p role="alert" className={cn(styles.error())}>{(connections.error ?? reorder.error)?.message}</p>}
-      </>}
+      footer={error && <p role="alert" className={cn(styles.error())}>{error}</p>}
     >
       <SelectionTile ref={corebarButton} label={appCopy.corebar} aria-label={appCopy.corebar} aria-current={!selected ? 'true' : undefined}
         selected={!selected} wide preview={<ModulePreview widgets={profile.widgets} />} detail={configurationCopy.widgets} onClick={() => onSelect(null)} />
       {modules.map((module) => {
-        const kind = configurationCopy.moduleKinds[module.kind as keyof typeof configurationCopy.moduleKinds] ?? configurationCopy.moduleKinds.unsupported;
-        const online = checked?.find((item) => item.id === module.id)?.online ?? module.online;
-        const detail = online === true ? copy.online : online === false ? copy.offline : kind === module.name ? '' : kind;
+        const online = checked?.modules.find((item) => item.id === module.id)?.online ?? module.online;
+        const status = online === true ? copy.online : online === false ? copy.offline : connections.isFetching && !checked ? copy.checking : copy.unknown;
+        const mode = module.connection?.mode;
+        const connection = module.kind !== 'vivo-cube' ? copy.qLink : mode === 'automatic' ? copy.hotspot
+          : mode === 'custom' ? copy.importedWifi : copy.unknownWifi;
         const active = selected?.id === module.id;
-        return <SelectionTile key={module.id} label={module.name} aria-label={module.name} aria-current={active ? 'true' : undefined}
-          title={module.name} selected={active} preview={<ModulePreview module={module} profileId={profile.id} />} detail={detail} onClick={() => onSelect(module.id)} />;
+        const description = `${statusId}-${module.id}`;
+        return <SelectionTile key={module.id} data-module-id={module.id} label={module.name} aria-label={module.name} aria-describedby={`${description} ${description}-connection`} aria-current={active ? 'true' : undefined}
+          title={module.name} selected={active} preview={<ModulePreview module={module} profileId={profile.id} />}
+          detail={<>
+            <span id={description} className={online === true ? cn(styles.online()) : undefined}>{status}</span>
+            <span className={cn(styles.connection())}><Badge id={`${description}-connection`} size="compact" variant="secondary" title={connection}>{connection}</Badge></span>
+          </>} onClick={() => onSelect(module.id)} />;
       })}
-      <AddTile ref={connectButton} disabled={busy} onClick={() => { include.reset(); setAdding(true); }}>{copy.add}</AddTile>
+      <AddTile ref={connectButton} disabled={busy} onClick={() => { addedModule.current = undefined; setAdding(true); }}>{copy.add}</AddTile>
     </TilePicker>
-    {children(selected && <div className={cn(styles.actions())}>
-      <Badge variant="secondary"><ConnectionIcon aria-hidden="true" />{connectionLabel}</Badge>
-      {observed && <Badge variant={observed.online === true ? 'success' : 'secondary'}>{status}</Badge>}
-      <Button variant="ghost" size="icon" aria-label={copy.earlier} disabled={busy || index <= 0} onClick={() => move(-1)}><ArrowLeft aria-hidden="true" /></Button>
-      <Button variant="ghost" size="icon" aria-label={copy.later} disabled={busy || index < 0 || index >= modules.length - 1} onClick={() => move(1)}><ArrowRight aria-hidden="true" /></Button>
-      <Button ref={removeButton} variant="ghost" disabled={busy} onClick={() => { removedModule.current = false; setRemoving(selected); }}><Trash2 aria-hidden="true" className={cn(styles.icon())} />{copy.remove}</Button>
-    </div>)}
-    <Dialog open={adding} onOpenChange={(open) => { if (!include.isPending) setAdding(open); }}>
-      <DialogContent onCloseAutoFocus={(event) => { event.preventDefault(); connectButton.current?.focus(); }}>
-        <DialogTitle>{copy.add}</DialogTitle>
-        <DialogDescription>{copy.addHelp}</DialogDescription>
-        {excluded.length > 0 && <section className={cn(styles.panel())} aria-label={copy.savedModules}>
-          <Heading as="h3" variant="card" size="subsection" inset={false}>{copy.savedModules}</Heading>
-          <div className={cn(styles.actions())}>{excluded.map((item) => <Button key={item.id} variant="secondary" disabled={busy} onClick={() => addSavedModule(item.id)}>{copy.include(item.name)}</Button>)}</div>
-        </section>}
-        {include.error && <p role="alert" className={cn(styles.error())}>{include.error.message}</p>}
-        <ModuleDiscovery view={view} profileId={profile.id} embedded disabled={include.isPending} />
-        <DialogFooter><DialogClose asChild><Button variant="ghost" disabled={include.isPending}>{copy.cancel}</Button></DialogClose></DialogFooter>
-      </DialogContent>
-    </Dialog>
+  );
+
+  return <>
+    {children(picker, selected && <ModuleOptions key={selected.id} view={view} module={selected} disabled={busy} removeButtonRef={removeButton}
+      canMoveEarlier={index > 0} canMoveLater={index >= 0 && index < modules.length - 1} onMove={move}
+      onRemove={() => { removedModule.current = false; setRemoving(selected); }} />)}
+    {adding && <ModuleDiscovery view={view} profile={profile} modules={modules} disabled={busy}
+      onClose={() => setAdding(false)}
+      onFocusReturn={() => {
+        const added = addedModule.current === undefined ? null : connectButton.current?.closest('nav')?.querySelector<HTMLButtonElement>(`[data-module-id="${addedModule.current}"]`);
+        (added ?? connectButton.current)?.focus();
+      }}
+      onAdded={(id) => { addedModule.current = id; setAdding(false); if (id !== undefined) onSelect(id); }} />}
     {removing && <RemoveModuleDialog module={removing} profile={profile} onClose={() => setRemoving(null)} onFocusReturn={() => (removedModule.current ? corebarButton.current : removeButton.current ?? connectButton.current)?.focus()} onRemoved={() => { removedModule.current = true; setRemoving(null); onSelect(null); }} />}
   </>;
 }

@@ -128,3 +128,42 @@ test('event listeners reject a project identity mismatch before discovery or aut
  const manager=createCorebarManager('',{stateFile,discover:()=>assert.fail('Do not contact the wrong project device')});
  await assert.rejects(manager.openEvents({serialNo:'other-device'}),/different CoreBAR/);
 });
+
+test('module status polling defers to foreground sessions and releases its connection first', async t => {
+  const { writeFile } = await import('node:fs/promises');
+  const directory = await mkdtemp(join(tmpdir(), 'ultra-module-status-'));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const stateFile = join(directory, 'pairing.json');
+  await writeFile(stateFile, JSON.stringify({ host: '192.0.2.1', serialNo: 'device', clientId: 'client', token: 'fixture-token' }));
+  const started = Promise.withResolvers();
+  const status = Promise.withResolvers();
+  const calls = [];
+  const manager = createCorebarManager('192.0.2.1', {
+    stateFile,
+    discover: async () => ({ serialNo: 'device', advertisedTcpPort: 7431 }),
+    connect: async () => ({
+      authenticate: async () => {},
+      request: async (act, serials) => {
+        calls.push(act);
+        if (act === 30730) {
+          assert.deepEqual(serials, ['module']);
+          started.resolve();
+          return status.promise;
+        }
+        return { code: 200 };
+      },
+      close: () => calls.push('closed'),
+    }),
+  });
+
+  const poll = manager.readModuleStatus(['module'], { serialNo: 'device' });
+  await started.promise;
+  const foreground = manager.withSession((session) => session.request(30100, 'can'), { serialNo: 'device' });
+  assert.equal(await manager.readModuleStatus(['module'], { serialNo: 'device' }), null);
+  assert.deepEqual(calls, [30730]);
+  const observed = { code: 200, data: [{ serialNo: 'module', online: true }] };
+  status.resolve(observed);
+  assert.deepEqual(await poll, observed);
+  assert.deepEqual(await foreground, { code: 200 });
+  assert.deepEqual(calls, [30730, 'closed', 30100, 'closed']);
+});

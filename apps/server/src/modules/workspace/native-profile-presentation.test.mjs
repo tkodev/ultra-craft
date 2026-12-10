@@ -17,13 +17,13 @@ async function fixture(t){
   return {path,icons:[...entries].filter(([name])=>name.endsWith('.png')).map(([,bytes])=>bytes)};
 }
 test('profile appearance preserves metadata and builds content-addressed PNG assets across replacement and removal',async t=>{
-  const {path,icons}=await fixture(t);setNativeProfilePresentation(path,{id:1,showName:true,iconPng:icons[0].toString('base64')});
+  const {path,icons}=await fixture(t);setNativeProfilePresentation(path,{id:1,iconPng:icons[0].toString('base64')});
   const first=previewNativeProfiles(path).request.data[0],archive=readBoundedZip(buildNativeWidgetAssets(path));
-  assert.equal(first.showName,true);assert.deepEqual(archive.get(first.icon.slice(7)),icons[0]);assert.equal(summarizeNativeProject(path).profiles[0].hasIcon,true);
+  assert.equal(first.showName,false);assert.deepEqual(archive.get(first.icon.slice(7)),icons[0]);assert.equal(summarizeNativeProject(path).profiles[0].hasIcon,true);
   const next=icons.find(icon=>!icon.equals(icons[0]));assert.ok(next);setNativeProfilePresentation(path,{id:1,iconPng:next.toString('base64')});
-  const second=previewNativeProfiles(path).request.data[0];assert.notEqual(second.icon,first.icon);assert.equal(second.showName,true);
+  const second=previewNativeProfiles(path).request.data[0];assert.notEqual(second.icon,first.icon);assert.equal(second.showName,false);
   assert.deepEqual(readBoundedZip(buildNativeWidgetAssets(path)).get(second.icon.slice(7)),next);
-  setNativeProfilePresentation(path,{id:1,showName:false,clearIcon:true});assert.equal(readBoundedZip(buildNativeWidgetAssets(path)).size,0);
+  setNativeProfilePresentation(path,{id:1,clearIcon:true});assert.equal(readBoundedZip(buildNativeWidgetAssets(path)).size,0);
   const db=new DatabaseSync(path);const row=db.prepare('SELECT columns,data FROM json_store WHERE id=1').get();assert.deepEqual(JSON.parse(row.columns).opaque,{keep:1});assert.equal(JSON.parse(row.data).unrelated,'keep');assert.equal(db.prepare('SELECT count(*) AS count FROM file_store').get().count,1);db.close();
 });
 test('malformed icons and missing or mismatched attachments fail without losing profile settings',async t=>{

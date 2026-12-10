@@ -34,13 +34,14 @@ import {
 } from '@ultra-craft/ui';
 import Link from 'next/link';
 import { forwardRef, useEffect, useRef, useState, type ComponentPropsWithoutRef } from 'react';
-import { ArrowDownToLine, ArrowUpFromLine, Monitor, Pencil, Trash2 } from 'lucide-react';
-import { ProfileCard } from '@/components/molecules/profile-card';
-import { AddTile, TilePicker } from '@/components/molecules/tile-picker';
-import { ProfileOptions } from './profile-options';
+import { ArrowDownToLine, ArrowUpFromLine, Monitor, Pencil, Settings2, Star, Trash2 } from 'lucide-react';
+import { ProfilePicker } from '@/components/molecules/profile-picker';
+import { InspectorRow } from '@/components/molecules/responsive-inspector';
+import { ProfileOptions, type ProfilePresentation } from './profile-options';
 import { ConfigureScreen } from './configure-screen';
 import { ReviewDialog } from './review-dialog';
 import { getSelectedProfile, useSelection } from '@/hooks/use-selection';
+import { useInspectorSpace } from '@/hooks/use-inspector-space';
 import { reviewCopy } from '@/constants/review';
 import { profilesCopy as copy } from '../../constants/profiles';
 import { profileOptionsCopy } from '@/constants/profile-options';
@@ -50,7 +51,6 @@ const styles = {
   inner: cva('grid gap-5'),
   summary: cva('text-sm text-muted-foreground'),
   actionGroup: cva('flex flex-wrap items-center gap-2'),
-  profileActions: cva('flex items-center gap-2'),
   identity: cva('flex min-w-0 items-center gap-3'),
   icon: cva('size-4 shrink-0'),
   panel: cva('grid gap-3 p-4'),
@@ -59,7 +59,6 @@ const styles = {
   devicePanel: cva('grid gap-2 rounded-lg border border-border bg-surface p-3'),
   deviceList: cva('grid gap-2 sm:grid-cols-2 lg:grid-cols-3'),
   deviceItem: cva('flex min-w-0 items-center justify-between gap-2 rounded-md border border-border bg-background px-3 py-2 text-sm'),
-  editing: cva('grid gap-4'),
   status: cva('text-sm text-success empty:sr-only'),
   error: cva('text-sm text-destructive'),
   stacked: cva('grid items-start gap-4'),
@@ -100,14 +99,25 @@ const ProfilesScreen = forwardRef<ProfilesScreenRef, ProfilesScreenProps>((props
   const [syncIntent, setSyncIntent] = useState<'from' | 'to' | null>(null);
   const syncQuery = useQuery(bridgeQueries.profileSync());
   const syncTrigger = useRef<HTMLButtonElement>(null);
+  const optionsTrigger = useRef<HTMLButtonElement>(null);
+  const optionsHeading = useRef<HTMLHeadingElement>(null);
+  const restoreOptionsFocus = useRef(false);
+  const hasInspectorSpace = useInspectorSpace();
+  const [optionsProfileId, setOptionsProfileId] = useState<number | null>(null);
+  const [optionsVersion, setOptionsVersion] = useState(0);
   const titleRef = useRef<HTMLHeadingElement>(null);
-  const editingTitleRef = useRef<HTMLHeadingElement>(null);
+  const pickerRef = useRef<HTMLElement>(null);
+  const dialogTrigger = useRef<HTMLButtonElement | null>(null);
   const focusProfileId = useRef<number | null>(null);
   const workspaceQuery = useWorkspace();
   const profileMutation = useBridgeMutation(
     ({ action, ...input }: ProfileChange) => bridgeApi.workspaceAction(action, input),
     bridgeInvalidations.workspace,
   );
+  const presentationMutation = useBridgeMutation(({ id, revision, iconPng, clearIcon }: ProfilePresentation & { id: number }) =>
+    bridgeApi.workspaceAction('profile-presentation', {
+      id, revision, ...(iconPng ? { iconPng } : {}), ...(clearIcon ? { clearIcon: true } : {}),
+    }), bridgeInvalidations.workspace);
   const restoreMutation = useBridgeMutation(
     (revision: string) => bridgeApi.workspaceAction('restore', { revision, authorityConfirmed: true }),
     bridgeInvalidations.workspace,
@@ -125,28 +135,47 @@ const ProfilesScreen = forwardRef<ProfilesScreenRef, ProfilesScreenProps>((props
   const deviceOnly = observed?.profiles.filter((item) => !profiles.some((profile) => item.id === `profile_${profile.id}`)) ?? [];
   const selected = getSelectedProfile(profiles, params.get('profile'));
   const selectedId = selected?.id;
+  const optionsOpen = hasInspectorSpace || optionsProfileId === selectedId;
   const removal = workspace?.profileDeletion.find((item) => item.id === selected?.id);
   const editor = dialog?.kind === 'create' || dialog?.kind === 'rename' ? dialog : null;
   const renamedProfile = editor?.kind === 'rename' ? editor.profile : null;
   const editingAllowed = workspace?.phase === 'ready' && !workspace.sourceChanged;
-  const busy = profileMutation.isPending || restoreMutation.isPending || syncQuery.isFetching;
+  const busy = profileMutation.isPending || presentationMutation.isPending || restoreMutation.isPending || syncQuery.isFetching;
   const operationError = profileMutation.error ?? restoreMutation.error;
   const queryError = workspaceQuery.error;
 
   useEffect(() => {
     if (selectionPending || focusProfileId.current !== selectedId) return;
     focusProfileId.current = null;
-    editingTitleRef.current?.focus();
+    pickerRef.current?.querySelector<HTMLButtonElement>('button[aria-pressed="true"]')?.focus();
   }, [selectedId, selectionPending]);
+
+  useEffect(() => {
+    if (busy || !restoreOptionsFocus.current) return;
+    restoreOptionsFocus.current = false;
+    (hasInspectorSpace ? optionsHeading.current : optionsTrigger.current)?.focus();
+  }, [busy, hasInspectorSpace, optionsVersion]);
 
   // handlers
   function selectProfile(profileId: number) {
-    if (selected?.id === profileId) {
-      editingTitleRef.current?.focus();
-      return;
-    }
+    if (selected?.id === profileId) return;
     focusProfileId.current = profileId;
+    setOptionsProfileId(null);
     select({ profile: String(profileId), module: null, widget: null, panel: null });
+  }
+
+  function resetOptions() {
+    restoreOptionsFocus.current = true;
+    presentationMutation.reset();
+    setOptionsProfileId(null);
+    setOptionsVersion((version) => version + 1);
+  }
+
+  function saveOptions(id: number, values: ProfilePresentation) {
+    presentationMutation.mutate({ id, ...values }, { onSuccess: () => {
+      setStatus(profileOptionsCopy.saved);
+      resetOptions();
+    } });
   }
 
   async function syncProfiles(intent: 'from' | 'to') {
@@ -163,7 +192,8 @@ const ProfilesScreen = forwardRef<ProfilesScreenRef, ProfilesScreenProps>((props
     }
   }
 
-  function openDialog(next: ScreenDialog) {
+  function openDialog(next: ScreenDialog, trigger: HTMLButtonElement) {
+    dialogTrigger.current = trigger;
     setStatus('');
     profileMutation.reset();
     restoreMutation.reset();
@@ -198,8 +228,13 @@ const ProfilesScreen = forwardRef<ProfilesScreenRef, ProfilesScreenProps>((props
       : { action: 'rename', revision, id: editor.profile.id, name: name.trim() });
   });
 
-  function restorePageFocus() {
+  function restorePageFocus(event: Event) {
+    event.preventDefault();
+    const trigger = dialogTrigger.current;
+    dialogTrigger.current = null;
     window.requestAnimationFrame(() => {
+      if (trigger?.isConnected && !trigger.disabled) trigger.focus();
+      else (hasInspectorSpace ? optionsHeading.current : optionsTrigger.current)?.focus();
       if (document.activeElement === document.body) titleRef.current?.focus();
     });
   }
@@ -242,22 +277,37 @@ const ProfilesScreen = forwardRef<ProfilesScreenRef, ProfilesScreenProps>((props
           }}>{restoreMutation.isPending ? reviewCopy.busy : reviewCopy.restore}</Button></div>
         </Panel>}
         <section aria-labelledby="profile-library-title" className={cn(styles.library())}>
-          <Heading id="profile-library-title" subtitle={copy.manageProfiles} badge={workspace.dirty && <Badge variant="warning">{copy.dirty}</Badge>} actions={<>
+          <Heading id="profile-library-title" badge={workspace.dirty && <Badge variant="warning">{copy.dirty}</Badge>} actions={<>
             <Button variant="ghost" disabled={busy} onClick={() => { void syncProfiles('from'); }}><ArrowDownToLine aria-hidden="true" />{syncIntent === 'from' && syncQuery.isFetching ? copy.checkingDevice : copy.syncFrom}</Button>
             <Button ref={syncTrigger} disabled={busy || !selected || !editingAllowed} onClick={() => { void syncProfiles('to'); }}><ArrowUpFromLine aria-hidden="true" />{copy.syncTo}</Button>
-          </>}>{copy.title}</Heading>
+          </>}>{copy.libraryTitle}</Heading>
           {syncIntent === 'from' && syncQuery.error && <p role="alert" className={cn(styles.error())}>{message(syncQuery.error)}</p>}
           {observed && <p role="status" className={cn(styles.summary())}>
             {Number.isFinite(observationTime) && copy.checked(deviceTime.format(observationTime))}
             {observed.activeProfileId === null && <> {copy.activeUnknown}</>}
           </p>}
-          <TilePicker headingAs="h3" headingId="profile-picker-title" label={copy.library}
-            footer={profiles.length === 0 && <p className={cn(styles.summary())}>{copy.emptyProfiles}</p>}
+          <InspectorRow options={selected && <ProfileOptions key={`${selected.id}-${optionsVersion}`} view={workspace} profile={selected} disabled={busy}
+            desktop={hasInspectorSpace} open={optionsOpen} headingRef={optionsHeading}
+            actions={<>
+              {!selected.preferred && <Button variant="ghost" size="icon" disabled={busy || !editingAllowed}
+                aria-label={copy.setDefault(selected.name)} title={copy.makeDefault}
+                onClick={() => saveProfile({ action: 'default', revision: workspace.revision, id: selected.id })}><Star aria-hidden="true" /></Button>}
+              <Button variant="ghost" size="icon" disabled={busy || !editingAllowed}
+                aria-label={copy.renameProfile(selected.name)} title={copy.rename}
+                onClick={(event) => openDialog({ kind: 'rename', revision: workspace.revision, profile: selected }, event.currentTarget)}><Pencil aria-hidden="true" /></Button>
+              <Button variant="ghost" size="icon" disabled={busy || !editingAllowed || !removal?.allowed}
+                aria-label={profileOptionsCopy.removeTitle(selected.name)} title={removal?.reason ?? profileOptionsCopy.remove}
+                onClick={(event) => openDialog({ kind: 'delete', revision: workspace.revision, profile: selected }, event.currentTarget)}><Trash2 aria-hidden="true" /></Button>
+            </>}
+            saving={presentationMutation.isPending} saveError={presentationMutation.variables?.id === selected.id ? presentationMutation.error?.message : undefined}
+            onSave={(values) => saveOptions(selected.id, values)} onDismiss={resetOptions} />}
           >
-            {profiles.map((profile) => <ProfileCard key={profile.id} profile={profile} view={workspace} observed={observed}
-              selected={profile.id === selected?.id} disabled={busy || selectionPending} onSelect={() => selectProfile(profile.id)} />)}
-            <AddTile disabled={busy || !editingAllowed} onClick={() => openDialog({ kind: 'create', revision: workspace.revision })}>{copy.newProfile}</AddTile>
-          </TilePicker>
+            <ProfilePicker pickerRef={pickerRef} view={workspace} selected={selected} observed={observed} disabled={busy || selectionPending}
+              actions={!hasInspectorSpace && selected && <Button ref={optionsTrigger} variant="ghost" disabled={busy || !editingAllowed || optionsOpen}
+                aria-haspopup="dialog" onClick={() => setOptionsProfileId(selected.id)}><Settings2 aria-hidden="true" />{profileOptionsCopy.title}</Button>}
+              canCreate={!busy && editingAllowed} onSelect={selectProfile}
+              onCreate={(trigger) => openDialog({ kind: 'create', revision: workspace.revision }, trigger)} />
+          </InspectorRow>
           {deviceOnly.length > 0 && <section aria-labelledby="device-only-profiles" className={cn(styles.devicePanel())}>
             <Heading as="h3" variant="card" size="subsection" inset={false} id="device-only-profiles">{copy.deviceOnly}</Heading>
             <p className={cn(styles.summary())}>{copy.deviceOnlyHelp}</p>
@@ -267,17 +317,7 @@ const ProfilesScreen = forwardRef<ProfilesScreenRef, ProfilesScreenProps>((props
             </li>)}</ul>
           </section>}
         </section>
-        {selected && <section aria-labelledby="editing-profile-title" className={cn(styles.editing())}>
-          <Heading ref={editingTitleRef} id="editing-profile-title" tabIndex={-1} subtitle={copy.editing} actions={<>
-              {!selected.preferred && <Button variant="ghost" disabled={busy || !editingAllowed} aria-label={copy.setDefault(selected.name)} onClick={() => saveProfile({ action: 'default', revision: workspace.revision, id: selected.id })}>{copy.makeDefault}</Button>}
-              <div className={cn(styles.profileActions())}>
-              <Button variant="ghost" disabled={busy || !editingAllowed} aria-label={copy.renameProfile(selected.name)} onClick={() => openDialog({ kind: 'rename', revision: workspace.revision, profile: selected })}><Pencil aria-hidden="true" />{copy.rename}</Button>
-              <ProfileOptions key={selected.id} view={workspace} profile={selected} disabled={busy} onSaved={setStatus} />
-              <Button variant="ghost" disabled={busy || !editingAllowed || !removal?.allowed} title={removal?.reason ?? undefined} aria-label={profileOptionsCopy.removeTitle(selected.name)} onClick={() => openDialog({ kind: 'delete', revision: workspace.revision, profile: selected })}><Trash2 aria-hidden="true" />{profileOptionsCopy.remove}</Button>
-              </div>
-          </>}>{selected.name || copy.unnamedProfile}</Heading>
-          <ConfigureScreen view={workspace} profile={selected} disabled={busy} />
-        </section>}
+        {selected && <ConfigureScreen key={selected.id} view={workspace} profile={selected} disabled={busy} />}
         {selected && reviewMode && <ReviewDialog view={workspace} selectedProfileId={selected.id} open onOpenChange={() => setReviewMode(null)}
           onFocusReturn={() => {
             const trigger = syncTrigger.current;

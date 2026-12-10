@@ -121,6 +121,7 @@ export async function mockBridge(page: Page, scenario: Scenario = {}) {
 
     if (method === 'GET') {
       if (path === '/api/workspace') return route.fulfill({ json: workspace });
+      if (path === '/api/workspace/modules') return route.fulfill({ json: workspace.modules });
       if (path === '/api/workspace/profile-sync') return route.fulfill({ json: {
         revision: workspace.revision, deviceRevision: 'fixture-device-profiles', checkedAt: '2026-12-10T15:00:00.000Z',
         profiles: workspace.appliedProject.profiles.map(({ id, name }) => ({ id: `profile_${id}`, name })),
@@ -161,8 +162,8 @@ export async function mockBridge(page: Page, scenario: Scenario = {}) {
         return route.fulfill({ json: workspace });
       }
       if (path === '/api/workspace/profile-presentation') {
-        const input = body as { id: number; showName: boolean };
-        workspace = createWorkspace({ ...workspace, revision: 'presentation-revision', dirty: true, project: { ...workspace.project, profiles: workspace.project.profiles.map((p) => p.id === input.id ? { ...p, showName: input.showName } : p) } });
+        const input = body as { id: number; iconPng?: string; clearIcon?: boolean };
+        workspace = createWorkspace({ ...workspace, revision: 'presentation-revision', dirty: true, project: { ...workspace.project, profiles: workspace.project.profiles.map((p) => p.id === input.id ? { ...p, hasIcon: input.clearIcon ? false : Boolean(input.iconPng) || p.hasIcon } : p) } });
         return route.fulfill({ json: workspace });
       }
       if (path === '/api/workspace/select-profile') return route.fulfill({ json: { ...workspace, lastResult: 'Profile switch acknowledged by CoreBAR.' } });

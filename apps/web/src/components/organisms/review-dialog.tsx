@@ -63,7 +63,7 @@ function profileChanges(view: ConfiguredWorkspace, profileId: number) {
   const summarize = (items: { name: string }[]) => items.map(({ name }) => name).join(', ');
   return [
     !previous ? review.addedProfile : previous.name !== next.name ? review.renamedProfile(previous.name, next.name) : null,
-    previous && (previous.showName !== next.showName || previous.hasIcon !== next.hasIcon) ? review.profileAppearance : null,
+    previous && previous.hasIcon !== next.hasIcon ? review.profileAppearance : null,
     added.length ? review.addedWidgets(summarize(added)) : null,
     removed.length ? review.removedWidgets(summarize(removed)) : null,
     updated.length ? review.updatedWidgets(summarize(updated)) : null,

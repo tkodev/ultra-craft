@@ -5,8 +5,10 @@ const styles = {
   root: cva('flex min-w-0 flex-wrap items-center justify-between gap-4', {
     variants: {
       topBorder: { true: 'border-t border-border pt-4' },
+      bottomBorder: { true: 'border-b border-border' },
       inset: { true: 'px-4 py-4 sm:px-5' },
     },
+    compoundVariants: [{ bottomBorder: true, inset: false, class: 'pb-3' }],
   }),
   content: cva('grid min-w-0 gap-1'),
   identity: cva('flex min-w-0 flex-wrap items-center gap-2'),
@@ -15,7 +17,7 @@ const styles = {
     defaultVariants: { size: 'section' },
   }),
   supporting: cva('text-sm text-muted-foreground'),
-  actions: cva('flex min-w-0 flex-wrap items-center gap-2'),
+  actions: cva('ml-auto flex min-w-0 flex-wrap items-center justify-end gap-2'),
 };
 
 type HeadingRef = HTMLHeadingElement;
@@ -23,6 +25,7 @@ type HeadingProps = ComponentPropsWithoutRef<'h2'> & VariantProps<typeof styles.
   as?: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
   variant?: 'section' | 'page' | 'card' | 'plain';
   topBorder?: boolean;
+  bottomBorder?: boolean;
   inset?: boolean;
   subtitle?: ReactNode;
   description?: ReactNode;
@@ -31,17 +34,16 @@ type HeadingProps = ComponentPropsWithoutRef<'h2'> & VariantProps<typeof styles.
   titleClassName?: string;
 };
 
-/** Section headings have a divider unless the surrounding layout provides one. */
 const Heading = forwardRef<HeadingRef, HeadingProps>((props, ref) => {
   // props
-  const { as: Tag = 'h2', variant = 'section', topBorder = variant === 'section', inset = variant === 'card',
+  const { as: Tag = 'h2', variant = 'section', topBorder = variant === 'section', bottomBorder = variant === 'card', inset = variant === 'card',
     size = Tag === 'h1' ? 'page' : Tag === 'h2' || variant === 'card' ? 'section' : 'subsection',
     subtitle, description, badge, actions, titleClassName, className, children, ...rest } = props;
 
   // jsx
   if (variant === 'plain') return <Tag ref={ref} data-slot="heading-title" className={cn(styles.title({ size }), titleClassName, className)} {...rest}>{children}</Tag>;
   return (
-    <header data-slot="heading" data-variant={variant} className={cn(styles.root({ topBorder, inset }), className)}>
+    <header data-slot="heading" data-variant={variant} className={cn(styles.root({ topBorder, bottomBorder, inset }), className)}>
       <div className={cn(styles.content())}>
         <div className={cn(styles.identity())}>
           <Tag ref={ref} data-slot="heading-title" className={cn(styles.title({ size }), titleClassName)} {...rest}>{children}</Tag>

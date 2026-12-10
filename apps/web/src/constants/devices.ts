@@ -34,7 +34,6 @@ export const devicesCopy = {
   pairConfirm: 'Start pairing',
   pairWaiting: 'Waiting for approval on CoreBAR…',
   cancel: 'Cancel',
-  moduleInventory: 'Module inventory',
 } as const;
 
 /** The bridge’s observed connection states and their display variants. */

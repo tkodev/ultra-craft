@@ -18,24 +18,25 @@ export function AddWidgetEditor({ view, profileId, onSaved }: Props) {
   // hooks
   const [source, setSource] = useState<typeof sources[number]>('native');
   const layout = view.layout.find((item) => item.profileId === profileId);
-  const [type, setType] = useState(view.widgetCatalog.find((item) => layout && item.slots + layout.usedSlots <= layout.capacity)?.type ?? '');
+  const nativeWidgets = view.widgetCatalog.filter((item) => !item.fields.some((field) => field.key === 'uid' && field.options?.length === 0));
+  const [type, setType] = useState(nativeWidgets.find((item) => layout && item.slots + layout.usedSlots <= layout.capacity)?.type ?? '');
   const [params, setParams] = useState<Record<string, unknown>>({});
   const [name, setName] = useState('');
   const [payload, setPayload] = useState<Record<string, unknown>>({});
   const [keys, setKeys] = useState<number[]>([]);
-  const [actions, setActions] = useState<Record<string, unknown>[]>([{ type: 'DELAY', seconds: 1 }]);
+  const [actions, setActions] = useState<Record<string, unknown>[]>([]);
   const [entity, setEntity] = useState('');
   const [group, setGroup] = useState('');
   const mutation = useBridgeMutation(({ action, input }: { action: WorkspaceAction; input: WorkspaceActionInput<WorkspaceAction> }) => bridgeApi.workspaceAction(action, input), bridgeInvalidations.workspace);
   const refresh = useBridgeMutation((capabilities?: Record<string, unknown>[]) => bridgeApi.workspaceAction(source === 'integration' ? 'refresh-integrations' : 'refresh-scene-actions', { revision: view.revision, capabilities }), bridgeInvalidations.workspace);
   // render vars
-  const definition = view.widgetCatalog.find((item) => item.type === type);
+  const definition = nativeWidgets.find((item) => item.type === type);
   const full = !layout?.canAdd || (source === 'native' && (definition?.slots ?? 1) + layout.usedSlots > layout.capacity);
   const busy = mutation.isPending || refresh.isPending || view.phase !== 'ready' || view.sourceChanged;
   const ready = source === 'native' ? Boolean(definition)
     : source === 'integration' ? view.integrationCatalog.entities.some((item) => item.id === entity)
     : source === 'group' ? view.pluginGroups.catalog.some((item) => item.identifier === group)
-    : Boolean(name.trim());
+    : Boolean(name.trim()) && (source !== 'scene' || actions.length > 0);
   // handlers
   const submit = (event: FormEvent) => {
     event.preventDefault(); if (busy || full || !ready) return;
@@ -51,10 +52,10 @@ export function AddWidgetEditor({ view, profileId, onSaved }: Props) {
   // jsx
   return <form className={cn(styles.root())} onSubmit={submit}>
     <Field label={copy.addType}>{(control) => <Select {...control} value={source} disabled={busy} onChange={(event) => { setSource(event.target.value as typeof source); mutation.reset(); }}>{sources.map((item) => <option key={item} value={item}>{labels[item]}</option>)}</Select>}</Field>
-    {source === 'native' ? <><Field label={copy.native}>{(control) => <Select {...control} value={type} required disabled={busy} onChange={(event) => { setType(event.target.value); setParams({}); }}><option disabled value="">{copy.none}</option>{view.widgetCatalog.map((item) => <option key={item.type} value={item.type} disabled={!layout || item.slots + layout.usedSlots > layout.capacity}>{item.name} · {item.slots}</option>)}</Select>}</Field>{definition && <NativeFields definition={definition} value={params} onChange={setParams} disabled={busy} />}</> : !['group','integration'].includes(source) && <Field label={copy.name}>{(control) => <Input {...control} maxLength={100} required value={name} disabled={busy} onChange={(event) => setName(event.target.value)} />}</Field>}
+    {source === 'native' ? <><Field label={copy.native}>{(control) => <Select {...control} value={type} required disabled={busy} onChange={(event) => { setType(event.target.value); setParams({}); }}><option disabled value="">{copy.none}</option>{nativeWidgets.map((item) => <option key={item.type} value={item.type} disabled={!layout || item.slots + layout.usedSlots > layout.capacity}>{item.name} · {item.slots}</option>)}</Select>}</Field>{definition && <NativeFields definition={definition} value={params} onChange={setParams} disabled={busy} />}</> : !['group','integration'].includes(source) && <Field label={copy.name}>{(control) => <Input {...control} maxLength={100} required value={name} disabled={busy} onChange={(event) => setName(event.target.value)} />}</Field>}
     {source === 'host' && <HostFields catalog={view.hostWidgets.catalog} value={payload} onChange={setPayload} disabled={busy} />}
     {source === 'shortcut' && <ShortcutFields catalog={view.pluginShortcuts.catalog} keys={keys} onChange={setKeys} disabled={busy} />}
-    {source === 'scene' && <><Button variant="secondary" disabled={busy} onClick={() => refresh.mutate(undefined)}>{copy.refreshActions}</Button><ActionSequenceEditor actions={actions} onChange={setActions} catalog={view.sceneCards.actions} profiles={view.project.profiles} disabled={busy} onRefreshCapabilities={(requests) => refresh.mutateAsync(requests)} /></>}
+    {source === 'scene' && <><Button variant="secondary" disabled={busy} onClick={() => refresh.mutate(undefined)}>{copy.refreshActions}</Button><ActionSequenceEditor allowEmpty actions={actions} onChange={setActions} catalog={view.sceneCards.actions} profiles={view.project.profiles} disabled={busy} onRefreshCapabilities={(requests) => refresh.mutateAsync(requests)} /></>}
     {source === 'integration' && <><Button variant="secondary" disabled={busy} onClick={() => refresh.mutate(undefined)}>{copy.loadEntities}</Button><Field label={copy.integrations}>{(control) => <Select {...control} required value={entity} onChange={(event) => setEntity(event.target.value)}><option value="">{copy.none}</option>{view.integrationCatalog.entities.map((item) => <option key={text(item.id)} value={text(item.id)}>{text(item.name)} · {text(item.category)} {item.online === false ? '· Offline' : ''}</option>)}</Select>}</Field></>}
     {source === 'group' && <Field label={copy.group}>{(control) => <Select {...control} required value={group} onChange={(event) => setGroup(event.target.value)}><option value="">{copy.none}</option>{view.pluginGroups.catalog.map((item) => <option key={text(item.identifier)} value={text(item.identifier)}>{text(item.name)}</option>)}</Select>}</Field>}
     {mutation.error && <p role="alert" className={cn(styles.error())}>{mutation.error.message}</p>}{refresh.error && <p role="alert" className={cn(styles.error())}>{refresh.error.message}</p>}

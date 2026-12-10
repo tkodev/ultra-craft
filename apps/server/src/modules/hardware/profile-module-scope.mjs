@@ -26,20 +26,9 @@ function parseRecord(raw) {
   throw new Error('Unsupported native profile module configuration');
 }
 
-function profileModuleOrder(data) {
-  const order = data[orderField];
-  if (order === undefined) return [];
-  if (!Array.isArray(order) || !order.every(isId) || new Set(order).size !== order.length) {
-    throw new Error('Unsupported profile module order');
-  }
-  return order;
-}
-
 function includedModuleIds(data, modules) {
   const excluded = new Set(nativeProfileExcludedModuleIds(data));
-  const available = new Set(modules.map(module => module.id).filter(id => !excluded.has(id)));
-  const order = profileModuleOrder(data).filter(id => available.delete(id));
-  return [...order,...available];
+  return modules.filter(module => !excluded.has(module.id)).map(module => module.id);
 }
 
 export function nativeProfileModuleMembership(path) {
@@ -48,41 +37,6 @@ export function nativeProfileModuleMembership(path) {
     const modules = db.prepare(moduleIds).all();
     return db.prepare(`${profileRows} ORDER BY sort_id,id`).all().map(profile =>
       ({profileId:profile.id,moduleIds:includedModuleIds(parseRecord(profile.data),modules)}));
-  } finally { db.close(); }
-}
-
-export function nativeProfileModuleOrders(path) {
-  const db = open(path);
-  try {
-    return db.prepare(`${profileRows} ORDER BY id`).all().flatMap(profile => {
-      const ids = profileModuleOrder(parseRecord(profile.data));
-      return ids.length ? [{profileId:profile.id,moduleIds:ids}] : [];
-    });
-  } finally { db.close(); }
-}
-
-export function reorderNativeProfileModules(path, {profileId,ids} = {}) {
-  if (!isId(profileId) || !Array.isArray(ids) || ![...ids].every(isId) || new Set(ids).size !== ids.length) {
-    throw new Error('Invalid profile module order');
-  }
-  const db = open(path, false);
-  try {
-    db.exec('BEGIN IMMEDIATE');
-    try {
-      const profile = db.prepare(`${profileRows} AND id=?`).get(profileId);
-      if (!profile) throw new Error('Unknown profile');
-      const data = parseRecord(profile.data);
-      const available = includedModuleIds(data,db.prepare(moduleIds).all());
-      if (ids.length !== available.length || ids.some(id => !available.includes(id))) {
-        throw new Error('Module order must include every module in this profile exactly once');
-      }
-      if (ids.some((id,index) => available[index] !== id)) {
-        data[orderField] = ids;
-        db.prepare("UPDATE json_store SET data=? WHERE type='profile' AND id=?").run(JSON.stringify(data),profileId);
-      }
-      db.exec('COMMIT');
-      return {profileId,ids,scope:'profile'};
-    } catch (error) { db.exec('ROLLBACK'); throw error; }
   } finally { db.close(); }
 }
 
@@ -200,59 +154,49 @@ export function nativeProfileModuleRemovalReviews(path) {
   } finally { db.close(); }
 }
 
-export function setNativeProfileModuleIncluded(path, {profileId,moduleId,included,confirm} = {}) {
-  if (typeof included !== 'boolean') throw new Error('Choose whether to include this module');
-  if (!included && confirm !== true) throw new Error('Confirm removing the module from this profile');
+export function removeNativeProfileModule(path, {profileId,moduleId,confirm} = {}) {
+  if (confirm !== true) throw new Error('Confirm removing the module from this profile');
   const db = open(path, false);
   try {
     db.exec('BEGIN IMMEDIATE');
     try {
       const records = selectedRecords(db, profileId, moduleId);
       const {profileData,serialNo,excluded} = records;
-      const result = {profileId,moduleId,included,serialNo,removedWidgetIds:[],removedAutomationIds:[],ownedAttachmentCount:0};
+      const result = {profileId,moduleId,included:false,serialNo,removedWidgetIds:[],removedAutomationIds:[],ownedAttachmentCount:0};
       const writeProfile = db.prepare("UPDATE json_store SET data=? WHERE type='profile' AND id=?");
-      if (included) {
-        if (excluded.includes(moduleId)) {
-          const remaining = excluded.filter(id => id !== moduleId);
-          if (remaining.length) profileData[exclusionField] = remaining;
-          else delete profileData[exclusionField];
-          writeProfile.run(JSON.stringify(profileData), profileId);
-        }
-      } else {
-        const plan = removalPlan(db, {profileId,moduleId,...records});
-        const membershipChanged = !excluded.includes(moduleId);
-        if (membershipChanged) profileData[exclusionField] = [...excluded,moduleId];
-        const order = profileModuleOrder(profileData);
-        const orderChanged = order.includes(moduleId);
-        if (orderChanged) {
-          const remaining = order.filter(id => id !== moduleId);
-          if (remaining.length) profileData[orderField] = remaining;
-          else delete profileData[orderField];
-        }
-        const moduleConfigChanged = plan.moduleConfigList?.length !== profileData.moduleConfigList?.length;
-        if (moduleConfigChanged) profileData.moduleConfigList = plan.moduleConfigList;
-        const widgetConfigChanged = plan.widgetConfigList && plan.widgetConfigList.length !== profileData.widgetConfigList.length;
-        if (widgetConfigChanged) profileData.widgetConfigList = plan.widgetConfigList;
-        if (membershipChanged || orderChanged || moduleConfigChanged || widgetConfigChanged) writeProfile.run(JSON.stringify(profileData), profileId);
-        if (plan.moduleChanged) db.prepare("UPDATE json_store SET data=? WHERE type='module' AND id=?")
-          .run(JSON.stringify(plan.moduleData), moduleId);
-        if (plan.ownedAttachmentCount) {
-          const removeFile = db.prepare('DELETE FROM file_store WHERE owner_id=?');
-          for (const id of plan.removedWidgetIds) removeFile.run(id);
-          const removeVivoFile = db.prepare('DELETE FROM file_store WHERE owner_id=? AND file_name=?');
-          for (const file of plan.vivoFiles) removeVivoFile.run(moduleId,file);
-        }
-        if (plan.removedWidgetIds.length) {
-          const removeWidget = db.prepare("DELETE FROM json_store WHERE type='profileCbWidget' AND k1=? AND id=?");
-          for (const id of plan.removedWidgetIds) removeWidget.run(String(profileId), id);
-          const reorder = db.prepare("UPDATE json_store SET sort_id=? WHERE type='profileCbWidget' AND k1=? AND id=?");
-          plan.retainedWidgets.forEach((widget,index) => {
-            if (widget.sort_id !== index) reorder.run(index, String(profileId), widget.id);
-          });
-        }
-        result.removedWidgetIds = plan.removedWidgetIds;
-        result.ownedAttachmentCount = plan.ownedAttachmentCount;
+      const plan = removalPlan(db, {profileId,moduleId,...records});
+      const membershipChanged = !excluded.includes(moduleId);
+      if (membershipChanged) profileData[exclusionField] = [...excluded,moduleId];
+      const order = profileData[orderField];
+      const orderChanged = Array.isArray(order) && order.includes(moduleId);
+      if (orderChanged) {
+        const remaining = order.filter(id => id !== moduleId);
+        if (remaining.length) profileData[orderField] = remaining;
+        else delete profileData[orderField];
       }
+      const moduleConfigChanged = plan.moduleConfigList?.length !== profileData.moduleConfigList?.length;
+      if (moduleConfigChanged) profileData.moduleConfigList = plan.moduleConfigList;
+      const widgetConfigChanged = plan.widgetConfigList && plan.widgetConfigList.length !== profileData.widgetConfigList.length;
+      if (widgetConfigChanged) profileData.widgetConfigList = plan.widgetConfigList;
+      if (membershipChanged || orderChanged || moduleConfigChanged || widgetConfigChanged) writeProfile.run(JSON.stringify(profileData), profileId);
+      if (plan.moduleChanged) db.prepare("UPDATE json_store SET data=? WHERE type='module' AND id=?")
+        .run(JSON.stringify(plan.moduleData), moduleId);
+      if (plan.ownedAttachmentCount) {
+        const removeFile = db.prepare('DELETE FROM file_store WHERE owner_id=?');
+        for (const id of plan.removedWidgetIds) removeFile.run(id);
+        const removeVivoFile = db.prepare('DELETE FROM file_store WHERE owner_id=? AND file_name=?');
+        for (const file of plan.vivoFiles) removeVivoFile.run(moduleId,file);
+      }
+      if (plan.removedWidgetIds.length) {
+        const removeWidget = db.prepare("DELETE FROM json_store WHERE type='profileCbWidget' AND k1=? AND id=?");
+        for (const id of plan.removedWidgetIds) removeWidget.run(String(profileId), id);
+        const reorder = db.prepare("UPDATE json_store SET sort_id=? WHERE type='profileCbWidget' AND k1=? AND id=?");
+        plan.retainedWidgets.forEach((widget,index) => {
+          if (widget.sort_id !== index) reorder.run(index, String(profileId), widget.id);
+        });
+      }
+      result.removedWidgetIds = plan.removedWidgetIds;
+      result.ownedAttachmentCount = plan.ownedAttachmentCount;
       db.exec('COMMIT');
       return result;
     } catch (error) { db.exec('ROLLBACK'); throw error; }
@@ -265,7 +209,6 @@ export function filterProfileBindings(request, selectedProfileId, {path} = {}) {
   const selected = `profile_${id}`;
   if (!isId(id) || !request.data.some(profile => profile.id === selected)) throw new Error('Unknown profile to display');
   const excludedSerials = new Set();
-  const serialOrder = new Map();
   if (path) {
     const db = open(path);
     try {
@@ -273,24 +216,18 @@ export function filterProfileBindings(request, selectedProfileId, {path} = {}) {
       if (!profile) throw new Error('Unknown profile to display');
       const data = parseRecord(profile.data);
       const excluded = new Set(nativeProfileExcludedModuleIds(data));
-      const order = new Map(profileModuleOrder(data).map((id,index) => [id,index]));
-      if (excluded.size || order.size) {
+      if (excluded.size) {
         for (const row of db.prepare(moduleRows).all()) {
-          if (!excluded.has(row.id) && !order.has(row.id)) continue;
+          if (!excluded.has(row.id)) continue;
           const {sn} = parseRecord(row.columns);
           if (typeof sn !== 'string' || !sn) throw new Error('Module identity is unavailable');
-          if (excluded.has(row.id)) excludedSerials.add(sn.toLowerCase());
-          if (order.has(row.id)) serialOrder.set(sn.toLowerCase(),order.get(row.id));
+          excludedSerials.add(sn.toLowerCase());
         }
       }
     } finally { db.close(); }
   }
   return {...request,data:request.data.map(profile => {
     const modules = profile.id === selected ? profile.module.filter(module => !excludedSerials.has(module.serialNo.toLowerCase())) : [];
-    if (serialOrder.size) {
-      const position = module => serialOrder.get(module.serialNo.toLowerCase())??Number.MAX_SAFE_INTEGER;
-      modules.sort((a,b) => position(a)-position(b));
-    }
     return {...profile,module:modules};
   })};
 }

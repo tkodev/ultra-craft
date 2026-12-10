@@ -86,6 +86,7 @@ export const moduleSchema = z.object({
 export const modulesSchema = z.object({
   profiles: z.array(profileIdentity),
   modules: z.array(moduleSchema),
+  deferred: z.literal(true).optional(),
   error: z.string().optional(),
 })
 

@@ -26,6 +26,7 @@ type ActionSequenceEditorProps = {
   catalog: ActionDraft[];
   profiles: ProfileChoice[];
   disabled?: boolean;
+  allowEmpty?: boolean;
   onRefreshCapabilities?: (requests: ActionDraft[]) => Promise<unknown> | void;
   renderHostFields?: (props: HostEditorProps) => ReactNode;
 };
@@ -74,7 +75,7 @@ function actionDefaults(definition: ActionDraft, profiles: ProfileChoice[], sour
 
 const ActionSequenceEditor = forwardRef<ActionSequenceEditorRef, ActionSequenceEditorProps>((props, ref) => {
   // props
-  const { actions, onChange, catalog, profiles, disabled = false, onRefreshCapabilities, renderHostFields } = props;
+  const { actions, onChange, catalog, profiles, disabled = false, allowEmpty = false, onRefreshCapabilities, renderHostFields } = props;
 
   // hooks
   const [refreshing, setRefreshing] = useState(false);
@@ -153,7 +154,7 @@ const ActionSequenceEditor = forwardRef<ActionSequenceEditorRef, ActionSequenceE
             <div className={cn(styles.actions())}>
               <Button variant="ghost" disabled={index === 0} onClick={() => move(index, -1)}>{copy.moveEarlier}</Button>
               <Button variant="ghost" disabled={index === actions.length - 1} onClick={() => move(index, 1)}>{copy.moveLater}</Button>
-              <Button variant="ghost" disabled={actions.length <= 1} onClick={() => onChange(actions.filter((_, position) => position !== index))}>{copy.removeAction}</Button>
+              <Button variant="ghost" disabled={!allowEmpty && actions.length <= 1} onClick={() => onChange(actions.filter((_, position) => position !== index))}>{copy.removeAction}</Button>
             </div>
           </fieldset>
         );

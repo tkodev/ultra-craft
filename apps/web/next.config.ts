@@ -3,6 +3,7 @@ import type { NextConfig } from "next";
 const config: NextConfig = {
   transpilePackages: ["@ultra-craft/ui", "@ultra-craft/api", "@ultra-craft/query"],
   poweredByHeader: false,
+  devIndicators: false,
   async headers() {
     return [{ source: '/:path*', headers: [
       { key: 'Content-Security-Policy', value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'" },

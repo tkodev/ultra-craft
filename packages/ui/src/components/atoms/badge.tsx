@@ -4,9 +4,13 @@ import { cn, cva, type VariantProps } from "../../utils/theme";
 
 const styles = {
   root: cva(
-    "focus-ring inline-flex w-fit shrink-0 items-center gap-1 rounded-full border border-transparent px-2 py-0.5 text-meta font-medium [&>svg]:pointer-events-none [&>svg]:size-3",
+    "focus-ring w-fit shrink-0 items-center gap-1 rounded-full border border-transparent font-medium [&>svg]:pointer-events-none [&>svg]:size-3",
     {
       variants: {
+        size: {
+          default: "inline-flex px-2 py-0.5 text-meta",
+          compact: "inline-block max-w-full truncate px-1.5 py-0 text-xs leading-3",
+        },
         variant: {
           default: "border-border bg-secondary text-secondary-foreground",
           secondary: "border-border bg-muted text-muted-foreground",
@@ -16,7 +20,7 @@ const styles = {
           destructive: "border-destructive/25 bg-destructive/10 text-destructive",
         },
       },
-      defaultVariants: { variant: "default" },
+      defaultVariants: { size: "default", variant: "default" },
     },
   ),
 };
@@ -27,14 +31,14 @@ type BadgeProps = ComponentPropsWithoutRef<"span"> &
 
 const Badge = forwardRef<BadgeRef, BadgeProps>((props, ref) => {
   // props
-  const { asChild, variant, className, ...rest } = props;
+  const { asChild, size, variant, className, ...rest } = props;
 
   // render vars
   const Component = asChild ? Slot.Root : "span";
 
   // jsx
   return (
-    <Component ref={ref} data-slot="badge" className={cn(styles.root({ variant }), className)} {...rest} />
+    <Component ref={ref} data-slot="badge" className={cn(styles.root({ size, variant }), className)} {...rest} />
   );
 });
 Badge.displayName = "Badge";

@@ -22,8 +22,11 @@ and module setup into one workspace. Profile drafts remain editable offline.
 
 Each destination has a page-specific header. Shared `Heading` components own
 section top borders, spacing, typography and action wrapping. Page titles and
-card headers omit the top border. Section cards use the shared card heading.
+card headers omit the top border. The shared card heading separates the header
+from the card content with a bottom border.
 Subtitles appear below the title. Dialog titles use the plain variant by default.
+Profiles, Modules and Customize share a two-column layout on wide screens.
+Each inline options card and its sibling fill the same row height.
 Profiles keeps configuration actions in its header. Use separate headings for the profile
 library, modules and widgets. Connection status reflects a recent check.
 A saved pairing identifies the device across address changes.
@@ -32,12 +35,10 @@ A saved pairing identifies the device across address changes.
 
 ### Profile library
 
-Profiles and Modules share a dotted tile picker. Profile tiles show an icon, name,
-counts and status. Place a dashed **New profile** tile at the end of the grid. Keep widget
-previews in the selected module editor, not the profile library. Show the startup
-default and the profile observed on CoreBAR as separate states. Keep the selected
-profile in the URL. Create, rename, delete and set the default in the local
-library. Keep profile deletions and default changes local until device sync.
+Use profile tiles under **Profiles**, with a **New profile** tile at the end.
+Keep the selected profile in the URL and show the startup default and the
+profile observed on CoreBAR as separate states. Create, rename, delete and set the default in the
+local library. Keep profile deletions and default changes local until device sync.
 
 The local library owns editable profile contents. Use a complete
 UltraWorkspace desktop `.umpf` export to bring in widgets, assets, actions
@@ -48,15 +49,34 @@ and module bindings. [CoreBAR profile readback limits](../architecture/corebar-p
 Use a module canvas with the same visual selection pattern as widgets. Open
 gesture and action editors for the selected Knob Key, Dot Key or Sense Cube.
 For Vivo Cube, show the selected display layer and supported normal and pressed
-assets with their configured scaling. Keep module and editor selection in the URL.
+assets with their configured scaling. Removing a Vivo button or layer clears
+matching bindings in the selected profile. Keep module and editor selection in the URL.
 Keep saved configurations available for disconnected modules.
+Use **Customize** for the module editor heading. Module tiles show live status and
+use the same compact pills as profile tiles for their connection method. The selected
+module’s settings card uses its name and puts reorder and remove controls in the
+header. The **CoreBAR** card links to hardware
+settings. Widget cards use the widget name and a single
+**Update draft** button for changes across tabs. Vivo buttons use Content and
+Appearance tabs in a side card or mobile dialog. The layer picker sits below the
+buttons. New Vivo layers get numbered names.
 
-Keep one fixed CoreBAR tile. **Connect module** adds a known module to the current
-profile, or discovers a new physical module. Module identities and connection
-settings are shared. Membership, widgets and bindings belong to each profile.
-Removing a module from the draft clears its bindings and dependent widgets in
-that profile. Devicewide rules remain in Automations. Membership edits stay local,
-and removed modules can be added back from the known inventory.
+Use the same responsive tile height for profiles, modules, CoreBAR widgets and
+Vivo buttons. The CoreBAR module tile spans two columns. Attached modules and
+**Connect module** are square when space allows. Show only modules in the
+selected profile, including offline modules.
+The editor reads module status from CoreBAR every three seconds. Status reads
+defer to hardware operations already in progress.
+**Connect module** scans wired hardware. Select devices from the scan to add
+them to the profile draft with fresh settings. New profiles start with CoreBAR
+and no modules. Imported projects retain their existing module membership.
+
+Modules use one project-wide order. Moving a module changes the order across
+profiles, with modules outside the current profile staying in their positions.
+Removing a module clears its actions, display settings and dependent widgets
+from the selected profile. Widget setup offers only modules in that profile.
+Other profiles retain their configuration. Devicewide rules remain in
+Automations. Scan again to add the module back.
 
 For Vivo, show automatic CoreBAR-hotspot setup or preserved imported custom Wi-Fi.
 Multiple cubes have separate identities and editors. Review handles required
@@ -73,8 +93,9 @@ preserve unknown placements. Support drag reordering and keyboard-operated move
 controls. Removing a placement leaves its provider installed. Show the target
 runtime for actions and keep shared provider settings outside the placement.
 
-Keep previews flat, with device output at its original aspect ratio. Use the
-1424 × 280 proportions for CoreBAR at readable widths. Label each source.
+Keep previews flat and label each source. Show device output at its original aspect
+ratio, including CoreBAR’s 1424 × 280 captures. The editable placement diagram uses
+the shared tile height.
 
 - **Placement diagram** shows the draft arrangement. Selection markers belong to the editor.
 - **Saved image** shows the stored asset with its deployment scaling and fit.
@@ -84,9 +105,12 @@ Keep previews flat, with device output at its original aspect ratio. Use the
 
 ## Saving, deployment and recovery
 
-Confirmed edits persist directly in the local draft. **Rename** and **Options**
-open separate dialogs beside each other. Options edits the profile name visibility
-and image. Its Save updates the local draft, and Cancel discards unsaved edits.
+Confirmed edits persist directly in the local draft. **Rename** opens a dialog.
+**Options - [profile name]** sits beside the profile selector on wider screens. Its
+header holds the default, rename and delete controls. On smaller screens,
+**Profile options** opens the card in a dialog from the profile selector. Save updates
+the image in the local draft, and Cancel discards unsaved edits. CoreBAR shows
+profile names after the next device sync.
 Draft changes remain marked as unapplied until a device sync. Sync controls stay
 in the library header, wrapping on smaller
 screens. Workspace rename, import, export and previous configurations live in Settings.
@@ -152,7 +176,7 @@ and check the physical controls when Review reports a pending reload.
 
 - Use labeled sidebar navigation on desktop and a horizontal strip on smaller
   screens. Keep the active destination in view. Header pills are 36px with a mouse
-  and 44px with coarse pointers. Give profile cards room to wrap on phones.
+  and 44px with coarse pointers. Keep the profile picker and add button usable on phones.
 - Use a side inspector when there is room. On smaller screens, open a focused
   dialog and keep tile labels and forms readable without page-wide overflow.
   Use 360px and 200% zoom as design constraints.

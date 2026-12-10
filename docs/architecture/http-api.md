@@ -42,6 +42,7 @@ The API package defines request and response contracts.
 | POST | /api/workspace/select-profile | `{revision,id,confirm:true}`; switch an applied profile now without changing the default |
 | POST | /api/workspace/confirm-module-reload | `{revision,confirm:true}`; acknowledge the app-to-Home reload after a clean deployment |
 | POST | /api/workspace/plugin-shortcut | `{revision,id,keys,buttonId?}`; local USB shortcut edit, optional group child ID |
+| POST | /api/workspace/configure-plugin-widget | `{revision,id,name?,scale?,shortcuts?:[{buttonId?,keys}]}`; atomically updates the local draft |
 | POST | /api/workspace/add-plugin-group | `{revision,profileId,identifier,name?}`; one-slot group from a fully supported USB pack |
 | POST | /api/workspace/refresh-scene-actions | `{revision}`; load eligible CoreBAR app actions for Multi-Action cards; five-minute session cache |
 | POST | /api/workspace/add-scene-card | `{revision,profileId,name,actions,iconScale?}`; local Multi-Action tile |
@@ -74,7 +75,7 @@ Connection request bodies are capped at 32,000 bytes; native edit bodies at 10,0
 
 Next.js serves Profiles at `/` and `/profiles` for profile management and
 module layout and action editing. The other pages are `/devices` for CoreBAR
-pairing, inventory, hardware controls and screen capture, `/marketplace` for
+pairing, hardware controls and screen capture, `/marketplace` for
 packages, `/automations` for devicewide rules and `/settings` for app preferences,
 workspace import/export, services and permissions. TrueNAS setup is at
 `/providers/truenas`. Older paths redirect where supported. The domain server
@@ -145,7 +146,7 @@ serials.
 | Method | Path | Input / result |
 | --- | --- | --- |
 | GET | /api/settings | Project review, module online state, screensaver availability, sensitivity and recovery records |
-| GET | /api/workspace/modules | Module inventory and supported native bindings |
+| GET | /api/workspace/modules | Module connection status and supported native bindings. `deferred: true` means a foreground operation has priority |
 | POST | /api/workspace/dot-profile | `{revision,moduleId,profileId,targetProfileId,button?,event?}`; `operation` is set/create/clear/enable/disable; target required for set/create; defaults button1/click/set |
 | POST | /api/settings/sensitivity | `{moduleId,value,expectedRevision,confirm:true}`; immediate hardware write |
 | POST | /api/settings/restore-sensitivity | `{backupId,confirm:true}` |
@@ -195,7 +196,7 @@ Supported automation actions are `DELAY` (`seconds`), `CHANGE_PROFILE` (`profile
 
 ### Profile appearance and module sequences
 
-`POST /api/workspace/profile-presentation` accepts the reviewed revision, profile `id`, optional boolean `showName`, a PNG encoded as `iconPng` (up to 512 KiB decoded), or `clearIcon:true`. Changes stay local. PNGs use the desktop `profile_icon` attachment and content-addressed incremental uploads. Clearing retains the attachment for recovery.
+`POST /api/workspace/profile-presentation` accepts the reviewed revision, profile `id`, and either a PNG encoded as `iconPng` (up to 512 KiB decoded), or `clearIcon:true`. Changes stay local. PNGs use the desktop `profile_icon` attachment and content-addressed incremental uploads. Clearing retains the attachment for recovery.
 
 `POST /api/workspace/module-actions` accepts revision, `moduleId`, `profileId`, gesture `event`, Dot Key `button`, and `operation:save|enable|disable|clear`. Save takes 1–20 shared actions, original `sourceIndex` values when editing (null for new actions), and optional `promptText`/`promptEnabled`. Unknown or inconsistent imported scenes are preserved. App actions use the existing eligible-app refresh and deployment preflight. Module changes retain offline and reload checks.
 
@@ -272,27 +273,29 @@ pushes and rechecks that permission before each request. Nothing starts on deplo
 
 `POST /api/workspace/prepare-module` accepts `{revision,operation:"discover-wired"}` for a five-second CAN scan, or `{revision,operation:"stop-discovery"}` to stop discovery explicitly. Both require the selected project identity and clear recovery state. Results include `complete`, `stopped`, `conflicting`, `rejected` and sanitized `modules`. An incomplete scan must not be treated as an authoritative inventory. Discovery does not add, pair or configure modules.
 
-Wired discovery also retains a private, revision-bound five-minute cache. The same
-`prepare-module` endpoint accepts `{revision,operation:"add-discovered-wired",
-identities:[<scan identity>],confirmLocal:true}` for new wired Dot Key, Knob Key, Vivo Cube, Sense Cube and PC Boot records. It
-preserves old modules and saves the discovery locally. A selected-profile Review
-save handles the required wired connection changes. Reviews expose sanitized
-identities and network settings without serial numbers or credentials.
-Vivo review exposes only the automatic/custom mode and a custom network name.
-New CAN serials use the uppercase form required by firmware join comparisons.
-
+Wired discovery retains a private, revision-bound five-minute cache. Send
+`{revision,operation:"add-discovered-wired",profileId,identities,confirmLocal:true}`
+to add modules from that scan to the selected profile draft. Supported wired
+devices are Dot Key, Knob Key, Vivo Cube, Sense Cube and PC Boot Card. A matching
+device already registered for another profile keeps its ID and gateway address.
+Adding it starts fresh profile configuration. A new serial creates a gateway
+record and requires gateway deployment. New CAN serials use the uppercase form
+required by firmware join comparisons.
 
 ### Module lifecycle
 
 `POST /api/workspace/reorder-modules` takes `{revision,profileId,ids}` with each
-module in that profile once. `remove-module` takes `{revision,profileId,moduleId,confirm:true}`
-and removes that profile’s module bindings and dependent widget placements.
-It preserves the module identity and devicewide rules. `include-module` takes
-`{revision,profileId,moduleId}` to re-add a known module locally. `profileModules`,
-`appliedProfileModules` and `profileModuleRemoval` describe membership and removal
-impact. `appliedProfileId` records the last explicitly applied profile, not a live
-screen observation. CoreBAR is not removable. Older callers omitting `profileId`
-retain the guarded whole-project removal operation.
+module in that profile once. It updates the project order by reordering those
+modules in their existing positions. Every profile uses that order filtered by
+membership. Earlier per-profile order fields are ignored.
+
+`remove-module` takes `{revision,profileId,moduleId,confirm:true}` and removes
+that profile’s bindings, scoped Vivo display and dependent widgets. The module
+identity and devicewide rules remain available for other profiles.
+`profileModules`, `appliedProfileModules` and `profileModuleRemoval` describe
+membership and removal impact. `appliedProfileId` records the last explicitly
+applied profile. Older callers omitting `profileId` retain the guarded
+project-wide operations.
 
 Membership edits stay local until Review. Activation through Sync to device sends the selected
 profile’s bindings and preserves the devicewide rule list. Review links to

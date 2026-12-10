@@ -1,7 +1,7 @@
 import {worldClockPresets} from './constants/world-clock.ts';
 import {randomUUID} from 'node:crypto';
 import {DatabaseSync} from 'node:sqlite';
-import {summarizeNativeProject} from './native-project.ts';
+import {nativeProfileExcludedModuleIds,summarizeNativeProject} from './native-project.ts';
 import {isRecord} from './record.ts';
 
 const CAPACITY = 5, SENSE_CUBE_PRODUCT = 268435460, PC_BOOT_PRODUCT = 268435461;
@@ -135,7 +135,7 @@ function validatedName(name: unknown) {
   if (typeof name !== 'string' || name.length > 100 || /[\u0000-\u001f]/u.test(name)) throw new Error('Invalid widget name');
   return name.trim();
 }
-function validateParams(db: DatabaseSync, def: WidgetDefinition, params: Record<string, unknown>, current: Record<string, unknown> = {}): ValidatedParams {
+function validateParams(db: DatabaseSync, profileId: number, def: WidgetDefinition, params: Record<string, unknown>, current: Record<string, unknown> = {}): ValidatedParams {
   object(params);
   const allowed = new Set(def.fields.map(field => field.key));
   if (Object.keys(params).some(key => !allowed.has(key))) throw new Error('Unsupported widget parameter');
@@ -147,6 +147,9 @@ function validateParams(db: DatabaseSync, def: WidgetDefinition, params: Record<
   }
   if (def.moduleProduct) {
     if (typeof values.uid !== 'string' || !modules(db,def.moduleProduct).some(module => module.value === values.uid)) throw new Error(`Choose an existing ${def.type==='PC_BOOT'?'PC Boot':'Sense Cube'} module`);
+    const profile = db.prepare("SELECT data FROM json_store WHERE type='profile' AND id=?").get(profileId);
+    if (!profile) throw new Error('Unknown profile');
+    if (nativeProfileExcludedModuleIds(readObject(profile.data)).includes(Number(values.uid))) throw new Error('Add this module to the current profile before using it in a widget');
     return {kind:'module',uid:values.uid};
   }
   if (def.type === 'WORLD_TIME') {
@@ -225,7 +228,7 @@ export function addNativeWidget(path: string, {profileId,type,params = {},name}:
     const rows = rowsForProfile(db,profileId), currentLayout = layout(rows);
     if (currentLayout.unknownSize) throw new Error('Cannot add a widget while the profile contains a widget of unknown size');
     if (currentLayout.usedSlots + def.slots > CAPACITY) throw new Error('The CoreBAR homescreen supports five widget slots; Clock uses two');
-    const values = validateParams(db,def,params);
+    const values = validateParams(db,profileId,def,params);
     const uid = randomUUID().replaceAll('-','').slice(0,16);
     const attrs = {icon:'',name:label,uid,widgetType:def.hostMetric?'pcCtrl':def.icon ? 'module' : 'basic'};
     const deployment: Record<string, unknown> = {id:def.type === 'TIME' ? randomUUID().replaceAll('-','').slice(0,16) : uid,type};
@@ -245,7 +248,7 @@ export function configureNativeWidget(path: string, {id,params = {},name}: Widge
   if (id === undefined || !Number.isSafeInteger(id) || id <= 0) throw new Error('Invalid widget');
   if (name !== undefined) name = validatedName(name);
   return transaction(path,db => {
-    const row = db.prepare("SELECT columns,data FROM json_store WHERE type='profileCbWidget' AND id=?").get(id);
+    const row = db.prepare("SELECT k1,columns,data FROM json_store WHERE type='profileCbWidget' AND id=?").get(id);
     if (!row) throw new Error('Unknown widget');
     const attrs = readObject(row.columns), data = readObject(row.data);
     const deployment = data.deploymentData;
@@ -253,7 +256,7 @@ export function configureNativeWidget(path: string, {id,params = {},name}: Widge
     if (!def || data.typeId !== def.typeId) throw new Error('Unsupported native widget configuration');
     if(def.hostMetric&&(attrs.widgetType!=='pcCtrl'||data.extCmd!==def.type))throw new Error('Inconsistent native host metrics widget');
     if (!isRecord(deployment) || typeof deployment.id !== 'string' || !deployment.id) throw new Error('Missing native widget identity');
-    const values = validateParams(db,def,params,currentParams(def,data,deployment));
+    const values = validateParams(db,Number(row.k1),def,params,currentParams(def,data,deployment));
     applyParams(def,data,deployment,values);
     if (name !== undefined) {
       attrs.name = name;

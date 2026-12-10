@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { previewNativeProfiles,setNativeDefaultProfile } from '@ultra-craft/corebar/native-project';
 import { profileChanges, stageSelectedProfile } from './profile-snapshot.mjs';
-import { nativeProfileModuleMembership,setNativeProfileModuleIncluded } from '../hardware/profile-module-scope.mjs';
+import { nativeProfileModuleMembership } from '../hardware/profile-module-scope.mjs';
 import { removeNativeProfile } from './native-profile-lifecycle.mjs';
 
 const prefix = profileId => `ultra-craft/vivo/profile_${profileId}/widget/101/rawIcon`;
@@ -206,7 +206,7 @@ test('staging removes mutually referencing owned placements and stops for a reta
   assert.equal(get(output,10),undefined);
 });
 
-test('a module registered through one profile stays excluded elsewhere until explicitly included', async t => {
+test('staged module membership and order follow the draft across profiles', async t => {
   const {applied,local,output} = await fixture(t);
   withDatabase(local,db => {
     db.prepare('UPDATE json_store SET data=? WHERE id=1').run('{"ultraCraftExcludedModuleIds":[10]}');
@@ -215,8 +215,12 @@ test('a module registered through one profile stays excluded elsewhere until exp
   await stageSelectedProfile(local,applied,2,output);
   assert.deepEqual(nativeProfileModuleMembership(output),[{profileId:1,moduleIds:[4]},{profileId:2,moduleIds:[4,10]}]);
   assert.deepEqual(profileChanges(local,output).map(profile => profile.modulesChanged),[false,false]);
-  setNativeProfileModuleIncluded(local,{profileId:1,moduleId:10,included:true});
+  withDatabase(local,db => {
+    db.prepare("UPDATE json_store SET data='{}' WHERE id=1").run();
+    db.prepare("UPDATE json_store SET sort_id=0 WHERE id=10").run();
+    db.prepare("UPDATE json_store SET sort_id=1 WHERE id=4").run();
+  });
   const bothProfiles = `${output}.both`;
   await stageSelectedProfile(local,output,1,bothProfiles);
-  assert.deepEqual(nativeProfileModuleMembership(bothProfiles),[{profileId:1,moduleIds:[4,10]},{profileId:2,moduleIds:[4,10]}]);
+  assert.deepEqual(nativeProfileModuleMembership(bothProfiles),[{profileId:1,moduleIds:[10,4]},{profileId:2,moduleIds:[10,4]}]);
 });

@@ -2,9 +2,9 @@
 
 import { forwardRef, useId, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
-import { ChevronDown, Monitor, Pencil, Radio } from 'lucide-react';
+import { Monitor, Pencil, Radio } from 'lucide-react';
 import { bridgeApi, type DeviceStatus } from '@ultra-craft/api';
-import { bridgeInvalidations, useBridgeMutation, useDevice, useWorkspace } from '@ultra-craft/query';
+import { bridgeInvalidations, useBridgeMutation, useDevice } from '@ultra-craft/query';
 import {
   Heading,
   Badge, Button, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter,
@@ -13,21 +13,16 @@ import {
 } from '@ultra-craft/ui';
 import { deviceConnectionStates, devicesCopy as copy } from '@/constants/devices';
 import { HardwareSettingsScreen } from './hardware-settings-screen';
-import { ModuleIdentitySettings } from './module-editor';
 import { DevicePreview } from '@/components/molecules/device-preview';
 
 const styles = {
   root: cva('grid gap-5'),
-  group: cva('grid gap-3'),
-  inventory: cva('group/inventory rounded-md border border-border px-3'),
-  inventorySummary: cva('focus-ring flex min-h-10 cursor-pointer list-none items-center justify-between gap-2 rounded-md text-sm font-medium [&::-webkit-details-marker]:hidden'),
-  chevron: cva('size-4 shrink-0 text-muted-foreground transition-transform group-open/inventory:rotate-180'),
   panel: cva('grid gap-4 p-4'),
   details: cva('grid min-w-0 gap-1'),
   identityText: cva('flex min-w-0 items-center gap-3'),
   icon: cva('size-5 shrink-0'),
   addressForm: cva('grid gap-4'),
-  summary: cva('grid grid-cols-2 gap-3 border-y border-border py-3 sm:grid-cols-4'),
+  summary: cva('grid grid-cols-2 gap-3 border-b border-border pb-3 sm:grid-cols-4'),
   value: cva('wrap-break-word text-sm'),
   label: cva('mb-1 text-meta text-muted-foreground'),
   actions: cva('flex flex-wrap items-center gap-2'),
@@ -57,7 +52,6 @@ const DevicesScreen = forwardRef<DevicesScreenRef, DevicesScreenProps>((props, r
   // hooks
   const headingId = useId();
   const device = useDevice();
-  const workspace = useWorkspace();
   const addressForm = useForm<{ host: string }>({ defaultValues: { host: '' } });
   const address = useWatch({ control: addressForm.control, name: 'host' });
   const [addressOpen, setAddressOpen] = useState(false);
@@ -73,7 +67,6 @@ const DevicesScreen = forwardRef<DevicesScreenRef, DevicesScreenProps>((props, r
 
   // render vars
   const status = device.data;
-  const view = workspace.data?.configured ? workspace.data : null;
   const savedHost = status?.host ?? '';
   const addressChanged = addressOpen && address.trim() !== savedHost;
   const busy = operation.isPending || status?.pairing === true;
@@ -200,13 +193,6 @@ const DevicesScreen = forwardRef<DevicesScreenRef, DevicesScreenProps>((props, r
         </DialogContent>
       </Dialog>
       <HardwareSettingsScreen id="hardware-settings" disabled={busy || addressChanged} />
-      {view && view.modules.modules.length > 0 && <details className={cn(styles.inventory())}>
-        <summary className={cn(styles.inventorySummary())}>{copy.moduleInventory}<ChevronDown aria-hidden="true" className={cn(styles.chevron())} /></summary>
-        <div className={cn(styles.group())}>{view.modules.modules.map((module) => <div key={module.id} className={cn(styles.group())}>
-          <Heading as="h3" variant="plain" size="item">{module.name}</Heading>
-          <ModuleIdentitySettings view={view} module={module} disabled={busy || addressChanged || view.phase !== 'ready' || view.sourceChanged} />
-        </div>)}</div>
-      </details>}
       <DevicePreview />
     </Section>
   );

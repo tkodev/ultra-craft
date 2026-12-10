@@ -30,9 +30,15 @@ async function fixture(t,{sensorRule=false,profileRules=true}={}){
   const originalProfiles=previewNativeProfiles(source).request.data,originalRules=previewNativeAutomation(source);
   const hardware={profiles:structuredClone(originalProfiles),rules:structuredClone(originalRules),activeProfileId:'profile_1'},calls=[];
   const faults={profilesOnce:false,profiles:false,onlineSense:false,currentUnsupported:false,changeBeforeWrite:false};
-  const device={async withSession(task){return task({async request(act,data){
+  let discoveryListener;
+  const device={async withSession(task){return task({subscribe(listener){discoveryListener=listener;return()=>{discoveryListener=undefined;};},async request(act,data){
     calls.push({act,data:structuredClone(data)});
     if([1108,1103,30500].includes(act))assert.equal(JSON.parse(await readFile(join(stateDirectory,'state.json'))).phase,'applying');
+    if(act===30100){
+      discoveryListener({act:30102,code:200,data:{interfaceType:'can',serialNumber:sense,netId:4,workMode:0,productId:268435460}});
+      return {code:200};
+    }
+    if(act===30101)return {code:200};
     if(act===30710)return {code:200,data:hardware.profiles.map(p=>({value:p.id,label:p.name}))};
     if(act===1003){if(faults.currentUnsupported)throw Error('Unsupported command');return {code:200,data:{id:hardware.activeProfileId,name:hardware.profiles.find(p=>p.id===hardware.activeProfileId)?.name}};}
     if(act===30730&&faults.changeBeforeWrite){faults.changeBeforeWrite=false;hardware.profiles[0].name='Changed during preparation';}
@@ -42,7 +48,7 @@ async function fixture(t,{sensorRule=false,profileRules=true}={}){
     if(act===30500){hardware.rules=structuredClone(data);if(faults.rulesOnce&&data.length){faults.rulesOnce=false;throw Error('Lost rules ACK');}return {code:200,data:'ok'};}
     throw Error(`Unexpected fixture act ${act}`);
   }},{async refreshProfiles(){calls.push({act:'refresh'});}});}};
-  const options={source,workingCopy,directory:stateDirectory,device};
+  const options={source,workingCopy,directory:stateDirectory,device,discoveryWait:async()=>{}};
   const workspace=createNativeWorkspace(options),view=await workspace.review();
   await workspace.confirmBaseline({baselineHash:view.baselineHash,authorityConfirmed:true});
   return {workspace,options,source,workingCopy,hardware,calls,faults,originalProfiles,originalRules};
@@ -58,6 +64,9 @@ test('removes Sense Cube and dependent placements only from Servers and preserve
   assert.deepEqual(removed.profileModules.find(p=>p.profileId===1).moduleIds,[3,4]);
   assert.equal(removed.project.profiles.find(p=>p.id===1).widgets.length,1);
   assert.equal(removed.project.profiles.find(p=>p.id===5).widgets.length,0);
+  await assert.rejects(f.workspace.edit('add-native',{
+    revision:removed.revision,profileId:5,type:'SENSE_CUBE',params:{uid:'4'},
+  }),/Add this module to the current profile/);
   const local=previewNativeProfiles(f.workingCopy).request.data;
   assert.equal(local.find(p=>p.id==='profile_1').module.length,2);
   const result=await apply(f.workspace,5);
@@ -83,10 +92,19 @@ test('unsaved automation deletions never change global rules during profile appl
   assert.equal(applied.phase,'ready');
   assert.deepEqual(f.hardware.rules,f.originalRules);
   const count=f.calls.length;
-  const included=await f.workspace.edit('include-module',{revision:applied.revision,profileId:5,moduleId:4});
+  const scanInput={revision:applied.revision,operation:'discover-wired'};
+  const scan=await f.workspace.modulePreparation(scanInput);
+  const add={revision:scanInput.revision,operation:'add-discovered-wired',confirmLocal:true,identities:[scan.modules[0].identity]};
+  await assert.rejects(f.workspace.modulePreparation({...add,profileId:1}),/already in the profile/);
+  const result=await f.workspace.modulePreparation({...add,profileId:5});
+  assert.deepEqual(result.added.map(module=>module.id),[4]);
+  const included=await f.workspace.review();
   assert.deepEqual(included.profileModules.find(p=>p.profileId===5).moduleIds,[3,4]);
-  assert.equal(f.calls.length,count);
+  assert.equal(included.project.profiles.find(p=>p.id===5).widgets.length,0);
+  assert.deepEqual(previewNativeProfiles(f.workingCopy).request.data[1].module.map(module=>module.serialNo),[dot]);
+  assert.deepEqual(f.calls.slice(count).map(call=>call.act),[30100,30101]);
   assert.equal(included.gatewayLocal.pending,false);
+  await assert.rejects(f.workspace.modulePreparation({...add,revision:result.revision,profileId:5}),/Scan connected modules again/);
 });
 
 test('a failed profile write restores prior profiles and preserves global rules',async t=>{
@@ -275,6 +293,7 @@ test('library Save preserves current selection, while removal with unknown activ
   let sync=await f.workspace.profileSync();
   const input=()=>({revision:sync.revision,deviceRevision:sync.deviceRevision,scope:'library',profileId:5,authorityConfirmed:true});
   assert.equal((await f.workspace.saveProfile(input())).phase,'ready');
+  assert.deepEqual(f.hardware.profiles.map(profile=>profile.showName),[true,true]);
   assert.equal(f.calls.some(call=>call.act===1103),false);
   f.hardware.profiles.push({...structuredClone(f.hardware.profiles[0]),id:'profile_99',name:'Device only',default:false});
   f.faults.currentUnsupported=true;
@@ -301,4 +320,17 @@ test('local draft Save is revision-bound, durable and never contacts CoreBAR', a
   assert.equal((await restarted.review()).project.profiles.find(p=>p.id===5).name,'Local Servers');
   assert.deepEqual(f.calls,[]);
   assert.deepEqual(f.hardware.profiles,f.originalProfiles);
+});
+
+test('new profiles start empty and reordering affects every profile with those modules',async t=>{
+  const {workspace}=await fixture(t);
+  const original=await workspace.review();
+  const created=await workspace.edit('create',{revision:original.revision,name:'New profile'});
+  const profile=created.project.profiles.find(profile=>profile.name==='New profile');
+  assert.equal(profile.showName,true);
+  const profileId=profile.id;
+  assert.deepEqual(created.profileModules.find(profile=>profile.profileId===profileId).moduleIds,[]);
+  const reordered=await workspace.edit('reorder-modules',{revision:created.revision,profileId:5,ids:[4,3]});
+  assert.deepEqual(reordered.profileModules.map(profile=>profile.moduleIds),[[4,3],[4,3],[]]);
+  assert.equal(reordered.gatewayLocal.pending,false);
 });

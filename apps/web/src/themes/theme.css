@@ -7,6 +7,14 @@
   --font-mono: var(--font-geist-mono), monospace;
 }
 
+:root {
+  --workspace-tile-size: 7.8rem;
+
+  @variant sm {
+    --workspace-tile-size: 9.1rem;
+  }
+}
+
 @custom-variant dark {
   &:where(:root:not([data-theme]), :root:not([data-theme]) *, [data-theme='dark'], [data-theme='dark'] *) {
     @slot;

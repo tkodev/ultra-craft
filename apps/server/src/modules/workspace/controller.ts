@@ -1,8 +1,9 @@
 import type { FastifyInstance } from 'fastify';
-import { workspaceRoute, jsonBody, searchParams, type Services } from '../../route';
+import { domainRoute, workspaceRoute, jsonBody, searchParams, type Services } from '../../route';
 import { publicErrors } from './errors';
+import { deferredModuleStatus } from './native-workspace.mjs';
 
-const editActions = ['configure-weather', 'add-shortcut-widget', 'add-host-widget', 'configure-host-widget', 'module-actions', 'profile-presentation', 'knob-binding', 'add-integration-widget', 'add-scene-card', 'configure-scene-card', 'sense-profile', 'add-plugin-group', 'plugin-shortcut', 'remove-plugin', 'delete-profile', 'rename-module', 'reorder-modules', 'remove-module', 'include-module', 'add-native', 'configure-native', 'create', 'rename', 'default', 'reorder', 'widget-name', 'remove-widget', 'add-app', 'add-plugin', 'plugin-scale', 'dot-profile', 'reset'];
+const editActions = ['configure-weather', 'add-shortcut-widget', 'add-host-widget', 'configure-host-widget', 'module-actions', 'profile-presentation', 'knob-binding', 'add-integration-widget', 'add-scene-card', 'configure-scene-card', 'sense-profile', 'add-plugin-group', 'plugin-shortcut', 'configure-plugin-widget', 'remove-plugin', 'delete-profile', 'rename-module', 'reorder-modules', 'remove-module', 'add-native', 'configure-native', 'create', 'rename', 'default', 'reorder', 'widget-name', 'remove-widget', 'add-app', 'add-plugin', 'plugin-scale', 'dot-profile', 'reset'];
 const operationMethods = {
   'prepare-module': 'modulePreparation', 'refresh-knob-targets': 'refreshKnobTargets',
   'refresh-scene-actions': 'refreshSceneActions', 'refresh-integrations': 'refreshIntegrations',
@@ -21,7 +22,10 @@ export function registerWorkspaceRoutes(app: FastifyInstance, services: Services
   }
   workspaceRoute(app, services, { ...options, method: 'GET', url: '/api/workspace/profile-sync' }, (_request, _reply, context) => context.workspace.profileSync());
   workspaceRoute(app, services, { ...options, method: 'GET', url: '/api/workspace/module-preparation' }, (request, _reply, context) => {const id=searchParams(request).get('profileId');return context.workspace.modulePreparation(id===null?undefined:{profileId:Number(id)});});
-  workspaceRoute(app, services, { ...options, method: 'GET', url: '/api/workspace/modules' }, (_request, _reply, context) => context.workspace.modules());
+  domainRoute(app, services, { ...options, method: 'GET', url: '/api/workspace/modules' }, async () => {
+    const context = await services.configuration.observeActive();
+    return context?.configured ? context.workspace.modules() : deferredModuleStatus;
+  });
   workspaceRoute(app, services, { ...options, method: 'GET', url: '/api/workspace/apps' }, async (_request, _reply, context) => ({ apps: await context.workspace.apps() }));
   for (const url of ['/api/workspace/export', '/api/native-project/export']) {
     workspaceRoute(app, services, { ...options, method: 'GET', url }, async (_request, reply, context) => {

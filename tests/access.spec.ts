@@ -31,11 +31,11 @@ for (const mode of ['local', 'docker']) test(`${mode} web login gates workspace 
   expect(signIns).toBe(1);
   await page.getByLabel('Password', { exact: true }).fill('fixture-only-password');
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'CoreBAR layout' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Customize' })).toBeVisible();
   expect(workspaceReads).toBeGreaterThan(0);
   await page.getByRole('button', { name: 'Sign out' }).click();
   await expect(page.getByRole('button', { name: 'Sign in', exact: true })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'CoreBAR layout' })).toBeHidden();
+  await expect(page.getByRole('heading', { name: 'Customize' })).toBeHidden();
 });
 
 test('first-run local setup creates an owner before sign-in without loading private data', async ({ page }) => {

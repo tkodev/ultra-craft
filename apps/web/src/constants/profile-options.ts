@@ -1,6 +1,7 @@
 /** Profile presentation and deletion controls. */
 export const profileOptionsCopy = {
-  options: 'Options', title: 'Profile options', help: (name: string) => `Change how ${name} appears. Changes stay in the local draft.`, cancel: 'Cancel', saving: 'Saving…', showName: 'Show profile name', image: 'Profile image (PNG)', clear: 'Remove saved image', save: 'Save', saved: 'Presentation draft updated.',
+  title: 'Profile options', chooseImage: 'Choose profile image', cancel: 'Cancel', saving: 'Saving…', clear: 'Remove saved image', save: 'Save', saved: 'Profile image updated in the draft.',
+  close: 'Close profile options',
   removeTitle: (name: string) => `Delete profile ${name}`,
   remove: 'Delete', removeHelp: 'Remove this profile and its widgets from the local draft.', removeConfirm: 'Delete this profile from the draft.',
   failed: 'Could not read the PNG image.',

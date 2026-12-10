@@ -57,9 +57,7 @@ export function editNativeVivoLayers(path,moduleId,changes,profileId){
    }
    planVivoLayerAssets(data.dataConfig);let buttonPreview;
    const bindingCleanup={buttons:0,profileCount:0};
-   const clearBindings=(widgets,change)=>{
-    if(change.removeBindings!==undefined&&typeof change.removeBindings!=='boolean')throw Error('Invalid Vivo binding removal choice');
-    if(change.removeBindings!==true)return;
+   const clearBindings=widgets=>{
     const result=removeVivoButtonBindings(data.profiles,widgets);
     if(result.profiles!==undefined)data.profiles=result.profiles;
     bindingCleanup.buttons+=result.buttons;bindingCleanup.profileCount+=result.profileCount;
@@ -98,19 +96,24 @@ export function editNativeVivoLayers(path,moduleId,changes,profileId){
      if(existing)layer.widgets[layer.widgets.indexOf(existing)]=widget;else layer.widgets.push(widget);
     }else if(change.operation==='remove-button'){
      const widget=layer?.widgets.find(widget=>widget.id===change.buttonId);if(!widget)throw Error('Unknown Vivo button');
-     clearBindings([widget],change);
+     clearBindings([widget]);
      const remaining=structuredClone(data);remaining.dataConfig.layers.find(value=>value.id===layer.id).widgets=layer.widgets.filter(value=>value!==widget);
      protectReferences(db,moduleId,remaining,[widget],undefined,profileId);layer.widgets=layer.widgets.filter(value=>value!==widget);
      removeImages([widget]);
     }else if(change.operation==='default'){
      if(!layer)throw Error('Unknown Vivo layer');for(const value of layers)value.default=value===layer;
+    }else if(change.operation==='reorder-buttons'){
+     if(!layer)throw Error('Unknown Vivo layer');
+     const ids=change.ids,widgets=layer.widgets;
+     if(!Array.isArray(ids)||ids.length!==widgets.length||new Set(ids).size!==ids.length||ids.some(id=>!widgets.some(widget=>widget.id===id)))throw Error('Button order must preserve every Vivo button');
+     layer.widgets=ids.map(id=>widgets.find(widget=>widget.id===id));
     }else if(change.operation==='reorder'){
      const ids=change.ids;if(!Array.isArray(ids)||ids.length!==layers.length||new Set(ids).size!==ids.length||ids.some(id=>!layers.some(layer=>layer.id===id)))throw Error('Layer order must preserve every layer');
      data.dataConfig.layers=ids.map(id=>layers.find(layer=>layer.id===id));
     }else if(change.operation==='remove'){
      if(!layer||layers.length===1)throw Error('Keep at least one Vivo layer');
      if(layer.default)throw Error('Choose another default before removing this layer');
-     clearBindings(layer.widgets,change);
+     clearBindings(layer.widgets);
      const remaining={...data,dataConfig:{...data.dataConfig,layers:layers.filter(value=>value!==layer)}};
      protectReferences(db,moduleId,remaining,[layer,...layer.widgets],layer.id,profileId);
      data.dataConfig.layers=layers.filter(value=>value!==layer);

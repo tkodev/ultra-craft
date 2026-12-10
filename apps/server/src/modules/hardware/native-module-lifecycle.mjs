@@ -1,18 +1,12 @@
 import {DatabaseSync} from 'node:sqlite';
-import {summarizeNativeProject} from '@ultra-craft/corebar/native-project';
+import {nativeProfileExcludedModuleIds,profileModuleExclusionField,summarizeNativeProject} from '@ultra-craft/corebar/native-project';
+
+export {nativeProfileExcludedModuleIds,profileModuleExclusionField};
 
 const isId = value => Number.isSafeInteger(value) && value > 0;
 const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const isAutomationRecord = type => type === 'auto' || type === 'automation';
-export const profileModuleExclusionField = 'ultraCraftExcludedModuleIds';
 export const profileModuleOrderField = 'ultraCraftModuleOrder';
-
-export function nativeProfileExcludedModuleIds(data) {
-  const ids = data[profileModuleExclusionField];
-  if (ids === undefined) return [];
-  if (!Array.isArray(ids) || !ids.every(isId)) throw new Error('Unsupported profile module membership');
-  return ids;
-}
 
 export function assertNativeRecordDeletionOwnership(db) {
   const tables = db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all();
@@ -76,21 +70,31 @@ export function renameNativeModule(path, {moduleId, name} = {}) {
   });
 }
 
-export function reorderNativeModules(path, {ids} = {}) {
+export function reorderNativeModules(path, {ids,profileId} = {}) {
   if (!Array.isArray(ids) || ![...ids].every(isId) || new Set(ids).size !== ids.length) {
     throw new Error('Invalid module order');
   }
   return edit(path, db => {
-    const inventory = db.prepare("SELECT id,sort_id FROM json_store WHERE type='module'").all();
-    const current = new Map(inventory.map(row => [row.id, row.sort_id]));
-    if (current.size !== ids.length || ids.some(id => !current.has(id))) {
-      throw new Error('Module order must include every project module exactly once');
+    const modules = db.prepare("SELECT id,sort_id FROM json_store WHERE type='module' ORDER BY sort_id,id").all();
+    let excluded = new Set();
+    if (profileId !== undefined) {
+      const profile = isId(profileId) && db.prepare("SELECT data FROM json_store WHERE type='profile' AND id=?").get(profileId);
+      if (!profile) throw new Error('Unknown profile');
+      excluded = new Set(nativeProfileExcludedModuleIds(parseRecord(profile.data)));
     }
+    const visible = new Set(modules.filter(row => !excluded.has(row.id)).map(row => row.id));
+    if (visible.size !== ids.length || ids.some(id => !visible.has(id))) {
+      throw new Error(profileId === undefined ? 'Module order must include every project module exactly once' : 'Module order must include every module in this profile exactly once');
+    }
+    let next = 0;
+    const order = modules.map(row => excluded.has(row.id) ? row.id : ids[next++]);
+    if (order.every((id,index) => id === modules[index].id)) return {ids:order,scope:'project'};
+    const current = new Map(modules.map(row => [row.id,row.sort_id]));
     const update = db.prepare("UPDATE json_store SET sort_id=? WHERE type='module' AND id=?");
-    ids.forEach((id, index) => {
+    order.forEach((id, index) => {
       if (current.get(id) !== index) update.run(index, id);
     });
-    return {ids, scope:'project'};
+    return {ids:order,scope:'project'};
   });
 }
 

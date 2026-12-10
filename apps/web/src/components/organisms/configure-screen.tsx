@@ -1,21 +1,24 @@
 'use client';
 
-import { useState, useSyncExternalStore, type DragEvent, type FormEvent } from 'react';
+import Link from 'next/link';
+import { useRef, useState, type DragEvent } from 'react';
 import {
-  AppWindow, ArrowLeft, ArrowRight, AudioLines, Clock3, CloudSun,
-  Cpu, HardDrive, Keyboard, MemoryStick, Plus, Radio, SlidersHorizontal, Timer, Wifi, X,
+  AppWindow, AudioLines, Clock3, CloudSun,
+  Cpu, HardDrive, Keyboard, MemoryStick, Plus, Radio, SlidersHorizontal, Timer, Wifi,
 } from 'lucide-react';
 import { bridgeApi, type ConfiguredWorkspace, type Profile, type Widget, type WorkspaceAction, type WorkspaceActionInput } from '@ultra-craft/api';
 import { useBridgeMutation, bridgeInvalidations } from '@ultra-craft/query';
 import {
   Heading,
-  Badge, Button, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter,
-  DialogHeader, DialogTitle, Field, Input, Tabs, TabsList, TabsTrigger, TabsContent, cn, cva,
+  Button, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter,
+  DialogHeader, DialogTitle, cn, cva,
 } from '@ultra-craft/ui';
 import { copy } from '@/constants/application';
 import { configurationCopy as configCopy } from '@/constants/editor';
 import { SavedImage } from '@/components/molecules/device-preview';
-import { getWidgetSettings, WidgetSettingsEditor } from './widget-settings-editor';
+import { InspectorRow, ResponsiveInspector } from '@/components/molecules/responsive-inspector';
+import { useInspectorSpace } from '@/hooks/use-inspector-space';
+import { WidgetSettingsEditor } from './widget-settings-editor';
 import { AddWidgetEditor } from './add-widget-editor';
 import { ModuleEditor } from './module-editor';
 import { ModuleManager } from './module-manager';
@@ -23,15 +26,12 @@ import { useSelection } from '@/hooks/use-selection';
 
 const styles = {
   root: cva('min-w-0 space-y-5'),
-  editorContent: cva('min-w-0 space-y-4'),
   icon: cva('size-4 shrink-0'),
-  workspace: cva('grid min-w-0 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(17.5rem,24rem)]'),
   stage: cva('min-w-0 overflow-hidden rounded-xl border border-border bg-surface'),
-  toolbar: cva('flex flex-wrap items-center gap-2'),
-  canvas: cva('bg-background bg-[radial-gradient(var(--color-border)_1px,transparent_1px)] bg-size-[16px_16px] px-3 py-8 sm:px-5 sm:py-12'),
-  viewport: cva('mx-auto max-w-6xl rounded-lg border border-control bg-background p-1 sm:p-2'),
+  canvas: cva('bg-background bg-[radial-gradient(var(--color-border)_1px,transparent_1px)] bg-size-[16px_16px] p-2 sm:p-3'),
+  viewport: cva('max-w-6xl rounded-lg border border-control bg-background p-1'),
   scroll: cva('overflow-x-auto p-0.5'),
-  screen: cva('@container grid aspect-[1424/280] min-h-11 grid-flow-col grid-cols-5 grid-rows-1 auto-cols-[20%] gap-1 sm:gap-2'),
+  screen: cva('@container grid h-(--workspace-tile-size) grid-flow-col grid-cols-5 grid-rows-1 auto-cols-[20%] gap-1 sm:gap-2'),
   tile: cva('focus-ring relative flex min-h-11 min-w-0 flex-col items-center justify-center gap-0.5 overflow-hidden rounded-md border px-1 py-0.5 text-center outline-offset-[-2px] motion-safe:transition-colors @min-[28rem]:gap-1 @min-[28rem]:p-2', {
     variants: {
       selected: { true: 'border-primary bg-raised text-foreground', false: 'border-border bg-surface text-muted-foreground hover:border-control hover:text-foreground' },
@@ -49,15 +49,8 @@ const styles = {
   caption: cva('flex flex-wrap items-center justify-between gap-2 border-t border-border px-4 py-2.5 sm:px-5'),
   captionMeta: cva('flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground'),
   count: cva('font-mono tabular-nums'),
-  inspector: cva('min-w-0 overflow-hidden rounded-xl border border-border bg-surface'),
-  inspectorDialog: cva('inset-x-0 top-auto bottom-0 max-h-[calc(100dvh-2rem)] max-w-none translate-y-0 gap-0 rounded-b-none p-0 sm:inset-x-4 sm:top-1/2 sm:bottom-auto sm:max-w-lg sm:-translate-y-1/2 sm:rounded-b-xl sm:p-0'),
-  inspectorHead: cva('border-b border-border'),
   inspectorContent: cva('min-w-0 space-y-4 p-4'),
-  inspectorTabs: cva('gap-4 p-4'),
-  inspectorTabContent: cva('min-w-0 space-y-4'),
-  nameEditor: cva('space-y-3'),
   muted: cva('text-sm leading-relaxed text-muted-foreground'),
-  iconButton: cva('shrink-0'),
   alert: cva('space-y-3 rounded-lg border border-border bg-surface p-4 text-sm leading-relaxed'),
   error: cva('text-sm text-destructive'),
 };
@@ -79,31 +72,34 @@ const widgetIcons = new Map([
 
 type WorkspaceMutation = { action: WorkspaceAction; payload: WorkspaceActionInput<WorkspaceAction> };
 type WidgetDrag = { source: number; target: number | null };
-const inspectorBreakpoint = '(min-width: 80rem)';
+type ConfigureScreenProps = {
+  view: ConfiguredWorkspace;
+  profile: Profile;
+  disabled: boolean;
+};
 
-function subscribeToInspectorBreakpoint(onChange: () => void) {
-  const media = window.matchMedia(inspectorBreakpoint);
-  media.addEventListener('change', onChange);
-  return () => media.removeEventListener('change', onChange);
-}
-
-function hasInspectorSpace() {
-  return window.matchMedia(inspectorBreakpoint).matches;
-}
-
-export function ConfigureScreen({ view, profile, disabled }: { view: ConfiguredWorkspace; profile: Profile; disabled: boolean }) {
+export function ConfigureScreen({ view, profile, disabled }: ConfigureScreenProps) {
   // hooks
   const { params, select, pending: selectionPending } = useSelection();
   const [adding, setAdding] = useState(false);
   const [drag, setDrag] = useState<WidgetDrag | null>(null);
   const [mobileWidgetId, setMobileWidgetId] = useState<number | null>(null);
-  const desktopInspector = useSyncExternalStore(subscribeToInspectorBreakpoint, hasInspectorSpace, () => false);
+  const layoutHeading = useRef<HTMLHeadingElement>(null);
+  const desktopInspector = useInspectorSpace();
   const mutation = useBridgeMutation(({ action, payload }: WorkspaceMutation) => bridgeApi.workspaceAction(action, payload), bridgeInvalidations.workspace);
 
   // render vars
-  const inventory = view?.modules.modules ?? [];
-  const profileModuleIds = view?.profileModules && (view.profileModules.find((item) => item.profileId === profile?.id)?.moduleIds ?? []);
-  const modules = profileModuleIds ? profileModuleIds.flatMap((id) => inventory.find((module) => module.id === id) ?? []) : inventory;
+  const profileModuleIds = new Set(view.profileModules?.find((item) => item.profileId === profile.id)?.moduleIds);
+  const modules = view.modules.modules.filter((module) => !view.profileModules || profileModuleIds.has(module.id));
+  const profileView = view.profileModules ? {
+    ...view,
+    widgetCatalog: view.widgetCatalog.map((entry) => ({
+      ...entry,
+      fields: entry.fields.map((field) => field.key === 'uid' && field.options
+        ? { ...field, options: field.options.filter((option) => profileModuleIds.has(Number(option.value))) }
+        : field),
+    })),
+  } : view;
   const module = modules.find((item) => String(item.id) === params.get('module'));
   const mobileWidget = !desktopInspector && profile?.widgets.find((item) => item.id === mobileWidgetId);
   const widget = mobileWidget || profile?.widgets.find((item) => String(item.id) === params.get('widget')) || profile?.widgets[0];
@@ -162,28 +158,41 @@ export function ConfigureScreen({ view, profile, disabled }: { view: ConfiguredW
   }
 
   // jsx
+  const corebarOptions = <ResponsiveInspector mode="side" title={copy.corebar}>
+    <div className={cn(styles.inspectorContent())}>
+      <Button asChild variant="secondary"><Link href="/devices#hardware-settings">{configCopy.hardwareSettings}</Link></Button>
+    </div>
+  </ResponsiveInspector>;
+  const widgetOptions = widget && (desktopInspector || mobileWidget) ? <WidgetSettingsEditor
+    key={widget.id}
+    widget={widget}
+    view={profileView}
+    profileId={profile.id}
+    disabled={locked}
+    canMoveEarlier={profile.widgets[0]?.id !== widget.id}
+    canMoveLater={profile.widgets.at(-1)?.id !== widget.id}
+    onMove={move}
+    onRemoved={() => {
+      setMobileWidgetId(null);
+      requestAnimationFrame(() => layoutHeading.current?.focus());
+    }}
+    onDismiss={mobileWidget ? () => setMobileWidgetId(null) : undefined}
+  /> : desktopInspector && <p className={cn(styles.alert(), styles.muted())}>{configCopy.chooseWidget}</p>;
+
   return (
     <div className={cn(styles.root())}>
       <ModuleManager key={profile.id} view={view} profile={profile} modules={modules} selected={module} disabled={locked} onSelect={(id) => select({ module: id === null ? null : String(id) })}>
-        {(moduleToolbar) => <>
+        {(modulePicker, moduleOptions) => <>
+          <InspectorRow options={moduleOptions ?? corebarOptions}>
+            {modulePicker}
+          </InspectorRow>
           {locked && !selectionPending && <p role="status" className={cn(styles.alert())}>{copy.locked}</p>}
-          <div className={cn(styles.editorContent())}>
           {module ? (
-            <ModuleEditor key={`${module.id}-${profile.id}`} view={view} module={module} profileId={profile.id} disabled={locked} toolbar={moduleToolbar} />
-          ) : (
-            <div className={cn(styles.workspace())}>
-              <div className={cn(styles.root())}>
+            <ModuleEditor key={`${module.id}-${profile.id}`} view={view} module={module} profileId={profile.id} disabled={locked} />
+          ) : <>
+              <InspectorRow options={widgetOptions}>
                 <section aria-labelledby="corebar-layout-title" className={cn(styles.stage())}>
-                  <Heading id="corebar-layout-title" variant="card" actions={<>
-                      {layout && !layout.unknownSize && (
-                        <Badge variant="secondary">
-                          <span className={cn(styles.count())}>{layout.usedSlots}/{layout.capacity}</span> {copy.slots}
-                        </Badge>
-                      )}
-                      <Button variant="secondary" disabled={!canAdd} onClick={() => setAdding(true)}>
-                        <Plus aria-hidden="true" />{copy.add}
-                      </Button>
-                  </>}>{copy.screen}</Heading>
+                  <Heading ref={layoutHeading} id="corebar-layout-title" tabIndex={-1} variant="card">{configCopy.customize}</Heading>
                   <div className={cn(styles.canvas())}>
                     <div className={cn(styles.viewport())}>
                       <div className={cn(styles.scroll())}>
@@ -251,32 +260,12 @@ export function ConfigureScreen({ view, profile, disabled }: { view: ConfiguredW
                   {layout?.unknownSize && <p className={cn(styles.caption(), styles.muted())}>{configCopy.unknownSlots}</p>}
                   {layout && !layout.unknownSize && !layout.canAdd && <p className={cn(styles.caption(), styles.muted())}>{configCopy.full}</p>}
                 </section>
-
-                {mutation.error && <p role="alert" className={cn(styles.error())}>{mutation.error.message}</p>}
-              </div>
-
-              {widget && (desktopInspector || mobileWidget) && (
-                <WidgetInspector
-                  key={widget.id}
-                  widget={widget}
-                  view={view}
-                  profileId={profile.id}
-                  locked={locked}
-                  canMoveEarlier={profile.widgets[0]?.id !== widget.id}
-                  canMoveLater={profile.widgets.at(-1)?.id !== widget.id}
-                  onMove={move}
-                  onDismiss={mobileWidget ? () => setMobileWidgetId(null) : undefined}
-                />
-              )}
-              {desktopInspector && !widget && (
-                <p className={cn(styles.alert(), styles.muted())}>{configCopy.chooseWidget}</p>
-              )}
-            </div>
-          )}
-          </div>
+              </InspectorRow>
+              {mutation.error && <p role="alert" className={cn(styles.error())}>{mutation.error.message}</p>}
+          </>}
         </>}
       </ModuleManager>
-      <AddWidgetDialog view={view} profileId={profile.id} open={adding} onOpenChange={setAdding} />
+      <AddWidgetDialog view={profileView} profileId={profile.id} open={adding} onOpenChange={setAdding} />
     </div>
   );
 }
@@ -288,115 +277,6 @@ function WidgetGlyph({ item, view, icon: Icon }: { item: Widget; view: Configure
 
   // jsx
   return usesSavedImage ? <SavedImage key={`${item.id}-${view.revision}`} src={`/api/workspace/preview?kind=widget&id=${item.id}&revision=${view.revision}`} alt="" size={96} className={cn(styles.tileSavedImage())} fallback={fallback} /> : fallback;
-}
-
-type WidgetInspectorProps = {
-  widget: Widget;
-  view: ConfiguredWorkspace;
-  profileId: number;
-  locked: boolean;
-  canMoveEarlier: boolean;
-  canMoveLater: boolean;
-  onMove: (direction: -1 | 1) => void;
-  onDismiss?: () => void;
-};
-
-function WidgetInspector({ widget, view, profileId, locked, canMoveEarlier, canMoveLater, onMove, onDismiss }: WidgetInspectorProps) {
-  // render vars
-  const { definition, showsAppearance, showsAction } = getWidgetSettings(view, widget);
-  const name = widget.name || definition?.name || widget.nativeType;
-  const content = (
-    <>
-      <WidgetNameEditor key={`name-${view.revision}`} widget={widget} view={view} profileId={profileId} locked={locked} />
-      <WidgetSettingsEditor key={`content-${view.revision}`} widget={widget} view={view} tab="content" disabled={locked} />
-    </>
-  );
-
-  // jsx
-  const header = (
-    <Heading variant="card" size="item" className={cn(styles.inspectorHead())}
-      subtitle={definition?.name !== name ? definition?.name ?? widget.nativeType : undefined}
-      actions={<>
-        <Button variant="ghost" size="icon" className={cn(styles.iconButton())} aria-label={copy.moveLeft} disabled={locked || !canMoveEarlier} onClick={() => onMove(-1)}><ArrowLeft /></Button>
-        <Button variant="ghost" size="icon" className={cn(styles.iconButton())} aria-label={copy.moveRight} disabled={locked || !canMoveLater} onClick={() => onMove(1)}><ArrowRight /></Button>
-        {onDismiss && <DialogClose asChild><Button variant="ghost" size="icon" aria-label={configCopy.closeInspector}><X /></Button></DialogClose>}
-      </>}
-    >{name}</Heading>
-  );
-  const inspector = (
-    <>
-      {onDismiss ? <DialogTitle asChild>{header}</DialogTitle> : header}
-
-      {showsAppearance || showsAction ? (
-        <Tabs defaultValue="content" className={cn(styles.inspectorTabs())}>
-          <TabsList>
-            <TabsTrigger value="content">{copy.content}</TabsTrigger>
-            {showsAppearance && <TabsTrigger value="appearance">{copy.appearance}</TabsTrigger>}
-            {showsAction && <TabsTrigger value="action">{copy.action}</TabsTrigger>}
-          </TabsList>
-          <TabsContent value="content" className={cn(styles.inspectorTabContent())}>{content}</TabsContent>
-          {showsAppearance && <TabsContent value="appearance" className={cn(styles.inspectorTabContent())}><WidgetSettingsEditor key={`appearance-${view.revision}`} widget={widget} view={view} tab="appearance" disabled={locked} /></TabsContent>}
-          {showsAction && <TabsContent value="action" className={cn(styles.inspectorTabContent())}><WidgetSettingsEditor key={`action-${view.revision}`} widget={widget} view={view} tab="action" disabled={locked} /></TabsContent>}
-        </Tabs>
-      ) : (
-        <div className={cn(styles.inspectorContent())}>{content}</div>
-      )}
-    </>
-  );
-
-  return onDismiss ? (
-    <Dialog open onOpenChange={(open) => { if (!open) onDismiss(); }}>
-      <DialogContent aria-describedby={undefined} className={cn(styles.inspectorDialog())}>{inspector}</DialogContent>
-    </Dialog>
-  ) : <aside aria-label={name} className={cn(styles.inspector())}>{inspector}</aside>;
-}
-
-function WidgetNameEditor({ widget, view, profileId, locked }: { widget: Widget; view: ConfiguredWorkspace; profileId: number; locked: boolean }) {
-  // hooks
-  const [name, setName] = useState(widget.name);
-  const [removing, setRemoving] = useState(false);
-  const mutation = useBridgeMutation(({ action, payload }: WorkspaceMutation) => bridgeApi.workspaceAction(action, payload), bridgeInvalidations.workspace);
-
-  // render vars
-  const busy = locked || mutation.isPending;
-
-  // handlers
-  function save(event: FormEvent) {
-    event.preventDefault();
-    if (busy || !widget.editableName || name === widget.name) return;
-    mutation.mutate({ action: 'widget-name', payload: { revision: view.revision, id: widget.id, name } });
-  }
-
-  // jsx
-  return (
-    <>
-      {widget.editableName && (
-        <form onSubmit={save} className={cn(styles.nameEditor())}>
-          <Field label={copy.displayName}>{(control) => <Input {...control} value={name} onChange={(event) => setName(event.target.value)} disabled={busy} maxLength={120} />}</Field>
-          <div className={cn(styles.toolbar())}>
-            <Button type="submit" disabled={busy || name === widget.name}>{mutation.isPending ? copy.saving : copy.save}</Button>
-            {widget.removable && <Button variant="ghost" disabled={busy} onClick={() => setRemoving(true)}>{copy.remove}</Button>}
-          </div>
-        </form>
-      )}
-      {!widget.editableName && widget.removable && <Button variant="ghost" disabled={busy} onClick={() => setRemoving(true)}>{copy.remove}</Button>}
-      {!removing && mutation.error && <p role="alert" className={cn(styles.error())}>{mutation.error.message}</p>}
-      {mutation.isSuccess && <p role="status" className={cn(styles.muted())}>{copy.savedDraft}</p>}
-      <Dialog open={removing} onOpenChange={setRemoving}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{copy.removeTitle}</DialogTitle>
-            <DialogDescription>{copy.removeHelp}</DialogDescription>
-          </DialogHeader>
-          {mutation.error && <p role="alert" className={cn(styles.error())}>{mutation.error.message}</p>}
-          <DialogFooter>
-            <DialogClose asChild><Button variant="secondary">{copy.cancel}</Button></DialogClose>
-            <Button variant="destructive" disabled={busy} onClick={() => mutation.mutate({ action: 'remove-widget', payload: { revision: view.revision, profileId, id: widget.id } }, { onSuccess: () => setRemoving(false) })}>{copy.remove}</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-    </>
-  );
 }
 
 function AddWidgetDialog({ view, profileId, open, onOpenChange }: { view: ConfiguredWorkspace; profileId: number; open: boolean; onOpenChange: (open: boolean) => void }) {

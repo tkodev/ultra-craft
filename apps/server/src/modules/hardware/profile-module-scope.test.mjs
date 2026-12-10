@@ -6,13 +6,15 @@ import {DatabaseSync} from 'node:sqlite';
 import test from 'node:test';
 import {previewNativeProfiles} from '@ultra-craft/corebar/native-project';
 import {nativeProfileLayout} from '@ultra-craft/corebar/native-widget-catalog';
-import {filterProfileBindings,nativeProfileModuleIncluded,nativeProfileModuleMembership,nativeProfileModuleOrders,nativeProfileModuleRemovalReviews,
-  reorderNativeProfileModules,reviewNativeProfileModuleRemoval,setNativeProfileModuleIncluded} from './profile-module-scope.mjs';
+import {filterProfileBindings,nativeProfileModuleIncluded,nativeProfileModuleMembership,nativeProfileModuleRemovalReviews,
+  reviewNativeProfileModuleRemoval,removeNativeProfileModule} from './profile-module-scope.mjs';
+
+import {reorderNativeModules} from './native-module-lifecycle.mjs';
 
 const home = 7, servers = 8, cube = 21, other = 22;
 const serialNo = '0000000000A00021';
 const otherSerial = '0000000000A00022';
-const removeCube = {profileId:servers,moduleId:cube,included:false,confirm:true};
+const removeCube = {profileId:servers,moduleId:cube,confirm:true};
 const scene = profile => ({id:'local.scene',type:'SCENE',values:[{id:'sid',value:`profile_${profile}:${cube}:sense_cube:0`}]});
 
 async function fixture(t) {
@@ -73,7 +75,7 @@ test('removing a module from Servers clears its local bindings and widgets and p
   assert.deepEqual(nativeProfileModuleRemovalReviews(path).map(({profileId,moduleId,allowed}) => [profileId,moduleId,allowed]),[
     [home,cube,true], [home,other,true], [servers,cube,true], [servers,other,true],
   ]);
-  assert.deepEqual(setNativeProfileModuleIncluded(path,removeCube),{
+  assert.deepEqual(removeNativeProfileModule(path,removeCube),{
     profileId:servers,moduleId:cube,included:false,serialNo,removedWidgetIds:[31,32,35],removedAutomationIds:[],ownedAttachmentCount:1,
   });
   assert.deepEqual(nativeProfileModuleMembership(path),[
@@ -97,25 +99,19 @@ test('removing a module from Servers clears its local bindings and widgets and p
   ]);
 });
 
-test('reinclusion restores membership without recreating the removed bindings', async t => {
+test('repeating removal leaves the draft unchanged', async t => {
   const {path,rows,files} = await fixture(t);
-  setNativeProfileModuleIncluded(path,removeCube);
+  removeNativeProfileModule(path,removeCube);
   const removed = {rows:rows(),files:files()};
-  setNativeProfileModuleIncluded(path,removeCube);
+  removeNativeProfileModule(path,removeCube);
   assert.deepEqual({rows:rows(),files:files()},removed);
-  setNativeProfileModuleIncluded(path,{profileId:servers,moduleId:cube,included:true});
-  assert.deepEqual(nativeProfileModuleMembership(path).find(profile => profile.profileId === servers).moduleIds,[cube,other]);
-  assert.equal(reviewNativeProfileModuleRemoval(path,servers,cube).allowed,true);
-  assert.deepEqual(rows().filter(row => row.id !== servers),removed.rows.filter(row => row.id !== servers));
-  assert.deepEqual(files(),removed.files);
-  assert.deepEqual(previewNativeProfiles(path).request.data[1].module.map(module => module.serialNo),[otherSerial]);
 });
 
 test('module filtering keeps every profile and widget while limiting bindings to the selected profile', async t => {
   const {path} = await fixture(t);
   const request = previewNativeProfiles(path).request;
   const before = structuredClone(request);
-  setNativeProfileModuleIncluded(path,removeCube);
+  removeNativeProfileModule(path,removeCube);
   const filtered = filterProfileBindings(request,'profile_8',{path});
   assert.deepEqual(filtered.data.map(({module}) => module.map(binding => binding.serialNo)),[[],[otherSerial]]);
   assert.deepEqual(filtered.data.map(({module,...profile}) => profile),request.data.map(({module,...profile}) => profile));
@@ -126,33 +122,40 @@ test('module filtering keeps every profile and widget while limiting bindings to
   assert.deepEqual(request,before);
 });
 
-test('module reorder changes only the selected profile and is carried into its deployment', async t => {
-  const {path,rows} = await fixture(t);
-  const before = rows();
-  assert.throws(() => reorderNativeProfileModules(path,{profileId:servers,ids:[other]}),/every module/);
-  assert.throws(() => reorderNativeProfileModules(path,{profileId:servers,ids:[other,other]}),/Invalid/);
-  assert.deepEqual(rows(),before);
-  assert.deepEqual(reorderNativeProfileModules(path,{profileId:servers,ids:[other,cube]}),{profileId:servers,ids:[other,cube],scope:'profile'});
+test('profile reorder changes the global order and preserves the positions of hidden modules', async t => {
+  const {path,db,rows} = await fixture(t);
+  const hidden = 23;
+  db.prepare("INSERT INTO json_store VALUES(?,'module',NULL,?,'{}',?)").run(hidden,JSON.stringify({
+    sn:'0000000000A00023',productId:268435460,name:'Hidden',
+  }),1);
+  db.prepare("UPDATE json_store SET sort_id=0 WHERE id=?").run(cube);
+  db.prepare("UPDATE json_store SET data=json_set(data,'$.ultraCraftExcludedModuleIds',json_array(?),'$.ultraCraftModuleOrder',json_array(?,?)) WHERE id=?")
+    .run(hidden,other,cube,servers);
   assert.deepEqual(nativeProfileModuleMembership(path),[
-    {profileId:home,moduleIds:[cube,other]}, {profileId:servers,moduleIds:[other,cube]},
+    {profileId:home,moduleIds:[cube,hidden,other]}, {profileId:servers,moduleIds:[cube,other]},
   ]);
-  assert.deepEqual(nativeProfileModuleOrders(path),[{profileId:servers,moduleIds:[other,cube]}]);
-  assert.deepEqual(rows().filter(row => row.id!==servers),before.filter(row => row.id!==servers));
+  const before = rows();
+  assert.throws(() => reorderNativeModules(path,{profileId:servers,ids:[other,hidden]}),/every module/);
+  assert.throws(() => reorderNativeModules(path,{profileId:servers,ids:[other,other]}),/Invalid/);
+  assert.deepEqual(rows(),before);
+  assert.deepEqual(reorderNativeModules(path,{profileId:servers,ids:[other,cube]}),{ids:[other,hidden,cube],scope:'project'});
+  assert.deepEqual(nativeProfileModuleMembership(path),[
+    {profileId:home,moduleIds:[other,hidden,cube]}, {profileId:servers,moduleIds:[other,cube]},
+  ]);
+  assert.deepEqual(rows().filter(row => row.type!=='module'),before.filter(row => row.type!=='module'));
   const request = previewNativeProfiles(path).request;
+  assert.deepEqual(filterProfileBindings(request,home,{path}).data[0].module.map(binding => binding.serialNo),[otherSerial,serialNo]);
   assert.deepEqual(filterProfileBindings(request,servers,{path}).data[1].module.map(binding => binding.serialNo),[otherSerial,serialNo]);
-  setNativeProfileModuleIncluded(path,{...removeCube,moduleId:other});
-  setNativeProfileModuleIncluded(path,{profileId:servers,moduleId:other,included:true});
-  assert.deepEqual(nativeProfileModuleMembership(path)[1].moduleIds,[cube,other]);
 });
 
 test('invalid removal and unsupported dependent ownership leave the project intact', async t => {
   const {path,db,rows,files} = await fixture(t);
   const before = {rows:rows(),files:files()};
-  assert.throws(() => setNativeProfileModuleIncluded(path,{...removeCube,confirm:false}),/Confirm/);
-  assert.throws(() => setNativeProfileModuleIncluded(path,{...removeCube,profileId:99}),/Unknown profile/);
+  assert.throws(() => removeNativeProfileModule(path,{...removeCube,confirm:false}),/Confirm/);
+  assert.throws(() => removeNativeProfileModule(path,{...removeCube,profileId:99}),/Unknown profile/);
   db.exec('CREATE TABLE future_owner(owner_id INTEGER REFERENCES json_store(id) ON DELETE CASCADE); INSERT INTO future_owner VALUES(31)');
   assert.match(reviewNativeProfileModuleRemoval(path,servers,cube).reason,/unsupported record ownership/);
-  assert.throws(() => setNativeProfileModuleIncluded(path,removeCube),/unsupported record ownership/);
+  assert.throws(() => removeNativeProfileModule(path,removeCube),/unsupported record ownership/);
   assert.deepEqual({rows:rows(),files:files()},before);
   assert.equal(db.prepare('SELECT owner_id FROM future_owner').get().owner_id,31);
 });

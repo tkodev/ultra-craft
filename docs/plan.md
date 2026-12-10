@@ -35,6 +35,13 @@ TypeScript. See the [domain code map](architecture/workspace.md#domain-code-map)
 - Desktop can reuse the web UI and local backend. Native mobile starts as a hosted
   client; standalone hardware control/offline sync need a separate design.
 
+## Product TODOs
+
+- [x] Audit UI/UX and simplify module inventory with a scan-first add flow.
+- [ ] Audit UI/UX and improve Marketplace browsing and app management.
+- [ ] Remove Metrics and Metrics Source.
+- [ ] Remove the TrueNAS connection.
+
 ## Tracked follow-up work
 
 | Work | When to resolve |

@@ -1,8 +1,20 @@
+import {randomUUID} from 'node:crypto';
+import {isDeepStrictEqual} from 'node:util';
 import {nativeProfileExcludedModuleIds} from '../hardware/native-module-lifecycle.mjs';
 
 export const vivoProfileDisplays = 'ultraCraftProfileDisplays';
 const resourcePath = /^widget\/[1-6]0[1-6]\/(?:rawIcon|unpressedIcon|pressedIcon)$/u;
 const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+
+export function emptyNativeVivoDisplay() {
+  return {layers:[{id:1,uniqueId:randomUUID(),name:'Home',default:true,widgets:[]}]};
+}
+
+export function isEmptyNativeVivoDisplay(config) {
+  const uniqueId = config?.layers?.[0]?.uniqueId;
+  return typeof uniqueId === 'string' && uniqueId.length > 0 && isDeepStrictEqual(config,
+    {layers:[{id:1,uniqueId,name:'Home',default:true,widgets:[]}]});
+}
 
 export function nativeVivoProfileId(key) {
   const id = /^profile_[1-9]\d*$/u.test(key) ? Number(key.slice(8)) : null;

@@ -334,16 +334,19 @@ test('scopes hardware settings to the selected device and keeps navigation read-
   await expect(page.getByText('Find and pair your CoreBAR, and manage hardware settings.', { exact: true })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Choose a profile', exact: true })).toHaveCount(0);
   await expect(readSettings).toBeVisible();
-  await expect(page.getByText('Module inventory', { exact: true })).toBeVisible();
+  await expect(page.getByText('Module inventory', { exact: true })).toHaveCount(0);
   await expect(page.getByLabel('Editing profile')).toHaveCount(0);
 
   await nav.getByRole('link', { name: 'Profiles', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'CoreBAR layout' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Customize' })).toBeVisible();
   await expect(readSettings).toHaveCount(0);
   const rail = page.getByRole('navigation', { name: 'Module selection' });
   await rail.getByRole('button', { name: /Desk Sense/ }).click();
   await expect(rail.getByRole('button', { name: /Desk Sense/ })).toHaveAttribute('aria-current', 'true');
-  await expect(page.getByRole('region', { name: 'Desk Sense', exact: true })).toBeVisible();
+  const module = page.getByRole('region', { name: 'Desk Sense', exact: true });
+  await expect(module).toBeVisible();
+  const options = page.getByRole('complementary', { name: 'Desk Sense' });
+  await expect(options.getByRole('textbox', { name: 'Module name' })).toHaveValue('Desk Sense');
   await expect(readSettings).toHaveCount(0);
   expect(reads).toBe(0);
 

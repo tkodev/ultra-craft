@@ -4,9 +4,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { isDeepStrictEqual } from 'node:util';
 import { readClosedNativeFile } from '@ultra-craft/corebar/native-file';
 import { nativeProjectIdentity, previewNativeProfiles } from '@ultra-craft/corebar/native-project';
-import {
-  nativeProfileExcludedModuleIds, profileModuleExclusionField, profileModuleOrderField,
-} from '../hardware/native-module-lifecycle.mjs';
+import { nativeProfileExcludedModuleIds, profileModuleExclusionField } from '../hardware/native-module-lifecycle.mjs';
 import { isNativeVivoResource, vivoProfileDisplays } from '../vivo/native-vivo-profile.mjs';
 import { removeNativeProfilesInTransaction } from './native-profile-lifecycle.mjs';
 
@@ -46,12 +44,19 @@ function readRecords(db) {
 
 function selectedModules(data, modules) {
   const excluded = new Set(nativeProfileExcludedModuleIds(data));
-  const order = data[profileModuleOrderField] ?? [];
-  if (!Array.isArray(order) || order.some(id => !validId(id)) || new Set(order).size !== order.length) {
-    throw Error('Unsupported profile module order');
-  }
-  const available = new Set([...modules.keys()].filter(id => !excluded.has(id)));
-  return [...order.filter(id => available.delete(id)), ...available];
+  return [...modules.keys()].filter(id => !excluded.has(id));
+}
+
+function stageModuleOrder(db, local) {
+  const rows = db.prepare("SELECT id,sort_id FROM json_store WHERE type='module' ORDER BY sort_id,id").all();
+  const present = new Set(rows.map(row => row.id));
+  const order = [...local.modules.keys()].filter(id => present.has(id));
+  let next = 0;
+  const desired = rows.map(row => local.modules.has(row.id) ? order[next++] : row.id);
+  if (desired.every((id,index) => id === rows[index].id)) return;
+  const update = db.prepare("UPDATE json_store SET sort_id=? WHERE type='module' AND id=?");
+  const positions = new Map(rows.map(row => [row.id,row.sort_id]));
+  desired.forEach((id,index) => { if (positions.get(id) !== index) update.run(index,id); });
 }
 
 function fileStore(db) {
@@ -198,6 +203,7 @@ export async function stageSelectedProfile(current, applied, profileId, output) 
       const [defaultId] = localDefaults;
       if (defaultId !== profileId && !saved.profiles.has(defaultId)) throw Error('Save the new default profile before changing the startup profile');
       stageProfile(target,local,saved,profileId);
+      stageModuleOrder(target,local);
       const beforeDefaults = defaultProfileIds(saved.profiles);
       if (beforeDefaults.length !== 1 || beforeDefaults[0] !== defaultId) setStagedDefault(target,defaultId);
       deletedProfileIds = [...saved.profiles.keys()].filter(id => !local.profiles.has(id));

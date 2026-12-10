@@ -69,13 +69,14 @@ type ConfirmOperationProps = {
   explanation: string;
   disabled?: boolean;
   variant?: 'default' | 'secondary' | 'destructive';
+  icon?: ReactNode;
   onConfirm: () => Promise<unknown>;
   children?: ReactNode;
 };
 
 const ConfirmOperation = forwardRef<HTMLButtonElement, ConfirmOperationProps>((props, ref) => {
   // props
-  const { label, explanation, disabled, variant = 'secondary', onConfirm, children } = props;
+  const { label, explanation, disabled, variant = 'secondary', icon, onConfirm, children } = props;
 
   // hooks
   const [open, setOpen] = useState(false);
@@ -100,7 +101,7 @@ const ConfirmOperation = forwardRef<HTMLButtonElement, ConfirmOperationProps>((p
   // jsx
   return (
     <Dialog open={open} onOpenChange={(next) => { setError(''); setOpen(next); }}>
-      <DialogTrigger asChild><Button ref={ref} variant={variant} disabled={disabled || pending}>{label}</Button></DialogTrigger>
+      <DialogTrigger asChild><Button ref={ref} variant={icon ? 'ghost' : variant} size={icon ? 'icon' : 'default'} aria-label={icon ? label : undefined} disabled={disabled || pending}>{icon ?? label}</Button></DialogTrigger>
       <DialogContent>
         <DialogTitle>{label}</DialogTitle>
         <DialogDescription>{explanation}</DialogDescription>

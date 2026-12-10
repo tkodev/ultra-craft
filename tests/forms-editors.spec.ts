@@ -23,7 +23,7 @@ test('clears the TrueNAS API key after a rejected credential write', async ({ pa
   expect(writes).toEqual([{ url: 'https://fixture.example', name: 'Fixture server', sensor: '', key: 'rejected-fixture-key' }]);
 });
 
-test('keeps the host widget scale preview and revisioned save payload in sync', async ({ page }) => {
+test('saves the host widget name, icon size and action together across tabs', async ({ page }) => {
   const widget = { id: 11, name: 'Open file', kind: 'host', nativeType: 'PC_CONTROL', order: 0, removable: true, editableName: true };
   const project = {
     format: 'umpf-sqlite' as const, moduleCount: 0,
@@ -47,6 +47,9 @@ test('keeps the host widget scale preview and revisioned save payload in sync', 
     return route.fulfill({ json: workspace });
   });
   const inspector = page.getByRole('dialog', { name: widget.name });
+  const update = inspector.getByRole('button', { name: 'Update draft', exact: true });
+  await expect(update).toBeDisabled();
+  await inspector.getByLabel('Display name').fill('Open notes');
   await inspector.getByRole('tab', { name: 'Appearance', exact: true }).click();
   const number = inspector.getByLabel('Icon size (%)');
   const slider = inspector.getByRole('slider', { name: 'Adjust icon size' });
@@ -56,7 +59,11 @@ test('keeps the host widget scale preview and revisioned save payload in sync', 
   await slider.press('ArrowRight');
   await expect(number).toHaveValue('72');
   await expect(inspector.locator('[style*="--widget-preview-scale"]')).toHaveCSS('--widget-preview-scale', '72%');
-  await inspector.getByRole('button', { name: 'Update draft', exact: true }).click();
+  await inspector.getByRole('tab', { name: 'Action', exact: true }).click();
+  await inspector.getByLabel('File path').fill('/tmp/notes.txt');
+  await expect(update).toHaveCount(1);
+  expect(writes).toEqual([]);
+  await update.click();
   await expect(inspector.getByText('Draft updated locally.')).toBeVisible();
-  expect(writes).toEqual([{ revision: initialRevision, id: widget.id, name: widget.name, iconScale: 72, payload }]);
+  expect(writes).toEqual([{ revision: initialRevision, id: widget.id, name: 'Open notes', iconScale: 72, payload: { action: 'openFile', params: { path: '/tmp/notes.txt' } } }]);
 });

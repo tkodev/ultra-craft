@@ -101,6 +101,11 @@ export function createConfigurationService({directory,source,factory,device,stat
  }
  return {
   acquire,
+  async observeActive() {
+   if (busy) return null;
+   await init();
+   return busy ? null : context;
+  },
   /**
    * @template Result
    * @param {(context: Context, api: Awaited<ReturnType<typeof acquire>>['api']) => Result | Promise<Result>} task

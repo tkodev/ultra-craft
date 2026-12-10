@@ -1,84 +1,100 @@
 'use client';
 
 import { useState } from 'react';
-import { bridgeApi, type ConfiguredWorkspace } from '@ultra-craft/api';
+import { bridgeApi, type ConfiguredWorkspace, type Module, type Profile } from '@ultra-craft/api';
 import { bridgeInvalidations, useBridgeMutation } from '@ultra-craft/query';
-import { Button, cn, cva } from '@ultra-craft/ui';
-import { editorCopy as copy } from '@/constants/editor';
-import { editorPayloadCopy as operationCopy } from '@/constants/editor-payload';
+import { Button, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, cn, cva } from '@ultra-craft/ui';
+import { moduleCopy as copy } from '@/constants/modules';
 import { records, text } from '@/utils/records';
-import { CheckField, ConfirmOperation } from './secondary-controls';
+import { CheckField } from './secondary-controls';
 
 const styles = {
-  root: cva('space-y-4 border-t border-border pt-5'),
-  embedded: cva('space-y-4'),
-  row: cva('flex flex-wrap gap-3'),
+  results: cva('grid max-h-64 gap-1 overflow-y-auto'),
   note: cva('text-sm text-muted-foreground'),
-  warning: cva('text-sm text-warning'),
   error: cva('text-sm text-destructive'),
-  summary: cva('focus-ring min-h-11 cursor-pointer py-3 font-medium'),
 };
 
-export function ModuleDiscovery({ view, profileId, embedded = false, disabled = false }: { view: ConfiguredWorkspace; profileId: number; embedded?: boolean; disabled?: boolean }) {
+type Props = {
+  view: ConfiguredWorkspace;
+  profile: Profile;
+  modules: Module[];
+  disabled: boolean;
+  onClose: () => void;
+  onFocusReturn: () => void;
+  onAdded: (moduleId?: number) => void;
+};
+
+export function ModuleDiscovery({ view, profile, modules, disabled, onClose, onFocusReturn, onAdded }: Props) {
   // hooks
   const [selected, setSelected] = useState<string[]>([]);
-  const [scanRevision, setScanRevision] = useState('');
-  const scan = useBridgeMutation((operation: 'discover-wired' | 'stop-discovery') => bridgeApi.prepareModule({ operation, revision: view.revision }), []);
-  const add = useBridgeMutation((identities: string[]) => bridgeApi.prepareModule({
-    operation: 'add-discovered-wired', revision: scanRevision, profileId, identities, confirmLocal: true,
+  const [needsStop, setNeedsStop] = useState(false);
+  const scan = useBridgeMutation((input: { operation: 'discover-wired' | 'stop-discovery'; revision: string }) => bridgeApi.prepareModule(input), []);
+  const add = useBridgeMutation(({ identities, revision }: { identities: string[]; revision: string }) => bridgeApi.prepareModule({
+    operation: 'add-discovered-wired', revision, profileId: profile.id, identities, confirmLocal: true,
   }), bridgeInvalidations.workspace);
 
   // render vars
-  const modules = records(scan.data?.modules);
+  const scanRevision = scan.variables?.revision;
+  const complete = scan.data?.complete === true && scan.variables?.operation === 'discover-wired';
   const stale = Boolean(scanRevision && scanRevision !== view.revision);
-  const busy = disabled || scan.isPending || add.isPending || view.phase !== 'ready' || view.automation.phase !== 'ready' || view.sourceChanged;
+  const pending = scan.isPending || add.isPending;
+  const busy = disabled || pending || view.automation.phase !== 'ready';
+  const included = new Set(modules.map((module) => module.id));
+  const candidates = complete && !stale ? records(scan.data?.modules).filter(
+    (module) => typeof module.moduleId !== 'number' || !included.has(module.moduleId),
+  ) : [];
 
   // handlers
   function discover(operation: 'discover-wired' | 'stop-discovery') {
     setSelected([]);
-    scan.mutate(operation, {
-      onSuccess: (result) => setScanRevision(result.complete === true && operation === 'discover-wired' ? view.revision : ''),
+    add.reset();
+    scan.mutate({ operation, revision: view.revision }, {
+      onSuccess: (result) => setNeedsStop(result.stopped === false),
     });
   }
 
-  async function addSelected() {
-    if (stale || !selected.length) return;
-    await add.mutateAsync(selected);
-    setSelected([]);
-    setScanRevision('');
-    scan.reset();
+  function addSelected() {
+    if (!scanRevision || stale || !complete || busy || !selected.length) return;
+    add.mutate({ identities: selected, revision: scanRevision }, {
+      onSuccess: (result) => {
+        const id = records(result.added)[0]?.id;
+        onAdded(typeof id === 'number' ? id : undefined);
+      },
+    });
   }
 
   // jsx
-  const content = (
-    <>
-      <p className={cn(styles.note())}>{copy.scanNote}</p>
-      <div className={cn(styles.row())}>
-        <Button variant="secondary" disabled={busy} onClick={() => discover('discover-wired')}>{copy.scan}</Button>
-        <Button variant="secondary" disabled={busy || !scan.data || scan.data.stopped === true} onClick={() => discover('stop-discovery')}>{operationCopy.stopDiscovery}</Button>
-      </div>
-      {scan.data && scan.data.stopped !== true && !modules.length && <p className={cn(styles.note())}>{operationCopy.emptyDiscovery}</p>}
-      {stale && <p className={cn(styles.warning())}>{operationCopy.scanAgain}</p>}
-      {modules.map((module) => {
-        const identity = text(module.identity);
-        const supported = ['dot-key', 'knob-key', 'vivo-cube', 'sense-cube', 'pc-boot-card'].includes(text(module.kind));
-        const available = scan.data?.complete === true && supported && module.configured === false && module.identityMatches === true;
-        const state = module.configured === true ? operationCopy.configured
-          : module.identityMatches !== true ? operationCopy.identityMismatch
-          : supported ? operationCopy.candidate : operationCopy.unsupportedModule;
-        return (
-          <CheckField key={identity} label={`${text(module.kind)} · ${identity} · ${state}`} disabled={busy || stale || !available}
+  return <Dialog open onOpenChange={(open) => { if (!open && !pending) onClose(); }}>
+    <DialogContent onCloseAutoFocus={(event) => { event.preventDefault(); onFocusReturn(); }}>
+      <DialogHeader>
+        <DialogTitle>{copy.add}</DialogTitle>
+        <DialogDescription>{copy.addHelp(profile.name)}</DialogDescription>
+      </DialogHeader>
+      {scan.isPending && <p role="status" className={cn(styles.note())}>{scan.variables?.operation === 'stop-discovery' ? copy.stopping : copy.scanning}</p>}
+      {stale && <p role="status" className={cn(styles.note())}>{copy.scanAgain}</p>}
+      {complete && !stale && !candidates.length && <p role="status" className={cn(styles.note())}>{copy.emptyScan}</p>}
+      {candidates.length > 0 && <div className={cn(styles.results)}>
+        {candidates.map((module) => {
+          const identity = text(module.identity);
+          const kind = text(module.kind);
+          const productName = copy.scanNames.get(kind);
+          const name = view.modules.modules.find((item) => item.id === module.moduleId)?.name ?? productName ?? copy.unknownModule;
+          const available = Boolean(identity && productName && module.identityMatches === true);
+          const detail = module.identityMatches !== true ? copy.identityMismatch : !productName ? copy.unsupported : copy.scanAddress(text(module.address, identity));
+          return <CheckField key={identity} label={`${name} · ${detail}`} disabled={busy || !available}
             checked={selected.includes(identity)}
-            onCheckedChange={(checked) => setSelected(checked === true ? [...selected, identity] : selected.filter((value) => value !== identity))} />
-        );
-      })}
-      {selected.length > 0 && <div className={cn(styles.row())}>
-        <ConfirmOperation label={copy.addModules} explanation={operationCopy.confirmModules} disabled={busy || stale} onConfirm={addSelected} />
+            onCheckedChange={(checked) => setSelected((current) => checked === true ? [...current, identity] : current.filter((value) => value !== identity))} />;
+        })}
       </div>}
-      {Boolean(scan.data?.warning) && <p role="status" className={cn(styles.note())}>{text(scan.data?.warning)}</p>}
-      {add.isSuccess && <p role="status" className={cn(styles.note())}>{operationCopy.modulesAdded}</p>}
+      {scan.data?.complete === false && <p role="alert" className={cn(styles.error())}>{text(scan.data?.warning, copy.scanFailed)}</p>}
       {(scan.error || add.error) && <p role="alert" className={cn(styles.error())}>{(scan.error ?? add.error)?.message}</p>}
-    </>
-  );
-  return embedded ? <div className={cn(styles.embedded())}>{content}</div> : <details className={cn(styles.root())}><summary className={cn(styles.summary())}>{copy.scan}</summary>{content}</details>;
+      <DialogFooter>
+        <DialogClose asChild><Button variant="ghost" disabled={pending}>{copy.cancel}</Button></DialogClose>
+        {needsStop
+          ? <Button disabled={busy} onClick={() => discover('stop-discovery')}>{copy.stopScan}</Button>
+          : <Button variant={selected.length ? 'secondary' : 'default'} disabled={busy} onClick={() => discover('discover-wired')}>{complete ? copy.rescan : copy.scan}</Button>}
+        {candidates.length > 0 && <Button disabled={busy || !selected.length} onClick={addSelected}>{add.isPending ? copy.adding : copy.addSelected}</Button>}
+      </DialogFooter>
+    </DialogContent>
+  </Dialog>;
 }

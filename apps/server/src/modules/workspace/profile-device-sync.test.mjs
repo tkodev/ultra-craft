@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {DatabaseSync} from 'node:sqlite';
 import test from 'node:test';
-import {setNativeProfileModuleIncluded} from '../hardware/profile-module-scope.mjs';
+import {removeNativeProfileModule} from '../hardware/profile-module-scope.mjs';
 import {editNativeVivoLayers} from '../vivo/native-vivo-edit.mjs';
 import {vivoDeploymentPayload} from '../vivo/native-vivo-deployment.mjs';
 import {planProfileDevices,profileGateway,sendProfileDisplay,sendProfileGateway,verifyProfileDisplayBaseline} from './profile-device-sync.mjs';
@@ -48,7 +48,7 @@ async function profilePlan(t) {
   editNativeVivoLayers(f.installed,first,[{operation:'add',name:'Previously installed'}],home);
   editNativeVivoLayers(f.installed,second,[{operation:'add',name:'Second cube previous display'}],work);
   editNativeVivoLayers(f.candidate,first,[{operation:'add',name:'Work shortcuts'},{operation:'add',name:'Work controls'}],work);
-  setNativeProfileModuleIncluded(f.candidate,{profileId:work,moduleId:second,included:false,confirm:true});
+  removeNativeProfileModule(f.candidate,{profileId:work,moduleId:second,confirm:true});
   const options = {...f,profileId:work,activate:true,previousSnapshot:'previous',displayRefs:{
     [first]:{snapshot:'installed',profileId:home},[second]:{snapshot:'installed',profileId:work},
   }};

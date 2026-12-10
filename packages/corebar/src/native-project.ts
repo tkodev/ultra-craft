@@ -230,6 +230,17 @@ export function renameNativeWidget(path: string, id: number, name: string) {
   } finally { db.close(); }
 }
 
+export const profileModuleExclusionField = 'ultraCraftExcludedModuleIds';
+
+export function nativeProfileExcludedModuleIds(data: Record<string, unknown>): number[] {
+  const ids = data[profileModuleExclusionField];
+  if (ids === undefined) return [];
+  if (!Array.isArray(ids) || !ids.every((id): id is number => typeof id === 'number' && Number.isSafeInteger(id) && id > 0)) {
+    throw new Error('Unsupported profile module membership');
+  }
+  return ids;
+}
+
 export function createNativeProfile(path: string, name: string) {
   if (typeof name !== 'string' || !name.trim() || name.length > 100) throw new Error('Invalid profile name');
   const db = openProject(path, false);
@@ -237,8 +248,10 @@ export function createNativeProfile(path: string, name: string) {
     const count = countRows(db, 'profile');
     if (count >= 50) throw new Error('Native profile limit reached');
     const preferred = count === 0;
+    const excluded = db.prepare("SELECT id FROM json_store WHERE type='module'").all().map(row => row.id);
     db.prepare('INSERT INTO json_store(type,k1,"columns",data,sort_id) VALUES(?,?,?,?,?)').run('profile', String(preferred),
-      JSON.stringify({ name: name.trim(), icon: '', preferred, showName: false }), JSON.stringify({ moduleConfigList: [], widgetConfigList: [] }), count);
+      JSON.stringify({ name: name.trim(), icon: '', preferred, showName: true }),
+      JSON.stringify({ moduleConfigList: [], widgetConfigList: [], [profileModuleExclusionField]: excluded }), count);
   } finally { db.close(); }
 }
 export function setNativeDefaultProfile(path: string, id: number) {

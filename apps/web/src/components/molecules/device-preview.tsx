@@ -12,9 +12,8 @@ const styles = {
   heading: cva('flex items-center gap-2'),
   icon: cva('size-4 text-muted-foreground'),
   image: cva('h-auto w-full bg-background'),
-  capture: cva('border-t border-border'),
   note: cva('text-xs leading-relaxed text-muted-foreground'),
-  error: cva('px-4 pb-3 text-sm text-destructive'),
+  error: cva('px-4 py-3 text-sm text-destructive'),
   timestamp: cva('p-3 text-xs text-muted-foreground sm:px-4'),
   saved: cva('max-h-full max-w-full object-contain'),
 };
@@ -52,14 +51,14 @@ export function DevicePreview() {
   // jsx
   return (
     <section aria-label={copy.screenTitle} className={cn(styles.root())}>
-      <Heading variant="card" titleClassName={cn(styles.heading())} description={copy.captureNote} actions={
+      <Heading variant="card" bottomBorder={Boolean(url || capture.error)} titleClassName={cn(styles.heading())} description={copy.captureNote} actions={
         <Button variant="secondary" disabled={capture.isPending} onClick={() => capture.mutate()}>
           {capture.isPending ? copy.capturing : copy.capture}
         </Button>
       }><Camera aria-hidden="true" className={cn(styles.icon())} />{copy.screenTitle}</Heading>
       {capture.error && <p role="alert" className={cn(styles.error())}>{capture.error.message}</p>}
       {url && (
-        <figure className={cn(styles.capture())}>
+        <figure>
           <Image unoptimized src={url} width={1424} height={280} alt={copy.captureImage} className={cn(styles.image())} />
           {timestamp && <figcaption className={cn(styles.timestamp())}>{copy.captured} {timestamp}</figcaption>}
         </figure>

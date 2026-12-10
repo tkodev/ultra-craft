@@ -67,7 +67,7 @@ interface WorkspaceActions {
   default: ProfileId
   "delete-profile": ProfileId
   "select-profile": ProfileId & Confirmed
-  "profile-presentation": ProfileId & { showName?: boolean; iconPng?: string; clearIcon?: boolean }
+  "profile-presentation": ProfileId & { iconPng?: string; clearIcon?: boolean }
   reorder: ProfileSelection & { ids: number[] }
   "widget-name": ProfileId & WithName
   "remove-widget": ProfileSelection & { id: number }
@@ -76,10 +76,10 @@ interface WorkspaceActions {
   "configure-native": ProfileId & { name?: string; params?: Record<string, unknown> }
   "add-plugin": ProfileSelection & { identifier: string; buttonId: string }
   "plugin-scale": { id: number; scale: number }
+  "configure-plugin-widget": { id: number; name?: string; scale?: number; shortcuts?: { buttonId?: string; keys: number[] }[] }
   "rename-module": { moduleId: number; name: string }
   "reorder-modules": ProfileSelection & { ids: number[] }
   "remove-module": ProfileSelection & { moduleId: number } & Confirmed
-  "include-module": ProfileSelection & { moduleId: number } & Confirmed
   "configure-weather": { confirmLocal: true; isUnitFahrenheit: boolean; apiKey?: string; clearKey?: boolean }
   "refresh-knob-targets": object
   "refresh-scene-actions": { capabilities?: unknown[] }

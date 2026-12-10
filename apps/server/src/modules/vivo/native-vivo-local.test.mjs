@@ -97,7 +97,7 @@ test('Vivo change review preserves imported null or malformed attachments withou
 
 test('saved bound-button removal exports, blocks device Apply and discards back to exact bindings and images',async t=>{
  const f=await fixture(t,true),original=moduleData(f.source),sourceBytes=await readFile(f.source);
- const saved=await f.workspace.modulePreparation({...input(f.view.revision),layerChanges:[{operation:'remove-button',layerId:1,buttonId:101,removeBindings:true}]});
+ const saved=await f.workspace.modulePreparation({...input(f.view.revision),layerChanges:[{operation:'remove-button',layerId:1,buttonId:101}]});
  assert.equal(saved.bindingCleanup.buttons,1);assert.equal(saved.vivoLocal.pending,true);
  assert.deepEqual(moduleData(f.options.workingCopy).profiles,{profile_1:{deployConfig:[]}});
  const view=await f.workspace.review();await assert.rejects(f.workspace.deploy({revision:view.revision,authorityConfirmed:true}),/Vivo changes/);
@@ -109,7 +109,7 @@ test('saved bound-button removal exports, blocks device Apply and discards back 
 });
 
 test('discarding Vivo removal refuses later unrelated binding edits without losing either change',async t=>{
- const f=await fixture(t,true);await f.workspace.modulePreparation({...input(f.view.revision),layerChanges:[{operation:'remove-button',layerId:1,buttonId:101,removeBindings:true}]});
+ const f=await fixture(t,true);await f.workspace.modulePreparation({...input(f.view.revision),layerChanges:[{operation:'remove-button',layerId:1,buttonId:101}]});
  const db=new DatabaseSync(f.options.workingCopy),data=moduleData(f.options.workingCopy);data.profiles.profile_1.foreign={keep:true};db.prepare('UPDATE json_store SET data=? WHERE id=3').run(JSON.stringify(data));db.close();
  const view=await f.workspace.review(),before=await readFile(f.options.workingCopy);
  await assert.rejects(f.workspace.modulePreparation({revision:view.revision,operation:'vivo',moduleId:3,saveLocal:true,confirmLocal:true,discardLocal:true}),/binding changes/);

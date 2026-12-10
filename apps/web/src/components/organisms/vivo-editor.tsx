@@ -1,35 +1,36 @@
 'use client';
 
-import { useId, useState, type FormEvent, type ReactNode } from 'react';
+import { useId, useRef, useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { ImageIcon, Layers2, Plus } from 'lucide-react';
+import { Controller, useForm, useWatch } from 'react-hook-form';
+import { ArrowLeft, ArrowRight, ImageIcon, Layers2, Plus, Trash2, X } from 'lucide-react';
 import Image from 'next/image';
 import { bridgeApi, type ConfiguredWorkspace } from '@ultra-craft/api';
 import { bridgeQueries, useBridgeMutation, bridgeInvalidations } from '@ultra-craft/query';
-import { Heading, Badge, Button, Checkbox, Field, Input, cn, cva } from '@ultra-craft/ui';
+import { Badge, Button, Checkbox, DialogClose, Field, Heading, Input, Tabs, TabsContent, TabsList, TabsTrigger, cn, cva } from '@ultra-craft/ui';
 import { SavedImage } from '@/components/molecules/device-preview';
+import { InspectorRow, ResponsiveInspector } from '@/components/molecules/responsive-inspector';
+import { useInspectorSpace } from '@/hooks/use-inspector-space';
 import { configurationCopy as configCopy, editorCopy as copy } from '@/constants/editor';
+import { copy as appCopy } from '@/constants/application';
 import { editorPayloadCopy as operationCopy } from '@/constants/editor-payload';
 import { records, record, text, numeric, pngBase64 } from '@/utils/records';
 import { ConfirmOperation } from './secondary-controls';
 
 const styles = {
   root: cva('min-w-0 space-y-4'),
-  workspace: cva('grid min-w-0 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(17.5rem,24rem)]'),
   panel: cva('min-w-0 overflow-hidden rounded-xl border border-border bg-surface'),
-  head: cva('border-b border-border'),
   pad: cva('min-w-0 space-y-4 p-4 sm:p-5'),
   row: cva('flex flex-wrap items-center gap-2'),
-  inlineForm: cva('flex flex-wrap items-end gap-3'),
-  displayControls: cva('flex flex-wrap items-center justify-between gap-3'),
   layers: cva('flex min-w-0 flex-wrap gap-2'),
+  canvas: cva('bg-background bg-[radial-gradient(var(--color-border)_1px,transparent_1px)] bg-size-[16px_16px] p-3 sm:p-4'),
   layerCard: cva('focus-ring flex min-h-11 min-w-0 items-center gap-2 rounded-md border px-3 py-2 text-left text-sm font-medium wrap-break-word motion-safe:transition-colors', {
     variants: {
-      selected: { true: 'border-control bg-raised text-foreground', false: 'border-border bg-background text-muted-foreground hover:text-foreground' },
+      selected: { true: 'border-primary bg-raised text-foreground ring-1 ring-inset ring-primary', false: 'border-border bg-surface text-muted-foreground hover:border-control hover:text-foreground' },
     },
   }),
-  buttons: cva('grid grid-cols-3 gap-2 sm:grid-cols-6'),
-  buttonCard: cva('focus-ring flex min-h-16 min-w-0 flex-col items-center justify-center gap-1 rounded-md border p-2 text-center text-xs motion-safe:transition-colors disabled:opacity-50', {
+  buttons: cva('grid auto-rows-(--workspace-tile-size) grid-cols-3 gap-2 sm:grid-cols-6'),
+  buttonCard: cva('focus-ring flex min-w-0 flex-col items-center justify-center gap-1 rounded-md border p-2 text-center text-xs motion-safe:transition-colors disabled:opacity-50', {
     variants: {
       selected: { true: 'border-control bg-raised text-foreground', false: 'border-border bg-background text-muted-foreground hover:text-foreground' },
       unfilled: { true: 'border-dashed', false: '' },
@@ -39,8 +40,8 @@ const styles = {
   thumbnailImage: cva('size-7 object-contain'),
   icon: cva('size-4 shrink-0 text-muted-foreground'),
   buttonName: cva('block w-full truncate'),
-  screenArea: cva('grid place-items-center gap-3 border-y border-border bg-background bg-[radial-gradient(var(--color-border)_1px,transparent_1px)] bg-size-[16px_16px] p-4 sm:p-6'),
-  screen: cva('grid aspect-square w-full max-w-60 place-items-center overflow-hidden rounded-md border border-border bg-background'),
+  preview: cva('space-y-2'),
+  screen: cva('grid aspect-square w-full max-w-40 place-items-center overflow-hidden rounded-lg border border-border bg-background'),
   screenImage: cva('h-auto max-w-full object-contain'),
   stateButton: cva('focus-ring min-h-9 rounded-md border px-3 text-sm motion-safe:transition-colors pointer-coarse:min-h-11', {
     variants: { selected: { true: 'border-control bg-raised text-foreground', false: 'border-border bg-background text-muted-foreground hover:text-foreground' } },
@@ -50,12 +51,16 @@ const styles = {
   check: cva('flex min-h-11 items-center gap-2 text-sm'),
   details: cva('rounded-lg border border-border bg-surface px-4'),
   summary: cva('focus-ring min-h-11 cursor-pointer py-3 text-sm font-medium'),
-  detailsBody: cva('space-y-3 pb-4'),
+  detailsBody: cva('space-y-3 border-t border-border py-4'),
+  tabs: cva('min-w-0 gap-4'),
+  appearance: cva('min-w-0 space-y-4 data-[state=inactive]:hidden'),
+  sizeControls: cva('grid grid-cols-[minmax(0,1fr)_6rem] items-end gap-3'),
+  range: cva('focus-ring min-h-10 w-full cursor-pointer accent-primary disabled:cursor-not-allowed'),
   status: cva('space-y-2 rounded-md border border-border bg-surface p-4'),
   statusTerm: cva('text-sm text-muted-foreground'),
 };
 
-type Props = { view: ConfiguredWorkspace; moduleId: number; profileId: number; stageHeader: ReactNode };
+type Props = { view: ConfiguredWorkspace; moduleId: number; profileId: number; disabled?: boolean };
 type ImageState = 'normal' | 'pressed';
 type Selection = { layerId: number; buttonId?: number | 'new' };
 type PreparedImages = { normal: string; pressed: string };
@@ -68,19 +73,20 @@ function savedImageUrl(moduleId: number, profileId: number, buttonId: unknown, s
   return `/api/workspace/preview?kind=vivo&id=${moduleId}&profileId=${profileId}&buttonId=${text(buttonId)}&pressed=${state === 'pressed'}&revision=${revision}`;
 }
 
-export function VivoEditor({ view, moduleId, profileId, stageHeader }: Props) {
+export function VivoEditor({ view, moduleId, profileId, disabled }: Props) {
   // hooks
   const inventory = useQuery(bridgeQueries.modulePreparation(profileId));
   const [changes, setChanges] = useState<Record<string, unknown>[]>([]);
   const [candidate, setCandidate] = useState<Record<string, unknown> | null>(null);
   const [preparedRevision, setPreparedRevision] = useState('');
   const [preparedImages, setPreparedImages] = useState<Record<string, PreparedImages>>({});
-  const [layerName, setLayerName] = useState('');
   const [selection, setSelection] = useState<Selection | null>(null);
+  const [mobileEditorOpen, setMobileEditorOpen] = useState(false);
+  const desktopInspector = useInspectorSpace();
+  const buttonPicker = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
   const [imageState, setImageState] = useState<ImageState>('normal');
-  const [cleanup, setCleanup] = useState(false);
   const [displayVerified, setDisplayVerified] = useState(false);
-  const scopeId = useId();
   const verifyId = useId();
   const operation = useBridgeMutation((input: Record<string, unknown>) => bridgeApi.prepareModule({ ...input, revision: view.revision, moduleId, profileId }), bridgeInvalidations.workspace);
   const prepareCandidate = useBridgeMutation((input: Record<string, unknown>[]) => {
@@ -102,6 +108,8 @@ export function VivoEditor({ view, moduleId, profileId, stageHeader }: Props) {
   const savedButtons = records(savedLayers.find((item) => item.id === layerId)?.widgets);
   const newButton = selection?.layerId === layerId && selection?.buttonId === 'new';
   const button = newButton ? undefined : buttons.find((item) => item.id === selection?.buttonId) ?? buttons[0];
+  const buttonIndex = button ? buttons.indexOf(button) : -1;
+  const optionsTitle = newButton ? copy.addButton : text(button?.name, text(layer?.name));
   const image = button ? preparedImages[imageKey(layerId, button.id)]?.[imageState] : undefined;
   const savedImage = button && savedButtons.some((item) => item.id === button.id);
   const journal = record(view.vivoDeployment);
@@ -109,7 +117,7 @@ export function VivoEditor({ view, moduleId, profileId, stageHeader }: Props) {
   const busy = operation.isPending || prepareCandidate.isPending || deviceStatus.isPending;
   const stale = changes.length > 0 && preparedRevision !== view.revision;
   const baseReady = view.phase === 'ready' && !view.sourceChanged;
-  const editable = !stale && !busy && vivo.supported === true && baseReady && !hasJournal;
+  const editable = !disabled && !stale && !busy && vivo.supported === true && baseReady && !hasJournal;
   const pending = view.vivoLocal.modules.some((item) => item.id === moduleId && (item.profileId === undefined || item.profileId === profileId));
   const addedLocally = view.gatewayLocal.modules.some((item) => item.id === moduleId);
   const canDeploy = view.authorityConfirmed && !view.sourceChanged && view.automation.phase === 'ready' && !view.automation.dirty;
@@ -162,131 +170,151 @@ export function VivoEditor({ view, moduleId, profileId, stageHeader }: Props) {
     void prepare({ operation: 'reorder', ids }).catch(() => {});
   }
 
+  function addLayer() {
+    const next = [1, 2, 3, 4, 5, 6].find((number) => !layers.some((item) => item.name === copy.numberedLayer(number)));
+    if (next !== undefined) void prepare({ operation: 'add', name: copy.numberedLayer(next) }).catch(() => {});
+  }
+
+  function moveButton(direction: -1 | 1) {
+    if (!button) return;
+    const ids = buttons.map((item) => item.id);
+    const neighbor = buttonIndex + direction;
+    [ids[neighbor], ids[buttonIndex]] = [ids[buttonIndex], ids[neighbor]];
+    void prepare({ operation: 'reorder-buttons', layerId, ids }).then(() => setSelection({ layerId, buttonId: numeric(button.id) })).catch(() => {});
+  }
+
+  function openButton(buttonId: NonNullable<Selection['buttonId']>, element: HTMLButtonElement) {
+    trigger.current = element;
+    selectButton(buttonId);
+    if (!desktopInspector) setMobileEditorOpen(true);
+  }
+
+  function restoreButtonFocus(event: Event) {
+    event.preventDefault();
+    const target = trigger.current;
+    if (target?.isConnected && !target.disabled) target.focus();
+    else (buttonPicker.current?.querySelector<HTMLButtonElement>('button[aria-pressed="true"]') ?? buttonPicker.current)?.focus();
+  }
+
   // jsx
+  const savePrepared = changes.length > 0 && <ConfirmOperation label={copy.saveVivo} explanation={operationCopy.savePreparedVivo} disabled={!editable}
+    onConfirm={async () => { await operation.mutateAsync({ operation: 'vivo', layerChanges: changes, saveLocal: true, confirmLocal: true }); resetCandidate(); }} />;
+  const saveInDialog = Boolean(layer && !desktopInspector && mobileEditorOpen);
+  const buttonPreview = <figure className={cn(styles.preview())}>
+    <div className={cn(styles.screen())}>
+      {image ? (
+        <Image unoptimized className={cn(styles.screenImage())} src={`data:image/png;base64,${image}`} width={240} height={240} alt={`${text(button?.name)} · ${copy[imageState]}`} />
+      ) : savedImage ? (
+        <SavedImage src={savedImageUrl(moduleId, profileId, button.id, imageState, view.revision)} alt={`${text(button.name)} · ${copy[imageState]}`} />
+      ) : (
+        <ImageIcon aria-hidden="true" className={cn(styles.thumbnail(), styles.icon())} />
+      )}
+    </div>
+    {(savedImage || image) && <>
+      <div className={cn(styles.row())}>
+        {(['normal', 'pressed'] as const).map((state) => (
+          <button key={state} type="button" aria-pressed={imageState === state} className={cn(styles.stateButton({ selected: imageState === state }))} onClick={() => setImageState(state)}>{copy[state]}</button>
+        ))}
+        {image && <Badge variant="secondary">{configCopy.preparedLayer}</Badge>}
+      </div>
+      {!image && <figcaption className={cn(styles.note())}>{copy.vivoNote}</figcaption>}
+    </>}
+  </figure>;
+  const options = layer && (desktopInspector || mobileEditorOpen) && <ResponsiveInspector
+    {...(desktopInspector ? { mode: 'side' } : { mode: 'dialog', onDismiss: () => setMobileEditorOpen(false), onCloseAutoFocus: restoreButtonFocus })}
+    title={optionsTitle}
+    actions={<>
+      {button && <>
+        <Button variant="ghost" size="icon" aria-label={appCopy.moveLeft} disabled={!editable || buttonIndex <= 0} onClick={() => moveButton(-1)}><ArrowLeft aria-hidden="true" /></Button>
+        <Button variant="ghost" size="icon" aria-label={appCopy.moveRight} disabled={!editable || buttonIndex >= buttons.length - 1} onClick={() => moveButton(1)}><ArrowRight aria-hidden="true" /></Button>
+        <ConfirmOperation variant="destructive" icon={<Trash2 aria-hidden="true" />} label={copy.removeButton} explanation={copy.removeVivoButtonHelp}
+          disabled={!editable} onConfirm={async () => { await prepare({ operation: 'remove-button', layerId, buttonId: button.id }); setMobileEditorOpen(false); }} />
+      </>}
+      {!desktopInspector && <DialogClose asChild><Button variant="ghost" size="icon" aria-label={configCopy.closeVivoInspector}><X aria-hidden="true" /></Button></DialogClose>}
+    </>}
+  >
+    <div className={cn(styles.pad())}>
+      {(button || newButton) ? (
+        <VivoButton key={imageKey(layerId, button?.id ?? 'new')} layerId={layerId} button={button} preview={buttonPreview} disabled={!editable} prepare={prepare} />
+      ) : <p className={cn(styles.note())}>{configCopy.noVivoButton}</p>}
+      {saveInDialog && savePrepared}
+    </div>
+  </ResponsiveInspector>;
+
   return (
     <div className={cn(styles.root())}>
-      <div className={cn(styles.workspace())}>
+      <InspectorRow options={options}>
         <section aria-label={copy.vivoTitle} className={cn(styles.panel())}>
-          {stageHeader}
-          <div className={cn(styles.pad())}>
+          <Heading variant="card" actions={
+            <Button variant="secondary" disabled={disabled || busy || !baseReady || !module || addedLocally} onClick={() => deviceStatus.mutate()}>{copy.readVivo}</Button>
+          }>{configCopy.customize}</Heading>
+          {(inventory.error || vivo.supported === false) && <div className={cn(styles.pad())}>
             {inventory.error && <p role="alert" className={cn(styles.error())}>{inventory.error.message}</p>}
             {vivo.supported === false && <p className={cn(styles.note())}>{text(vivo.reason, copy.unavailable)}</p>}
-            <div className={cn(styles.displayControls())}>
-              {layers.length > 0 && (
-                <div role="group" aria-label={copy.layers} className={cn(styles.layers())}>
-                  {layers.map((item) => (
-                    <button
-                      type="button"
-                      key={text(item.id)}
-                      aria-pressed={item.id === layerId}
-                      className={cn(styles.layerCard({ selected: item.id === layerId }))}
-                      onClick={() => { setSelection({ layerId: numeric(item.id) }); setImageState('normal'); }}
+          </div>}
+          {layer && (
+            <div className={cn(styles.canvas())}>
+              <div ref={buttonPicker} tabIndex={-1} role="group" aria-label={copy.vivoButtons} className={cn(styles.buttons())}>
+                {buttons.map((item) => {
+                  const preview = preparedImages[imageKey(layerId, item.id)];
+                  const name = text(item.name);
+                  const hasImage = savedButtons.some((saved) => saved.id === item.id);
+                  return (
+                    <button key={text(item.id)} type="button" title={name} aria-pressed={item.id === button?.id}
+                      aria-haspopup={desktopInspector ? undefined : 'dialog'}
+                      className={cn(styles.buttonCard({ selected: item.id === button?.id }))}
+                      onClick={(event) => openButton(numeric(item.id), event.currentTarget)}
                     >
-                      <Layers2 aria-hidden="true" className={cn(styles.icon())} />
-                      {text(item.name)}
-                      {item.default === true && <Badge variant="secondary">{configCopy.defaultLayer}</Badge>}
+                      {preview ? (
+                        <Image unoptimized src={`data:image/png;base64,${preview.normal}`} width={28} height={28} alt="" className={cn(styles.thumbnailImage())} />
+                      ) : hasImage ? (
+                        <SavedImage src={savedImageUrl(moduleId, profileId, item.id, 'normal', view.revision)} alt="" size={28} className={cn(styles.thumbnailImage())} fallback={<ImageIcon className={cn(styles.thumbnail())} aria-hidden="true" />} />
+                      ) : <ImageIcon className={cn(styles.thumbnail())} aria-hidden="true" />}
+                      <span className={cn(styles.buttonName())}>{name}</span>
                     </button>
-                  ))}
-                </div>
-              )}
-              <Button variant="secondary" disabled={busy || !baseReady || !module || addedLocally} onClick={() => deviceStatus.mutate()}>{copy.readVivo}</Button>
-            </div>
-          </div>
-          {layers.length > 0 && (
-            <>
-              <div className={cn(styles.screenArea())}>
-                <div className={cn(styles.screen())}>
-                  {image ? (
-                    <Image unoptimized className={cn(styles.screenImage())} src={`data:image/png;base64,${image}`} width={240} height={240} alt={`${text(button?.name)} · ${copy[imageState]}`} />
-                  ) : savedImage ? (
-                    <SavedImage src={savedImageUrl(moduleId, profileId, button.id, imageState, view.revision)} alt={`${text(button.name)} · ${copy[imageState]}`} />
-                  ) : (
-                    <ImageIcon aria-hidden="true" className={cn(styles.thumbnail(), styles.icon())} />
-                  )}
-                </div>
-                {(savedImage || image) && (
-                  <div className={cn(styles.row())}>
-                    {(['normal', 'pressed'] as const).map((state) => (
-                      <button key={state} type="button" aria-pressed={imageState === state} className={cn(styles.stateButton({ selected: imageState === state }))} onClick={() => setImageState(state)}>{copy[state]}</button>
-                    ))}
-                    {image && <Badge variant="secondary">{configCopy.preparedLayer}</Badge>}
-                  </div>
+                  );
+                })}
+                {buttons.length < 6 && (
+                  <button type="button" className={cn(styles.buttonCard({ unfilled: true, selected: newButton }))} aria-pressed={newButton}
+                    aria-haspopup={desktopInspector ? undefined : 'dialog'} disabled={!editable} onClick={(event) => openButton('new', event.currentTarget)}>
+                    <Plus className={cn(styles.icon())} aria-hidden="true" />{copy.addButton}
+                  </button>
                 )}
-                <p className={cn(styles.note())}>{copy.vivoNote}</p>
               </div>
-              <div className={cn(styles.pad())}>
-                <div className={cn(styles.buttons())}>
-                  {buttons.map((item) => {
-                    const preview = preparedImages[imageKey(layerId, item.id)];
-                    const name = text(item.name);
-                    const hasImage = savedButtons.some((saved) => saved.id === item.id);
-                    return (
-                      <button
-                        key={text(item.id)}
-                        type="button"
-                        title={name}
-                        aria-pressed={item.id === button?.id}
-                        className={cn(styles.buttonCard({ selected: item.id === button?.id }))}
-                        onClick={() => selectButton(numeric(item.id))}
-                      >
-                        {preview ? (
-                          <Image unoptimized src={`data:image/png;base64,${preview.normal}`} width={28} height={28} alt="" className={cn(styles.thumbnailImage())} />
-                        ) : hasImage ? (
-                          <SavedImage src={savedImageUrl(moduleId, profileId, item.id, 'normal', view.revision)} alt="" size={28} className={cn(styles.thumbnailImage())} fallback={<ImageIcon className={cn(styles.thumbnail())} aria-hidden="true" />} />
-                        ) : <ImageIcon className={cn(styles.thumbnail())} aria-hidden="true" />}
-                        <span className={cn(styles.buttonName())}>{name}</span>
-                      </button>
-                    );
-                  })}
-                  {buttons.length < 6 && (
-                    <button type="button" className={cn(styles.buttonCard({ unfilled: true, selected: newButton }))} aria-pressed={newButton} disabled={!editable} onClick={() => selectButton('new')}>
-                      <Plus className={cn(styles.icon())} aria-hidden="true" />{copy.addButton}
-                    </button>
-                  )}
-                </div>
-              </div>
-            </>
+            </div>
           )}
-          {layers.length < 6 && vivo.supported === true && (
+          {(layer || vivo.supported === true) && (
             <div className={cn(styles.pad())}>
-              {layers.length === 0 && <p className={cn(styles.note())}>{configCopy.noVivoLayer}</p>}
-              <form className={cn(styles.inlineForm())} onSubmit={(event) => { event.preventDefault(); void prepare({ operation: 'add', name: layerName }).then(() => setLayerName('')).catch(() => {}); }}>
-                <Field label={copy.layerName}>{(control) => <Input {...control} required maxLength={100} value={layerName} disabled={!editable} onChange={(event) => setLayerName(event.target.value)} />}</Field>
-                <Button type="submit" disabled={!editable || !layerName.trim()}>{copy.addLayer}</Button>
-              </form>
+              <div role="group" aria-label={copy.layers} className={cn(styles.layers())}>
+                {layers.map((item) => (
+                  <button type="button" key={text(item.id)} aria-pressed={item.id === layerId}
+                    className={cn(styles.layerCard({ selected: item.id === layerId }))}
+                    onClick={() => { setSelection({ layerId: numeric(item.id) }); setImageState('normal'); }}
+                  >
+                    <Layers2 aria-hidden="true" className={cn(styles.icon())} />
+                    {text(item.name)}
+                    {item.default === true && <Badge variant="secondary">{configCopy.defaultLayer}</Badge>}
+                  </button>
+                ))}
+                {layers.length < 6 && vivo.supported === true && (
+                  <Button variant="secondary" disabled={!editable} onClick={addLayer}><Plus aria-hidden="true" />{copy.addLayer}</Button>
+                )}
+              </div>
+              {!layer && <p className={cn(styles.note())}>{configCopy.noVivoLayer}</p>}
+              {layer && (layer.default !== true || layerIndex > 0) && <details className={cn(styles.details())}>
+                <summary className={cn(styles.summary())}>{configCopy.layerOptions}</summary>
+                <div className={cn(styles.detailsBody(), styles.row())}>
+                  {layer.default !== true && <>
+                    <Button variant="secondary" disabled={!editable} onClick={() => void prepare({ operation: 'default', layerId }).catch(() => {})}>{copy.default}</Button>
+                    <Button variant="ghost" disabled={!editable || layers.length === 1} onClick={() => void prepare({ operation: 'remove', layerId }).catch(() => {})}>{copy.removeLayer}</Button>
+                  </>}
+                  {layerIndex > 0 && <Button variant="ghost" disabled={!editable} onClick={moveLayer}>{copy.up}</Button>}
+                </div>
+              </details>}
             </div>
           )}
         </section>
-
-        {layer && (
-          <aside aria-label={text(layer.name)} className={cn(styles.panel())}>
-            <Heading variant="card" size="item" className={cn(styles.head())}>{text(layer.name)}</Heading>
-            <div className={cn(styles.pad())}>
-              {(button || newButton) ? (
-                <VivoButton key={imageKey(layerId, button?.id ?? 'new')} layerId={layerId} button={button} disabled={!editable} prepare={prepare} cleanup={cleanup} />
-              ) : <p className={cn(styles.note())}>{configCopy.noVivoButton}</p>}
-              <details className={cn(styles.details())}>
-                <summary className={cn(styles.summary())}>{configCopy.layerOptions}</summary>
-                <div className={cn(styles.detailsBody())}>
-                  <div className={cn(styles.check())}>
-                    <Checkbox id={scopeId} checked={cleanup} disabled={!editable} onCheckedChange={(checked) => setCleanup(checked === true)} />
-                    <label htmlFor={scopeId}>{copy.cleanup}</label>
-                  </div>
-                  <div className={cn(styles.row())}>
-                    {layer.default !== true && (
-                      <>
-                        <Button variant="secondary" disabled={!editable} onClick={() => void prepare({ operation: 'default', layerId }).catch(() => {})}>{copy.default}</Button>
-                        <Button variant="ghost" disabled={!editable || layers.length === 1} onClick={() => void prepare({ operation: 'remove', layerId, removeBindings: cleanup }).catch(() => {})}>{copy.removeLayer}</Button>
-                      </>
-                    )}
-                    {layerIndex > 0 && <Button variant="ghost" disabled={!editable} onClick={moveLayer}>{copy.up}</Button>}
-                  </div>
-                </div>
-              </details>
-            </div>
-          </aside>
-        )}
-      </div>
+      </InspectorRow>
 
       {deviceStatus.data?.status === 'device-status' && (
         <div className={cn(styles.status())}>
@@ -305,7 +333,7 @@ export function VivoEditor({ view, moduleId, profileId, stageHeader }: Props) {
       {stale && <p role="alert" className={cn(styles.error())}>{operationCopy.vivoDraftStale}</p>}
       {(changes.length > 0 || pending) && (
         <div className={cn(styles.row())}>
-          {changes.length > 0 && <ConfirmOperation label={copy.saveVivo} explanation={operationCopy.savePreparedVivo} disabled={!editable} onConfirm={async () => { await operation.mutateAsync({ operation: 'vivo', layerChanges: changes, saveLocal: true, confirmLocal: true }); resetCandidate(); }} />}
+          {!saveInDialog && savePrepared}
           {pending && <ConfirmOperation label={copy.discard} explanation={operationCopy.discardVivoScope} disabled={!editable || addedLocally} onConfirm={async () => { await operation.mutateAsync({ operation: 'vivo', saveLocal: true, discardLocal: true, confirmLocal: true }); resetCandidate(); }} />}
           {changes.length > 0 && <Button variant="secondary" disabled={busy} onClick={resetCandidate}>{operationCopy.discardVivoCandidate}</Button>}
           {typeof candidate?.archiveBase64 === 'string' && !stale && <Button variant="secondary" asChild><a href={`data:application/gzip;base64,${candidate.archiveBase64}`} download="config.tgz">{operationCopy.archiveDownload}</a></Button>}
@@ -337,42 +365,64 @@ export function VivoEditor({ view, moduleId, profileId, stageHeader }: Props) {
 type VivoButtonProps = {
   layerId: number;
   button?: Record<string, unknown>;
+  preview: ReactNode;
   disabled: boolean;
   prepare: (change: Record<string, unknown>) => Promise<void>;
-  cleanup: boolean;
 };
 
-function VivoButton({ layerId, button, disabled, prepare, cleanup }: VivoButtonProps) {
+function VivoButton({ layerId, button, preview, disabled, prepare }: VivoButtonProps) {
   // hooks
-  const [name, setName] = useState(text(button?.name));
-  const [scale, setScale] = useState(numeric(button?.iconScalePercent, 100));
+  const { register, control, handleSubmit, reset, formState: { isDirty, isSubmitting } } = useForm({ defaultValues: {
+    name: text(button?.name), scale: numeric(button?.iconScalePercent, 100),
+  } });
+  const [name, scale] = useWatch({ control, name: ['name', 'scale'] });
   const [file, setFile] = useState<File | null>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
   const [error, setError] = useState('');
 
+  // render vars
+  const busy = disabled || isSubmitting;
+  const canSave = Boolean(name.trim()) && Number.isInteger(scale) && scale >= 1 && scale <= 100
+    && (isDirty || Boolean(file)) && (Boolean(button) || Boolean(file));
+
   // handlers
-  async function save(event: FormEvent) {
-    event.preventDefault();
+  const save = handleSubmit(async ({ name, scale }) => {
+    if (busy || !canSave) return;
     setError('');
     try {
       await prepare({
-        operation: 'save-button', layerId, ...(button ? { buttonId: button.id } : {}), name,
+        operation: 'save-button', layerId, ...(button ? { buttonId: button.id } : {}), name: name.trim(),
         iconScalePercent: scale, ...(file ? { iconPng: await pngBase64(file) } : {}),
       });
+      reset({ name: name.trim(), scale });
+      setFile(null);
+      if (fileInput.current) fileInput.current.value = '';
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : copy.failed);
     }
-  }
+  });
 
   // jsx
   return (
     <form onSubmit={save} className={cn(styles.root())}>
-      <Field label={copy.buttonName}>{(control) => <Input {...control} required maxLength={100} disabled={disabled} value={name} onChange={(event) => setName(event.target.value)} />}</Field>
-      <Field label={copy.buttonPng}>{(control) => <Input {...control} type="file" accept="image/png" disabled={disabled} required={!button} onChange={(event) => setFile(event.target.files?.[0] ?? null)} />}</Field>
-      <Field label={copy.buttonScale}>{(control) => <Input {...control} type="number" min={1} max={100} required disabled={disabled} value={scale || ''} onChange={(event) => setScale(Number(event.target.value))} />}</Field>
-      <div className={cn(styles.row())}>
-        <Button type="submit" disabled={disabled}>{copy.saveButton}</Button>
-        {button && <Button variant="ghost" disabled={disabled} onClick={() => void prepare({ operation: 'remove-button', layerId, buttonId: button.id, removeBindings: cleanup }).catch(() => {})}>{copy.removeButton}</Button>}
-      </div>
+      <Tabs defaultValue="content" className={cn(styles.tabs())}>
+        <TabsList>
+          <TabsTrigger value="content">{appCopy.content}</TabsTrigger>
+          <TabsTrigger value="appearance">{appCopy.appearance}</TabsTrigger>
+        </TabsList>
+        <TabsContent value="content">
+          <Field label={copy.buttonName}>{(input) => <Input {...input} {...register('name')} required maxLength={100} disabled={busy} />}</Field>
+        </TabsContent>
+        <TabsContent value="appearance" forceMount className={cn(styles.appearance())}>
+          {preview}
+          <Field label={copy.buttonPng}>{(input) => <Input {...input} ref={fileInput} type="file" accept="image/png" disabled={busy} onChange={(event) => setFile(event.target.files?.[0] ?? null)} />}</Field>
+          <Controller control={control} name="scale" render={({ field }) => <div className={cn(styles.sizeControls())}>
+            <input type="range" min={1} max={100} step={1} value={field.value || 1} aria-label={copy.scaleSlider} disabled={busy} className={cn(styles.range())} onChange={(event) => field.onChange(Number(event.target.value))} />
+            <Field label={copy.buttonScale}>{(input) => <Input {...input} {...field} type="number" min={1} max={100} step={1} value={field.value || ''} disabled={busy} onChange={(event) => field.onChange(Number(event.target.value))} />}</Field>
+          </div>} />
+        </TabsContent>
+      </Tabs>
+      <Button type="submit" disabled={busy || !canSave}>{copy.saveButton}</Button>
       {error && <p role="alert" className={cn(styles.error())}>{error}</p>}
     </form>
   );

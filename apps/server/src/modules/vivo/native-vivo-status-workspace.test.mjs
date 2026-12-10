@@ -48,7 +48,7 @@ test('adding discovered modules uses a private fresh scan, keeps both sets and b
  await assert.rejects(f.workspace.modulePreparation(add),/Scan connected/);
  const scan=await f.workspace.modulePreparation({revision:f.view.revision,operation:'discover-wired'});assert.equal(scan.complete,true);
  assert.equal(JSON.stringify(scan).includes('00000000000000aa'),false);assert.deepEqual(await readFile(f.options.workingCopy),original);
- await assert.rejects(f.workspace.modulePreparation(add),/unconfigured module/);
+ await assert.rejects(f.workspace.modulePreparation(add),/module from the latest scan/);
  const identities=scan.modules.map(module=>module.identity);
  await assert.rejects(f.workspace.modulePreparation({...add,identities,confirmLocal:false}),/Confirm/);
  await assert.rejects(f.workspace.modulePreparation({...add,identities:[identities[0],identities[0]]}),/Choose discovered/);

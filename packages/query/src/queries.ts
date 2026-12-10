@@ -1,5 +1,5 @@
 import { queryOptions } from "@tanstack/react-query"
-import { bridgeApi, type BridgeClient, type StoreCatalogInput } from "@ultra-craft/api"
+import { bridgeApi, type BridgeClient, type Modules, type StoreCatalogInput } from "@ultra-craft/api"
 
 const all = ["bridge"] as const
 const workspace = [...all, "workspace"] as const
@@ -51,10 +51,15 @@ export function createBridgeQueries(api: BridgeClient = bridgeApi) {
       queryFn: ({ signal }) => api.profileSync(signal),
       enabled: false,
     }),
-    modules: () => queryOptions({
+    modules: (revision?: string) => queryOptions({
       ...readDefaults,
-      queryKey: bridgeKeys.modules,
-      queryFn: ({ signal }) => api.modules(signal),
+      queryKey: revision === undefined ? bridgeKeys.modules : [...bridgeKeys.modules, revision] as const,
+      queryFn: async ({ signal, client, queryKey }) => {
+        const next = await api.modules(signal)
+        return next.deferred ? client.getQueryData<Modules>(queryKey) ?? next : next
+      },
+      refetchInterval: 3_000,
+      refetchIntervalInBackground: true,
     }),
     apps: () => queryOptions({
       ...readDefaults,
