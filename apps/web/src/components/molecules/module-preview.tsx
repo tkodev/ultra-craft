@@ -1,10 +1,8 @@
-import { forwardRef } from 'react';
 import { AppWindow, Clock3, CloudSun, Cpu, Power, Radio, SlidersHorizontal } from 'lucide-react';
 import type { Module, Widget } from '@ultra-craft/api';
 import { cn, cva } from '@ultra-craft/ui';
 
 const styles = {
-  root: cva('flex h-10 w-full items-center justify-center sm:h-12'),
   homescreen: cva('grid aspect-[1424/280] w-full max-w-52 grid-flow-col grid-cols-5 grid-rows-1 gap-0.5 rounded-md border border-control bg-background p-1'),
   widget: cva('grid min-h-0 min-w-0 place-items-center rounded-sm border border-border bg-raised text-muted-foreground', {
     variants: { wide: { true: 'col-span-2', false: '' } },
@@ -33,7 +31,6 @@ const dotKeys = ['button1', 'button2', 'button3'];
 const vivoSlots = [1, 2, 3, 4, 5, 6];
 
 type ModulePreviewProps = { widgets: Widget[] } | { module: Module; profileId: number };
-type ModulePreviewRef = HTMLSpanElement;
 
 function CoreBarPreview({ widgets }: { widgets: Widget[] }) {
   let available = 5;
@@ -72,12 +69,9 @@ function AttachedModulePreview({ module, profileId }: { module: Module; profileI
   }
 }
 
-const ModulePreview = forwardRef<ModulePreviewRef, ModulePreviewProps>((props, ref) => (
-  <span ref={ref} aria-hidden="true" className={cn(styles.root())}>
-    {'widgets' in props ? <CoreBarPreview widgets={props.widgets} /> : <AttachedModulePreview {...props} />}
-  </span>
-));
-ModulePreview.displayName = 'ModulePreview';
+function ModulePreview(props: ModulePreviewProps) {
+  return 'widgets' in props ? <CoreBarPreview widgets={props.widgets} /> : <AttachedModulePreview {...props} />;
+}
 
 export { ModulePreview };
-export type { ModulePreviewProps, ModulePreviewRef };
+export type { ModulePreviewProps };

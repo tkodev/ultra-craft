@@ -1,39 +1,41 @@
 'use client';
 
 import Link from 'next/link';
-import { X } from 'lucide-react';
+import { TriangleAlert } from 'lucide-react';
+import { useId, useState } from 'react';
 import { bridgeApi, type ConfiguredWorkspace, type ProfileSync } from '@ultra-craft/api';
 import { useBridgeMutation, bridgeInvalidations } from '@ultra-craft/query';
-import { Heading, Button, Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, cn, cva } from '@ultra-craft/ui';
-import { copy } from '@/constants/application';
+import { Button, Checkbox, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Heading, cn, cva } from '@ultra-craft/ui';
 import { reviewCopy as review } from '@/constants/review';
 
 const styles = {
-  stack: cva('space-y-4'),
-  heading: cva('flex items-center justify-between gap-2'),
-  list: cva('divide-y divide-border rounded-md border border-border text-sm'),
-  row: cva('px-3 py-2.5 wrap-break-word'),
-  actions: cva('flex flex-wrap justify-end gap-2'),
+  dialog: cva('grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden'),
+  body: cva('grid min-h-0 content-start gap-4 overflow-y-auto wrap-break-word'),
+  warning: cva('grid gap-2 rounded-md border border-destructive/40 bg-destructive/5 p-3'),
+  warningTitle: cva('flex items-center gap-2 text-destructive'),
+  icon: cva('size-4 shrink-0'),
   note: cva('text-sm text-muted-foreground'),
   error: cva('text-sm text-destructive'),
-  section: cva('space-y-2'),
-  title: cva('text-sm font-medium'),
-  entries: cva('list-disc space-y-1 pl-4 text-muted-foreground'),
-  deviceChange: cva('font-medium', { variants: { kind: { added: 'text-success', removed: 'text-destructive', renamed: 'text-foreground' } } }),
+  details: cva('rounded-md border border-border px-3'),
+  summary: cva('focus-ring cursor-pointer rounded-sm py-2.5 text-sm font-medium'),
+  detailBody: cva('grid gap-3 border-t border-border py-3 text-sm'),
+  section: cva('space-y-1.5'),
+  entries: cva('list-disc space-y-1 pl-4 text-sm'),
+  switch: cva('flex min-h-11 items-center gap-3 rounded-md border border-border px-3 py-2 text-sm'),
 };
 
 type ReviewDialogProps = {
-  selectedProfileId?: number;
+  selectedProfileId: number;
   view: ConfiguredWorkspace;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onFocusReturn: () => void;
   onDeviceMutation?: () => void;
-  library?: { observation?: ProfileSync; loading: boolean; error: Error | null; refresh: () => void };
+  library: { observation?: ProfileSync; loading: boolean; error: Error | null; refresh: () => void };
 };
-type Operation = 'save-draft' | 'save-profile' | 'deploy' | 'restore';
+type Operation = 'save-profile' | 'deploy' | 'restore';
 
-function profileChanges(view: ConfiguredWorkspace, profileId?: number) {
+function profileChanges(view: ConfiguredWorkspace, profileId: number) {
   const next = view.project.profiles.find((profile) => profile.id === profileId);
   if (!next) return [];
   const summary = view.profileChanges?.find((profile) => profile.profileId === profileId);
@@ -74,103 +76,127 @@ function profileChanges(view: ConfiguredWorkspace, profileId?: number) {
 }
 
 export function ReviewDialog({ view, open, onOpenChange, selectedProfileId, onFocusReturn, onDeviceMutation, library }: ReviewDialogProps) {
-  const observation = library?.observation;
+  const switchId = useId();
+  const [switchProfile, setSwitchProfile] = useState(false);
+  const { observation, loading, error, refresh } = library;
   const mutation = useBridgeMutation((action: Operation) => {
     const input = { revision: view.revision, authorityConfirmed: true as const };
     if (action === 'restore') return bridgeApi.workspaceAction(action, input);
-    if (selectedProfileId === undefined) throw Error(review.chooseProfile);
-    if (action === 'save-draft') return bridgeApi.workspaceAction(action, { revision: view.revision, profileId: selectedProfileId });
-    if (library) {
-      if (!observation || observation.revision !== view.revision) throw Error(review.syncStale);
-      return bridgeApi.workspaceAction(action, { ...input, revision: observation.revision, profileId: selectedProfileId, scope: 'library', deviceRevision: observation.deviceRevision });
-    }
-    return bridgeApi.workspaceAction(action, { ...input, profileId: selectedProfileId });
+    if (!observation || observation.revision !== view.revision) throw Error(review.syncStale);
+    return bridgeApi.workspaceAction(action, { ...input, profileId: selectedProfileId, scope: 'library', deviceRevision: observation.deviceRevision });
   }, bridgeInvalidations.workspace);
+
   const selected = view.project.profiles.find((profile) => profile.id === selectedProfileId);
-  const draftDefault = view.project.profiles.find((profile) => profile.preferred);
-  const appliedDefault = view.appliedProject.profiles.find((profile) => profile.preferred);
-  const newDefault = draftDefault && draftDefault.id !== appliedDefault?.id ? draftDefault : undefined;
-  const deletedProfiles = view.appliedProject.profiles.filter((profile) => !view.project.profiles.some((draft) => draft.id === profile.id));
-  const changes = open ? [
-    ...(!library && deletedProfiles.length > 0 ? [review.removedProfiles(deletedProfiles.map(({ name }) => name).join(', '))] : []),
-    ...(newDefault ? [review.defaultProfile(newDefault.name)] : []),
-    ...(!library ? profileChanges(view, selectedProfileId) : []),
-  ] : [];
-  const libraryChanges = open && library ? view.project.profiles.flatMap((profile) => {
-    const edits = profileChanges(view, profile.id);
-    return edits.length > 0 ? [{ profile, edits }] : [];
-  }) : [];
-  const removedFromDevice = observation?.changes.filter((change) => change.kind === 'removed') ?? [];
-  const libraryNeedsApply = removedFromDevice.length > 0 && (!observation?.activeProfileId || removedFromDevice.some((change) => change.id === observation.activeProfileId));
-  const syncStale = observation && observation.revision !== view.revision;
+  const selectedName = selected?.name || review.unnamedProfile;
   const latest = mutation.data?.configured ? mutation.data : null;
   const needsRecovery = view.phase === 'recovery-required';
-  const conflicts = library ? view.profileAutomationConflicts?.filter((item) => item.profileId === selectedProfileId) ?? [] : [];
   const busy = mutation.isPending;
-  const synced = Boolean(library && latest?.phase === 'ready' && !latest.lastFailure && mutation.variables !== 'restore');
-  const syncFailed = Boolean(library && (mutation.error || latest?.lastFailure));
-  const blocked = !selected || busy || view.sourceChanged || view.phase !== 'ready'
-    || Boolean(library && (!observation || library.loading || syncStale || synced || syncFailed));
-  const failure = mutation.error?.message ?? (needsRecovery || library && view.lastFailure !== null ? view.lastResult ?? review.recovery : null);
-  const save = library ? review.syncSave : review.save;
+  const restored = mutation.variables === 'restore' && Boolean(latest);
+  const synced = Boolean(latest?.phase === 'ready' && !latest.lastFailure && !restored);
+  const failure = mutation.error?.message
+    ?? (latest?.lastFailure ? latest.lastResult ?? review.recovery : null)
+    ?? (needsRecovery ? view.lastResult ?? review.recovery : null);
+  const stale = Boolean(observation && observation.revision !== view.revision);
+  const mustRefresh = Boolean(error || stale || failure || restored);
+  const canReview = Boolean(selected && observation && !loading && !mustRefresh && !synced && !view.sourceChanged);
+  const conflicts = view.profileAutomationConflicts?.filter((item) => item.profileId === selectedProfileId) ?? [];
+  const switchBlocked = conflicts.length > 0;
+  const removed = observation?.changes.filter((change) => change.kind === 'removed') ?? [];
+  const mustSwitch = removed.length > 0 && (!observation?.activeProfileId || removed.some((change) => change.id === observation.activeProfileId));
+  const activate = mustSwitch || (switchProfile && !switchBlocked);
+  const otherChanges = observation?.changes.filter((change) => change.kind !== 'removed') ?? [];
+  const draftDefault = view.project.profiles.find((profile) => profile.preferred);
+  const appliedDefault = view.appliedProject.profiles.find((profile) => profile.preferred);
+  const newDefault = draftDefault && draftDefault.id !== appliedDefault?.id ? draftDefault : null;
+  const localChanges = canReview ? view.project.profiles.flatMap((profile) => {
+    const edits = profileChanges(view, profile.id);
+    return edits.length ? [{ id: profile.id, name: profile.name || review.unnamedProfile, edits }] : [];
+  }) : [];
 
   function send(action: Operation) {
-    mutation.mutate(action, { onSettled: action === 'save-draft' ? undefined : onDeviceMutation });
+    mutation.mutate(action, { onSettled: onDeviceMutation });
+  }
+
+  function checkAgain() {
+    mutation.reset();
+    setSwitchProfile(false);
+    refresh();
   }
 
   return <Dialog open={open} onOpenChange={(next) => {
     if (busy) return;
     onOpenChange(next);
-    mutation.reset();
   }}>
-    <DialogContent onCloseAutoFocus={(event) => { event.preventDefault(); onFocusReturn(); }}>
-      <div className={cn(styles.stack())}>
-        <div className={cn(styles.heading())}>
-          <DialogTitle>{library ? review.syncTitle : copy.reviewTitle}</DialogTitle>
-          <DialogClose asChild><Button variant="ghost" size="icon" disabled={busy} aria-label={review.close}><X aria-hidden="true" /></Button></DialogClose>
-        </div>
-        <DialogDescription>{selected ? (library ? review.syncHelp(selected.name) : review.help(selected.name)) : review.chooseProfile}</DialogDescription>
-        {library?.loading && <p role="status" className={cn(styles.note())}>{review.syncReading}</p>}
-        {library?.error && !library.loading && <p role="alert" className={cn(styles.error())}>{library.error.message}</p>}
-        {syncStale && !synced && <p role="alert" className={cn(styles.error())}>{review.syncStale}</p>}
-        {observation && !synced && <section className={cn(styles.section())} aria-label={review.syncDeviceChanges}>
-          <Heading as="h3" variant="plain">{review.syncDeviceChanges}</Heading>
-          {observation.changes.length > 0
-            ? <ul className={cn(styles.list())}>{observation.changes.map((change) => <li key={change.id} className={cn(styles.row(), styles.deviceChange({ kind: change.kind }))}>
-              {change.kind === 'added' ? review.syncAdded(change.localName ?? review.unnamedProfile)
-                : change.kind === 'removed' ? review.syncRemoved(change.deviceName ?? review.unnamedProfile)
-                  : review.syncRenamed(change.deviceName ?? review.unnamedProfile, change.localName ?? review.unnamedProfile)}
-            </li>)}</ul>
-            : <p className={cn(styles.note())}>{review.syncNamesMatch}</p>}
-          <p className={cn(styles.note())}>{review.syncReadLimit}</p>
-          {removedFromDevice.length > 0 && <p className={cn(styles.note())}>{review.syncRemovedHelp}</p>}
-        </section>}
-        {libraryChanges.length > 0 && !synced && <section className={cn(styles.section())} aria-label={review.syncLocalChanges}>
-          <Heading as="h3" variant="plain">{review.syncLocalChanges}</Heading>
-          <ul className={cn(styles.list())}>{libraryChanges.map(({ profile, edits }) => <li className={cn(styles.row())} key={profile.id}>
-            <p className={cn(styles.title())}>{profile.name || review.unnamedProfile}</p>
-            <ul className={cn(styles.entries())}>{edits.map((edit) => <li key={edit}>{edit}</li>)}</ul>
-          </li>)}</ul>
-        </section>}
-        {changes.length > 0
-          ? <ul className={cn(styles.list())}>{changes.map((change) => <li key={change} className={cn(styles.row())}>{change}</li>)}</ul>
-          : !library && selected && <p className={cn(styles.note())}>{review.noChanges}</p>}
-        {libraryNeedsApply && !synced && <p className={cn(styles.note())}>{review.syncNeedsApply}</p>}
-        {view.sourceChanged && <p role="alert" className={cn(styles.error())}>{review.sourceChanged}</p>}
-        {conflicts.length > 0 && <div className={cn(styles.note())}>
-          <p>{review.automationConflicts}</p>
-          <ul className={cn(styles.list())}>{conflicts.map((item) => <li key={item.ruleId ?? item.reason} className={cn(styles.row())}>{item.name || review.unnamedRule} · {item.reason}</li>)}</ul>
-          <Button asChild variant="link"><Link href="/automations" aria-disabled={busy} onClick={(event) => { if (busy) event.preventDefault(); else onOpenChange(false); }}>{review.openAutomations}</Link></Button>
-        </div>}
+    <DialogContent className={cn(styles.dialog())} onCloseAutoFocus={(event) => { event.preventDefault(); onFocusReturn(); }}>
+      <DialogHeader>
+        <DialogTitle>{review.syncTitle}</DialogTitle>
+        <DialogDescription>{review.syncHelp(view.project.profiles.length)}</DialogDescription>
+      </DialogHeader>
+
+      <div className={cn(styles.body())}>
+        {loading && <p role="status" className={cn(styles.note())}>{review.syncReading}</p>}
+        {!loading && error && !synced && <p role="alert" className={cn(styles.error())}>{error.message}</p>}
+        {stale && !loading && !synced && !failure && !restored && !error && <p role="alert" className={cn(styles.error())}>{review.syncStale}</p>}
+        {view.sourceChanged && !synced && <p role="alert" className={cn(styles.error())}>{review.sourceChanged}</p>}
         {failure && <p role="alert" className={cn(styles.error())}>{failure}</p>}
-        {latest && !failure && <p role="status" className={cn(styles.note())}>{mutation.variables === 'save-draft' ? review.savedDraft : latest.lastResult}</p>}
-        <div className={cn(styles.actions())}>
-          {needsRecovery && <Button variant="outline" disabled={busy || view.sourceChanged} onClick={() => send('restore')}>{busy && mutation.variables === 'restore' ? review.busy : review.restore}</Button>}
-          {library && !library.loading && !needsRecovery && !synced && (library.error || syncStale || syncFailed) && <Button variant="outline" disabled={busy} onClick={() => { mutation.reset(); library.refresh(); }}>{review.syncRefresh}</Button>}
-          <Button variant={library ? "secondary" : "default"} disabled={blocked || Boolean(library && libraryNeedsApply)} onClick={() => send(library ? 'save-profile' : 'save-draft')}>{busy && (mutation.variables === 'save-profile' || mutation.variables === 'save-draft') ? review.busy : save}</Button>
-          {library && <Button disabled={blocked || conflicts.length > 0} onClick={() => send('deploy')}>{busy && mutation.variables === 'deploy' ? review.busy : review.syncAndApply}</Button>}
-        </div>
+        {(synced || restored) && !failure && <p role="status" className={cn(styles.note())}>{latest?.lastResult}</p>}
+        {canReview && <>
+          {removed.length > 0 && <section className={cn(styles.warning())}>
+            <Heading as="h3" variant="plain" className={cn(styles.warningTitle())}>
+              <TriangleAlert className={cn(styles.icon())} aria-hidden="true" />{review.syncRemovals}
+            </Heading>
+            <ul className={cn(styles.entries())}>
+              {removed.map(({ id, deviceName }) => <li key={id}>{deviceName || review.unnamedProfile}</li>)}
+            </ul>
+            <p className={cn(styles.note())}>{review.syncRemovedHelp}</p>
+          </section>}
+          <details className={cn(styles.details())}>
+            <summary className={cn(styles.summary())}>{review.syncDetails}</summary>
+            <div className={cn(styles.detailBody())}>
+              <section className={cn(styles.section())}>
+                <Heading as="h3" variant="plain">{review.syncDeviceChanges}</Heading>
+                {otherChanges.length > 0 ? <ul className={cn(styles.entries())}>
+                  {otherChanges.map(({ id, kind, localName, deviceName }) => <li key={id}>
+                    {kind === 'added' ? review.syncAdded(localName || review.unnamedProfile)
+                      : review.syncRenamed(deviceName || review.unnamedProfile, localName || review.unnamedProfile)}
+                  </li>)}
+                </ul> : <p className={cn(styles.note())}>{removed.length ? review.syncOnlyRemovals : review.syncNamesMatch}</p>}
+                <p className={cn(styles.note())}>{review.syncReadLimit}</p>
+              </section>
+              {(localChanges.length > 0 || newDefault) && <section className={cn(styles.section())}>
+                <Heading as="h3" variant="plain">{review.syncLocalChanges}</Heading>
+                {newDefault && <p>{review.defaultProfile(newDefault.name || review.unnamedProfile)}</p>}
+                {localChanges.map(({ id, name, edits }) => <section className={cn(styles.section())} key={id}>
+                  <Heading as="h4" variant="plain">{name}</Heading>
+                  <ul className={cn(styles.entries())}>{edits.map((edit) => <li key={edit}>{edit}</li>)}</ul>
+                </section>)}
+              </section>}
+            </div>
+          </details>
+          {mustSwitch ? <p className={cn(styles.note())}>{review.syncNeedsSwitch(selectedName)}</p>
+            : <label htmlFor={switchId} className={cn(styles.switch())}>
+              <Checkbox id={switchId} checked={switchProfile && !switchBlocked} disabled={busy || switchBlocked}
+                onCheckedChange={(checked) => setSwitchProfile(checked === true)} />
+              <span>{review.syncSwitch(selectedName)}</span>
+            </label>}
+          {switchBlocked && <section className={cn(styles.section())}>
+            <p className={cn(styles.note())}>{review.automationConflicts}</p>
+            <ul className={cn(styles.entries())}>
+              {conflicts.map((item) => <li key={item.ruleId ?? item.reason}>{item.name || review.unnamedRule} · {item.reason}</li>)}
+            </ul>
+            <Button asChild variant="link"><Link href="/automations" aria-disabled={busy} onClick={(event) => { if (busy) event.preventDefault(); else onOpenChange(false); }}>{review.openAutomations}</Link></Button>
+          </section>}
+        </>}
       </div>
+
+      <DialogFooter>
+        <DialogClose asChild><Button variant={synced ? 'default' : 'ghost'} disabled={busy}>{synced ? review.done : review.cancel}</Button></DialogClose>
+        {needsRecovery && <Button disabled={busy || view.sourceChanged} onClick={() => send('restore')}>{busy ? review.busy : review.restore}</Button>}
+        {!loading && !needsRecovery && !synced && mustRefresh && <Button disabled={busy} onClick={checkAgain}>{review.syncRefresh}</Button>}
+        {canReview && <Button disabled={busy || view.phase !== 'ready' || (activate && switchBlocked)} onClick={() => send(activate ? 'deploy' : 'save-profile')}>
+          {busy ? review.busy : activate ? review.syncAndApply : review.syncSave}
+        </Button>}
+      </DialogFooter>
     </DialogContent>
   </Dialog>;
 }

@@ -42,7 +42,9 @@ test('switches editor profiles through the URL without sending a device command'
   await expect(editingHeader).toHaveCSS('border-top-width', '1px');
   await expect(editingSection).toHaveCSS('border-top-width', '0px');
   await expect(page.getByRole('heading', { name: 'Profile library', exact: true })).toHaveCSS('font-size', await page.getByRole('heading', { name: 'Studio', exact: true }).evaluate(element => getComputedStyle(element).fontSize));
-  await expect(libraryHeader.getByRole('button', {name:'New profile',exact:true})).toBeVisible();
+  const picker = page.getByRole('region', { name: 'Profile library' }).getByRole('region', { name: 'Profiles', exact: true });
+  await expect(picker.locator('header')).toHaveCSS('border-top-width', '0px');
+  await expect(picker.getByRole('button', { name: 'New profile', exact: true })).toBeVisible();
   await expect(libraryHeader.getByRole('button', {name:'Sync to device',exact:true})).toBeVisible();
   await expect(page.getByRole('button', { name: /Studio clock/ })).toBeVisible();
   await capture(page, 'configure-desktop');
@@ -105,19 +107,24 @@ test('reviews library replacement, including other local drafts, and sends the r
   });
   await page.goto('/profiles');
   await page.getByRole('button', { name: 'Sync to device', exact: true }).click();
-  const dialog = page.getByRole('dialog', { name: 'Sync profile library to CoreBAR' });
-  await expect(dialog.getByText('Remove Device-only office', { exact: true })).toBeVisible();
+  const dialog = page.getByRole('dialog', { name: 'Sync to CoreBAR' });
+  await expect(dialog.getByRole('heading', { name: 'Will be removed from CoreBAR' })).toBeVisible();
+  await expect(dialog.getByText('Device-only office', { exact: true })).toBeVisible();
+  await expect(dialog.getByText('Updated widget layout', { exact: true })).toBeHidden();
+  await dialog.getByText('Change details', { exact: true }).click();
   await expect(dialog.getByText('Rename “Studio on CoreBAR” to “Studio”', { exact: true })).toBeVisible();
   await expect(dialog.getByText('Add Workshop', { exact: true })).toBeVisible();
   await expect(dialog.getByText('Updated widget layout', { exact: true })).toBeVisible();
   await expect(dialog.getByText('Updated module setup', { exact: true })).toBeVisible();
-  await expect(dialog.getByRole('button', { name: 'Sync all profiles', exact: true })).toBeDisabled();
+  await expect(dialog.getByRole('button', { name: 'Sync profiles', exact: true })).toHaveCount(0);
+  await expect(dialog.getByRole('checkbox')).toHaveCount(0);
+  await expect(dialog.getByText(/switch to “Studio”/)).toBeVisible();
   expect(reads).toBe(1);
   expect(bridge.writes).toEqual([]);
   await capture(page, 'profile-library-review-desktop', false);
   await page.setViewportSize({ width: 375, height: 825 });
   await capture(page, 'profile-library-review-mobile', false);
-  await dialog.getByRole('button', { name: 'Sync all and apply', exact: true }).click();
+  await dialog.getByRole('button', { name: 'Sync and switch', exact: true }).click();
   await expect(dialog.getByRole('status')).toHaveText('Configuration applied.');
   expect(bridge.writes).toEqual([{ path: '/api/workspace/deploy', method: 'POST', body: { profileId: 1, scope: 'library', revision: initialRevision, deviceRevision: observedProfiles.deviceRevision, authorityConfirmed: true } }]);
 });
@@ -133,20 +140,22 @@ test('syncs profile contents without selecting another profile when the device l
   } }));
   await page.goto('/profiles?profile=2');
   await page.getByRole('button', { name: 'Sync to device', exact: true }).click();
-  const dialog = page.getByRole('dialog', { name: 'Sync profile library to CoreBAR' });
+  const dialog = page.getByRole('dialog', { name: 'Sync to CoreBAR' });
+  await expect(dialog.getByRole('checkbox', { name: 'Switch to “Workshop” after syncing' })).not.toBeChecked();
+  await dialog.getByText('Change details', { exact: true }).click();
   await expect(dialog.getByText('Profile names and IDs match.', { exact: false })).toBeVisible();
   await expect(dialog.getByText('Updated module setup', { exact: true })).toBeVisible();
-  await dialog.getByRole('button', { name: 'Sync all profiles', exact: true }).click();
+  await dialog.getByRole('button', { name: 'Sync profiles', exact: true }).click();
   await expect(dialog.getByRole('status')).toHaveText('Profile saved to CoreBAR.');
   expect(bridge.writes).toEqual([{ path: '/api/workspace/save-profile', method: 'POST', body: { revision: initialRevision, profileId: 2, scope: 'library', deviceRevision: observedProfiles.deviceRevision, authorityConfirmed: true } }]);
 });
 
-test('keeps profile saves available after a failed deployment that was already recovered', async ({ page }) => {
+test('keeps profile editing available after a failed deployment that was already recovered', async ({ page }) => {
   await mockBridge(page, { workspace: { phase: 'ready', lastResult: 'The device profile list was not written.', lastFailure: { deployment: { reason: 'Fixture write interrupted.' } } } });
   await page.goto('/profiles');
   await expect(page.getByRole('main').getByRole('alert')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Restore last saved configuration' })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Save', exact: true })).toBeEnabled();
+  await expect(page.getByRole('button', { name: 'Rename profile Studio', exact: true })).toBeEnabled();
 });
 
 test('renames a profile in the draft using the reviewed revision', async ({ page }) => {
@@ -191,32 +200,21 @@ test('keeps the rename form open after a revision conflict and sends the write o
   expect(bridge.unexpected).toEqual([]);
 });
 
-test('offers direct local Save without Review or a baseline checklist', async ({ page }) => {
-  const bridge = await mockBridge(page, { workspace: { authorityConfirmed: false, dirty: true } });
-  await page.goto('/profiles');
-  await expect(page.getByRole('button', { name: 'Review', exact: true })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Save and apply', exact: true })).toHaveCount(0);
-  await page.getByRole('button', { name: 'Save', exact: true }).click();
-  await expect(page.getByText('Draft saved locally. CoreBAR is unchanged.')).toBeVisible();
-  await expect(page.getByRole('dialog')).toHaveCount(0);
-  expect(bridge.writes).toEqual([{ path: '/api/workspace/save-draft', method: 'POST', body: { revision: initialRevision, profileId: 1 } }]);
-});
-
-
 test('applies through the reviewed action and reports unverified recovery', async ({ page }) => {
   const bridge = await mockBridge(page, { workspace: { dirty: true }, unverifiedDeployment: true });
   await page.goto('/');
 
   await page.getByRole('button', { name: 'Sync to device' }).click();
-  const dialog = page.getByRole('dialog', { name: 'Sync profile library to CoreBAR' });
-  const apply = dialog.getByRole('button', { name: 'Sync all and apply' });
+  const dialog = page.getByRole('dialog', { name: 'Sync to CoreBAR' });
+  await dialog.getByRole('checkbox', { name: 'Switch to “Studio” after syncing' }).check();
+  const apply = dialog.getByRole('button', { name: 'Sync and switch' });
   await expect(apply).toBeEnabled();
   expect(bridge.writes).toEqual([]);
 
   await apply.click();
   await expect(dialog.getByText(deploymentFailure)).toBeVisible();
   await expect(dialog.getByText('Deployment finished.', { exact: false })).toBeHidden();
-  await expect(apply).toBeDisabled();
+  await expect(apply).toHaveCount(0);
   expect(bridge.writes).toEqual([{
     path: '/api/workspace/deploy',
     method: 'POST',
@@ -234,7 +232,7 @@ test('keeps Configure and Profiles within the mobile viewport', async ({ page })
     ['/profiles', 'Profiles', 'profiles'],
   ]) {
     await page.goto(path);
-    await expect(page.getByRole('heading', { name: heading })).toBeVisible();
+    await expect(page.getByRole('heading', { name: heading, exact: true, level: path === '/profiles' ? 1 : 2 })).toBeVisible();
     const dimensions = await page.evaluate(() => ({
       content: document.documentElement.scrollWidth,
       viewport: document.documentElement.clientWidth,
@@ -291,84 +289,36 @@ test('saves profile presentation to the draft without switching the device', asy
   await expect(card).toBeHidden();
   await expect(page.getByRole('button', { name: 'Options', exact: true })).toBeFocused();
   await expect(page.getByText('Unsynced changes')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Save', exact: true })).toHaveCount(0);
+  await page.reload();
+  await page.getByRole('button', { name: 'Options', exact: true }).click();
+  await expect(card.getByRole('checkbox', { name: 'Show profile name', exact: true })).toBeChecked();
   expect(bridge.writes).toEqual([{ path: '/api/workspace/profile-presentation', method: 'POST', body: { revision: initialRevision, id: 1, showName: true } }]);
-});
-
-test('Save directly checkpoints the editing profile locally without contacting CoreBAR', async ({ page }) => {
-  const bridge = await mockBridge(page, { workspace: { dirty: true } });
-  await page.goto('/?profile=2');
-  await expect(page.getByRole('button', { name: 'Show on CoreBAR', exact: true })).toHaveCount(0);
-  await page.getByRole('button', { name: 'Save', exact: true }).click();
-  await expect(page.getByText('Draft saved locally. CoreBAR is unchanged.')).toBeVisible();
-  expect(bridge.writes).toEqual([{ path: '/api/workspace/save-draft', method: 'POST', body: { revision: initialRevision, profileId: 2 } }]);
-  expect(bridge.unexpected).toEqual([]);
 });
 
 test('Sync to device applies the selected unchanged profile without changing the default', async ({ page }) => {
   const bridge = await mockBridge(page);
   await page.goto('/?profile=2');
   await page.getByRole('button', { name: 'Sync to device', exact: true }).click();
-  const dialog = page.getByRole('dialog', { name: 'Sync profile library to CoreBAR' });
-  await expect(dialog.getByRole('checkbox')).toHaveCount(0);
-  await expect(dialog.getByRole('button', { name: 'Sync all profiles', exact: true })).toBeEnabled();
-  await expect(dialog.getByText(/also selects “Workshop” on the device/)).toBeVisible();
-  await dialog.getByRole('button', { name: 'Sync all and apply', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Sync to CoreBAR' });
+  await expect(dialog.getByRole('button', { name: 'Sync profiles', exact: true })).toBeEnabled();
+  await dialog.getByRole('checkbox', { name: 'Switch to “Workshop” after syncing' }).check();
+  await dialog.getByRole('button', { name: 'Sync and switch', exact: true }).click();
   await expect(dialog.getByRole('status')).toHaveText('Configuration applied.');
   expect(bridge.writes).toEqual([{ path: '/api/workspace/deploy', method: 'POST', body: { revision: initialRevision, authorityConfirmed: true, scope: 'library', deviceRevision: 'fixture-device-profiles', profileId: 2 } }]);
   expect(bridge.unexpected).toEqual([]);
 });
 
-test('saves profile deletions and default changes locally', async ({ page }) => {
-  const studio = { id: 1, name: 'Studio', preferred: true, showName: false, hasIcon: false, widgets: [] };
-  const workshop = { ...studio, id: 2, name: 'Workshop', preferred: false };
-  const archive = { ...workshop, id: 3, name: 'Retired profile' };
-  const appliedProject = { format: 'umpf-sqlite' as const, moduleCount: 0, profiles: [studio, workshop, archive] };
-  const project = { ...appliedProject, profiles: [{ ...studio, preferred: false }, { ...workshop, preferred: true, showName: true }] };
-  const bridge = await mockBridge(page, { workspace: { project, appliedProject } });
-  await page.goto('/profiles?profile=1');
-  await expect(page.getByText('Updated profile settings')).toHaveCount(0);
-  await page.getByRole('button', { name: 'Save', exact: true }).click();
-  await expect(page.getByText('Draft saved locally. CoreBAR is unchanged.')).toBeVisible();
-  expect(bridge.writes).toEqual([{ path: '/api/workspace/save-draft', method: 'POST', body: { revision: initialRevision, profileId: 1 } }]);
-});
-
-test('saves local default changes without requiring a device sync', async ({ page }) => {
-  const studio = { id: 1, name: 'Studio', preferred: true, showName: false, hasIcon: false, widgets: [] };
-  const appliedProject = { format: 'umpf-sqlite' as const, moduleCount: 0, profiles: [studio] };
-  const project = { ...appliedProject, profiles: [{ ...studio, preferred: false }, { ...studio, id: 2, name: 'New Workshop' }] };
-  const bridge = await mockBridge(page, { workspace: { project, appliedProject } });
-  await page.goto('/profiles?profile=1');
-  await expect(page.getByRole('button', { name: 'Save', exact: true })).toBeEnabled();
-  await page.getByRole('button', { name: 'Edit profile New Workshop', exact: true }).click();
-  await expect(page).toHaveURL(/profile=2/);
-  await page.getByRole('button', { name: 'Save', exact: true }).click();
-  await expect(page.getByText('Draft saved locally. CoreBAR is unchanged.')).toBeVisible();
-  expect(bridge.writes).toEqual([{ path: '/api/workspace/save-draft', method: 'POST', body: { revision: initialRevision, profileId: 2 } }]);
-});
-
-
-test('allows saving a local deletion without removing the active device profile', async ({ page }) => {
-  const studio = { id: 1, name: 'Studio', preferred: true, showName: false, hasIcon: false, widgets: [] };
-  const workshop = { ...studio, id: 2, name: 'Workshop', preferred: false };
-  const project = { format: 'umpf-sqlite' as const, moduleCount: 0, profiles: [studio] };
-  const appliedProject = { ...project, profiles: [studio, workshop] };
-  const bridge = await mockBridge(page, { workspace: { project, appliedProject, appliedProfileId: 2 } });
-  await page.goto('/profiles');
-  await expect(page.getByRole('button', { name: 'Save', exact: true })).toBeEnabled();
-  await expect(page.getByRole('button', { name: 'Save and apply', exact: true })).toHaveCount(0);
-  expect(bridge.writes).toEqual([]);
-});
-
-test('blocks Save during recovery', async ({ page }) => {
+test('blocks profile editing during recovery', async ({ page }) => {
   const bridge = await mockBridge(page, { workspace: { phase: 'recovery-required', dirty: true, automation: { phase: 'recovery-required', dirty: true, authorityConfirmed: true } } });
   await page.goto('/');
   await expect(page.getByRole('button', { name: 'Save and apply' })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Save', exact: true })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Rename profile Studio', exact: true })).toBeDisabled();
   await expect(page.getByRole('button', { name: 'Restore last saved configuration' })).toBeEnabled();
   expect(bridge.writes).toEqual([]);
 });
 
-test('keeps device automation conflicts out of local Save', async ({ page }) => {
+test('keeps device automation conflicts out of local profile editing', async ({ page }) => {
   const bridge = await mockBridge(page, { workspace: { automation: { phase: 'ready', dirty: true, authorityConfirmed: true }, profileAutomationConflicts: [
     { profileId: 1, ruleId: 4, name: 'Studio event', reason: 'Its module is excluded from Studio.' },
     { profileId: 2, ruleId: 5, name: 'Workshop event', reason: 'Its module is excluded from Workshop.' },
@@ -378,7 +328,12 @@ test('keeps device automation conflicts out of local Save', async ({ page }) => 
   await expect(page.getByText('Studio event', { exact: false })).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'Open Automations' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Save and apply', exact: true })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Save', exact: true })).toBeEnabled();
+  await expect(page.getByRole('button', { name: 'Rename profile Workshop', exact: true })).toBeEnabled();
+  await page.getByRole('button', { name: 'Sync to device' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Sync to CoreBAR' });
+  await expect(dialog.getByRole('checkbox', { name: 'Switch to “Workshop” after syncing' })).toBeDisabled();
+  await expect(dialog.getByRole('link', { name: 'Open Automations' })).toBeVisible();
+  await expect(dialog.getByRole('button', { name: 'Sync profiles', exact: true })).toBeEnabled();
   expect(bridge.writes).toEqual([]);
 });
 

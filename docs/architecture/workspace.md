@@ -38,15 +38,16 @@ optionally action 1003 for the active profile. **Sync from device** refreshes
 those observations and the comparison. The firmware readback covers metadata.
 [Profile formats](profile-formats.md) · [LineOS profile readback limits](corebar-protocol.md#profile-deployment-limits-on-lineos-1010).
 
-Local `save-draft` checks the reviewed revision and retains a backup snapshot.
+Profile edits persist in the local working copy. The `save-draft` API checks the
+reviewed revision and retains a backup snapshot.
 It preserves the last device-applied state and makes no device calls.
 
 Action 1108 replaces the complete installed list. For legacy selected-profile saves,
 `profile-snapshot.mjs` stages the selected draft and reviewed list changes over
 the saved snapshot. Other profiles retain their saved content. The preflight
 allows name changes or a missing entry for a previously saved selected profile.
-Other inventory differences require explicit sync. The UI uses local Save and
-Sync to device for library deployment and optional activation. A fresh session checks the device’s IDs
+Other inventory differences require explicit sync. **Sync to device** handles
+library deployment and optional activation. A fresh session checks the device’s IDs
 and labels after a write.
 
 **Sync to device** compares the full local library with the observed inventory

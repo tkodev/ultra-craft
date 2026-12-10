@@ -9,7 +9,6 @@ import { editorCopy as copy } from '@/constants/editor';
 
 const styles = {
   root: cva('overflow-hidden rounded-lg border border-border bg-surface'),
-  toolbar: cva('px-3 pb-3 sm:px-4'),
   heading: cva('flex items-center gap-2'),
   icon: cva('size-4 text-muted-foreground'),
   image: cva('h-auto w-full bg-background'),
@@ -53,7 +52,7 @@ export function DevicePreview() {
   // jsx
   return (
     <section aria-label={copy.screenTitle} className={cn(styles.root())}>
-      <Heading size="subsection" className={cn(styles.toolbar())} titleClassName={cn(styles.heading())} description={copy.captureNote} actions={
+      <Heading variant="card" titleClassName={cn(styles.heading())} description={copy.captureNote} actions={
         <Button variant="secondary" disabled={capture.isPending} onClick={() => capture.mutate()}>
           {capture.isPending ? copy.capturing : copy.capture}
         </Button>

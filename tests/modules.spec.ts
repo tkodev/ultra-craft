@@ -32,7 +32,8 @@ test('reorders modules without adding a second CoreBAR or changing identities', 
   const navigation = page.getByRole('navigation', { name: 'Module selection' });
   await navigation.getByRole('button', { name: /Left Vivo/ }).click();
   const display=page.getByRole('region', {name:'Vivo Cube display',exact:true});
-  await expect(display.getByRole('heading', {name:'Widgets',exact:true})).toBeVisible();
+  await expect(display.getByRole('heading', { name: 'Left Vivo', exact: true })).toBeVisible();
+  await expect(display.getByText('Widgets', { exact: true })).toBeVisible();
   await expect(display.getByRole('button', {name:'Remove module',exact:true})).toBeVisible();
   await expect(page.getByRole('heading', {name:'Vivo Cube display',exact:true})).toHaveCount(0);
   await page.getByRole('button', { name: 'Move module earlier' }).click();
@@ -81,7 +82,7 @@ test('removes and adds a module locally for the selected profile only', async ({
   await expect(navigation.getByRole('button', { name: /Left Vivo/ })).toHaveCount(0);
   await expect(page).not.toHaveURL(/module=/);
   await expect(page.getByRole('region', { name: 'Connection changes' })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Save', exact: true })).toBeEnabled();
+  await expect(page.getByRole('button', { name: 'Options', exact: true })).toBeEnabled();
   await page.getByRole('button', { name: 'Edit profile Workshop' }).click();
   await expect(navigation.getByRole('button', { name: /Left Vivo/ })).toBeVisible();
   await page.getByRole('button', { name: 'Edit profile Studio' }).click();
@@ -174,7 +175,8 @@ test('module previews and selected controls work at desktop and mobile widths', 
   await expect(knob).toHaveAttribute('aria-current', 'true');
   await expect(page).toHaveURL(/module=9/);
   const editor = page.getByRole('region', { name: 'Desk Knob', exact: true });
-  await expect(editor.getByRole('heading', { name: 'Actions' })).toBeVisible();
+  await expect(editor.getByRole('heading', { name: 'Desk Knob', exact: true })).toBeVisible();
+  await expect(editor.getByText('Actions', { exact: true })).toBeVisible();
   await expect(editor.getByRole('button', { name: 'Remove module' })).toBeVisible();
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
   await page.evaluate(() => {
@@ -191,36 +193,4 @@ test('module previews and selected controls work at desktop and mobile widths', 
   await corebar.click();
   await expect(corebar).toHaveAttribute('aria-current', 'true');
   await expect(page).not.toHaveURL(/module=/);
-});
-
-test('saves pending module changes locally without a device write', async ({ page }) => {
-  const state = await setup(page, { gatewayLocal: { pending: true, deploymentAvailable: true, modules: [{ id: 10, name: 'Left Vivo', change: 'added' }], reason: 'Fixture module changes.' } });
-  await page.getByRole('button', { name: 'Save', exact: true }).click();
-  await expect(page.getByText('Draft saved locally. CoreBAR is unchanged.')).toBeVisible();
-  await expect(page.getByRole('dialog')).toHaveCount(0);
-  expect(state.bridge.writes).toEqual([{ path: '/api/workspace/save-draft', method: 'POST', body: { revision: initialRevision, profileId: 1 } }]);
-});
-
-test('prevents concurrent editing and reports a failed local Save inline', async ({ page }) => {
-  await setup(page);
-  let finish!: () => void;
-  const response = new Promise<void>((resolve) => { finish = resolve; });
-  let started = false;
-  await page.route('**/api/workspace/save-draft', async (route) => {
-    started = true;
-    await response;
-    await route.fulfill({ status: 409, json: { error: 'Fixture save stopped.' } });
-  });
-  try {
-    await page.getByRole('button', { name: 'Save', exact: true }).click();
-    await expect.poll(() => started).toBe(true);
-    await expect(page.getByRole('button', { name: 'Saving…', exact: true })).toBeDisabled();
-    await expect(page.getByRole('button', { name: 'Options', exact: true })).toBeDisabled();
-    await expect(page.getByRole('button', { name: 'Sync to device', exact: true })).toBeDisabled();
-    await expect(page.getByRole('button', { name: 'Edit profile Workshop', exact: true })).toBeDisabled();
-    await page.keyboard.press('Escape');
-    await expect(page.getByRole('dialog')).toHaveCount(0);
-  } finally { finish(); }
-  await expect(page.getByRole('main').getByRole('alert')).toContainText('Fixture save stopped.');
-  await expect(page.getByRole('button', { name: 'Save', exact: true })).toBeEnabled();
 });

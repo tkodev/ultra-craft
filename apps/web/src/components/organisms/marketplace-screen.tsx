@@ -26,8 +26,7 @@ const styles = {
   card: cva('grid min-w-0 content-start gap-3 p-4'),
   package: cva('grid min-w-0 grid-rows-[auto_1fr_auto] gap-3 p-4'),
   packageTop: cva('flex min-w-0 items-start gap-3'),
-  packageIntro: cva('grid min-w-0 flex-1 gap-0.5'),
-  packageMeta: cva('flex min-w-0 flex-wrap items-center gap-1.5'),
+  packageIntro: cva('flex-1'),
   packageDescription: cva('line-clamp-3 wrap-break-word text-sm text-muted-foreground'),
   packageActions: cva('flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3'),
   packageBadges: cva('flex flex-wrap items-center gap-1.5'),
@@ -138,12 +137,8 @@ function Discover({ status }: { status?: StoreStatus }) {
                     ? <Image unoptimized src={item.icon} alt="" width={44} height={44} className={cn(styles.iconImage())} />
                     : <Icon aria-hidden="true" className={cn(styles.icon())} />}
                 </div>
-                <div className={cn(styles.packageIntro())}>
-                  <Heading as="h2" variant="plain" size="item" className={cn(styles.name())}>{item.name}</Heading>
-                  <div className={cn(styles.packageMeta())}>
-                    <span className={cn(styles.help())}>{[item.versionName, item.author].filter(Boolean).join(' · ')}</span>
-                  </div>
-                </div>
+                <Heading variant="card" inset={false} size="item" className={cn(styles.packageIntro())} titleClassName={cn(styles.name())}
+                  subtitle={[item.versionName, item.author].filter(Boolean).join(' · ')}>{item.name}</Heading>
               </div>
               <div className={cn(styles.detailContent())}>
                 {item.description && <p className={cn(styles.packageDescription())}>{item.description}</p>}
@@ -233,7 +228,7 @@ function Library({ workspace, status, initialProfile, refetchStatus }: { workspa
       {placement.error && <p role="alert" className={cn(styles.error())}>{placement.error.message}</p>}
       {open.error && <p role="alert" className={cn(styles.error())}>{open.error.message}</p>}
       <Panel className={cn(styles.card())}>
-        <Heading as="h2" variant="section" titleClassName={cn(styles.identity())} actions={<><div className={cn(styles.inline())}>
+        <Heading as="h2" variant="card" inset={false} titleClassName={cn(styles.identity())} actions={<><div className={cn(styles.inline())}>
             <Button variant="secondary" onClick={refetchStatus}>{copy.refreshStatus}</Button>
             {status?.job && <Button variant="secondary" disabled={active || busy} onClick={() => operation.mutate({ action: 'inspect' })}>{copy.checkDeviceStatus}</Button>}
           </div></>}> <Activity className={cn(styles.identityIcon())} aria-hidden="true" />{copy.deviceOperation}</Heading>
@@ -248,7 +243,7 @@ function Library({ workspace, status, initialProfile, refetchStatus }: { workspa
         </div> : <p className={cn(styles.help())}>{copy.noRecentAppOperation}</p>}
       </Panel>
       <Panel className={cn(styles.card())}>
-        <Heading as="h2" variant="section" titleClassName={cn(styles.identity())} actions={<><Button variant="secondary" disabled={!workspace || active || apps.isFetching} onClick={() => { if (readApps) void apps.refetch(); else setReadApps(true); }}>{copy.readInstalledApps}</Button></>}> <AppWindow className={cn(styles.identityIcon())} aria-hidden="true" />{copy.installedCorebarApps}</Heading>
+        <Heading as="h2" variant="card" inset={false} titleClassName={cn(styles.identity())} actions={<><Button variant="secondary" disabled={!workspace || active || apps.isFetching} onClick={() => { if (readApps) void apps.refetch(); else setReadApps(true); }}>{copy.readInstalledApps}</Button></>}> <AppWindow className={cn(styles.identityIcon())} aria-hidden="true" />{copy.installedCorebarApps}</Heading>
         {profile && <ChoiceField label={copy.profileForNewPlacements} options={profiles.map((entry) => ({ value: String(entry.id), label: entry.name }))} value={String(profile.id)} disabled={busy} onChange={(event) => setSelected(Number(event.target.value))} />}
         {initialProfile > 0 && profile && <div className={cn(styles.inline())}><Button asChild variant="secondary"><Link href={`/?profile=${profile.id}`}>{copy.returnToProfile}</Link></Button></div>}
         {profile && !canPlace && <p className={cn(styles.help())}>{copy.thisProfileCannotAcceptAnother}</p>}
@@ -285,7 +280,7 @@ function Library({ workspace, status, initialProfile, refetchStatus }: { workspa
         ))}
       </Panel>
       <Panel className={cn(styles.card())}>
-        <Heading as="h2" variant="section" titleClassName={cn(styles.identity())}><Box className={cn(styles.identityIcon())} aria-hidden="true" />{copy.downloadedPackages}</Heading>
+        <Heading as="h2" variant="card" inset={false} titleClassName={cn(styles.identity())}><Box className={cn(styles.identityIcon())} aria-hidden="true" />{copy.downloadedPackages}</Heading>
         {!status?.downloads.length && <p className={cn(styles.help())}>{copy.packagesDownloadedFromDiscoverAppear}</p>}
         {status?.downloads.map((entry) => {
           const existing = status.plugins.find((plugin) => plugin.identifier === entry.id);
@@ -309,7 +304,7 @@ function Library({ workspace, status, initialProfile, refetchStatus }: { workspa
         })}
       </Panel>
       <Panel className={cn(styles.card())}>
-        <Heading as="h2" variant="section" titleClassName={cn(styles.identity())}><Puzzle className={cn(styles.identityIcon())} aria-hidden="true" />{copy.pluginTemplates}</Heading>
+        <Heading as="h2" variant="card" inset={false} titleClassName={cn(styles.identity())}><Puzzle className={cn(styles.identityIcon())} aria-hidden="true" />{copy.pluginTemplates}</Heading>
         {status?.plugins.length === 0 && <p className={cn(styles.help())}>{copy.noPluginTemplatesRegistered}</p>}
         {status?.plugins.map((plugin) => (
           <div key={plugin.identifier} className={cn(styles.row())}>
@@ -329,7 +324,7 @@ function Library({ workspace, status, initialProfile, refetchStatus }: { workspa
         ))}
       </Panel>
       <Panel className={cn(styles.card())}>
-        <Heading as="h2" variant="section">{copy.telemetryProviders}</Heading>
+        <Heading as="h2" variant="card" inset={false}>{copy.telemetryProviders}</Heading>
         <div className={cn(styles.inline())}>
           <Button asChild variant="secondary"><Link href="/providers/truenas?from=marketplace">{copy.truenasConnectionSettings}</Link></Button>
         </div>

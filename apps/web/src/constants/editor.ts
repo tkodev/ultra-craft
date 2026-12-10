@@ -11,7 +11,7 @@ export const editorCopy = {
   profileTarget: 'Target profile', moduleName: 'Module name', binding: 'Input event', bindingTarget: 'Target', noBindings: 'No input bindings in this profile.',
   enable: 'Enable', disable: 'Disable', clear: 'Remove binding', saveBinding: 'Save binding', renameModule: 'Rename module',
   readTargets: 'Refresh knob targets', volume: 'CoreBAR volume', brightness: 'CoreBAR brightness',
-  moduleHelp: 'Update bindings, then save the draft. Disconnected modules remain in your configuration for swapping.',
+  moduleHelp: 'Binding changes update the local draft. Disconnected modules remain in your configuration for swapping.',
   prompt: 'On-device prompt', showPrompt: 'Show prompt',
   temperatureNote: 'Choose a temperature sensor from the latest sample. CPU, memory and disk are included automatically.',
   integrations: 'Integration entity', loadEntities: 'Refresh integration entities',

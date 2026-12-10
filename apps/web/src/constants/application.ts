@@ -9,7 +9,7 @@ export const navigation = [
 
 /** Shared copy for the initial redesign surfaces. */
 export const copy = {
-  brand: 'Ultra Craft', unchecked: 'Unchecked', local: 'Local workspace', hosted: 'Hosted workspace', skip: 'Skip to workspace', navigation: 'Main navigation',
+  brand: 'Ultra Craft', unchecked: 'Unchecked', skip: 'Skip to workspace', navigation: 'Main navigation',
   profile: 'Editing profile', device: 'Selected device', noProfile: 'No profile', noDevice: 'No device configured',
   saved: 'No pending changes', draft: 'Changes not applied', review: 'Review',
   configure: 'Configure', configureHelp: 'Select a module, then the item you want to change.',
@@ -22,7 +22,7 @@ export const copy = {
   content: 'Content', appearance: 'Appearance', action: 'Action', displayName: 'Display name',
   save: 'Update draft', saving: 'Updating draft…', savedDraft: 'Draft updated locally.',
   type: 'Widget type', remove: 'Remove widget', removeTitle: 'Remove this widget?',
-  removeHelp: 'This removes the widget from the draft. Save to keep the change locally. The app stays installed.',
+  removeHelp: 'This removes the widget from the local draft. The app stays installed.',
   cancel: 'Cancel', moveLeft: 'Move earlier', moveRight: 'Move later',
   advanced: 'Open existing editor', advancedHelp: 'The full editor remains available while this flow is being migrated.',
   provider: 'Provider', currentRuntime: 'Current runtime', macRuntime: 'This computer',
@@ -44,7 +44,6 @@ export const copy = {
   import: 'Import configuration', profileScope: 'Profile selection only changes the editor. It does not switch the screen on CoreBAR.',
   bridgeOffline: 'Start the local bridge to load your configuration. Existing files are unchanged.',
   migration: 'Redesign in progress', legacy: 'Existing application',
-  styleguide: 'Component specimen',
 } as const;
 
 /** Remaining destinations keep verified operations available during migration. */

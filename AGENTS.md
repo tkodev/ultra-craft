@@ -32,8 +32,9 @@ or private previews.
 
 - Use the existing shadcn components in `@ultra-craft/ui` before adding primitives.
   Follow [shared UI setup](packages/ui/README.md) for registry additions.
-- Use shared `Heading` for titles and section headers; its section variant owns
-  the top border. Do not add a separate heading separator or parent border.
+- Use shared `Heading` for titles and section headers. Use `variant="card"` for
+  section cards and `inset={false}` when the card already provides padding.
+  Standalone section headings own the top divider.
 - Use CVA, `cn()` and semantic Tailwind v4 tokens. Follow the existing component
   shape: named exports, forwarded refs, local `styles`, atomic directories and
   copy in `constants/`. Avoid parallel component systems and inline color values.
@@ -45,8 +46,8 @@ or private previews.
   use `register` for inputs and `Controller` for composite controls.
 - Preserve unsaved input across ordinary refetches. Reset deliberately when opening
   or switching an editor, or after a successful save. Server validation is final.
-- Keep profile edits local. Save directly checkpoints the local draft without a
-  dialog or contacting CoreBAR. Rename and Options use separate dialogs. Sync to device owns library deployment and
+- Keep profile edits local. Confirmed edits persist directly in the draft.
+  Rename and Options use separate dialogs. Sync to device owns library deployment and
   optional activation of the editing profile. Editor selection describes the
   local draft, not the active device profile.
 - Keep devicewide automation deployment in Automations. Show rule conflicts in

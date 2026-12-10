@@ -111,7 +111,7 @@ const DevicesScreen = forwardRef<DevicesScreenRef, DevicesScreenProps>((props, r
     <Section ref={ref} className={className} innerClassName={cn(styles.root(), innerClassName)} aria-labelledby={headingId} {...rest}>
       <Heading as="h1" variant="page" id={headingId} description={copy.intro}>{copy.title}</Heading>
       <Panel className={cn(styles.panel())}>
-        <Heading titleClassName={cn(styles.identityText())} badge={status && <Badge role="status" variant={observation?.variant ?? 'secondary'}>{observation?.label ?? copy.neverChecked}</Badge>}>
+        <Heading variant="card" inset={false} titleClassName={cn(styles.identityText())} badge={status && <Badge role="status" variant={observation?.variant ?? 'secondary'}>{observation?.label ?? copy.neverChecked}</Badge>}>
           <Monitor aria-hidden="true" className={cn(styles.icon())} />{copy.connection}
         </Heading>
         {device.isPending && <p className={cn(styles.supporting())} role="status">{copy.loading}</p>}

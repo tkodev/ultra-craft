@@ -21,10 +21,10 @@ Devices establishes the target for setup. Profiles brings configuration manageme
 and module setup into one workspace. Profile drafts remain editable offline.
 
 Each destination has a page-specific header. Shared `Heading` components own
-section top borders, spacing, typography and action wrapping. Page titles have no
-border; cards and dialogs use the plain variant. Do not add separate heading
-separators or duplicate the border on a parent section. Profiles keeps configuration
-actions and **Save** in its header. Use separate headings for the profile
+section top borders, spacing, typography and action wrapping. Page titles and
+card headers omit the top border. Section cards use the shared card heading.
+Subtitles appear below the title. Dialog titles use the plain variant by default.
+Profiles keeps configuration actions in its header. Use separate headings for the profile
 library, modules and widgets. Connection status reflects a recent check.
 A saved pairing identifies the device across address changes.
 
@@ -32,7 +32,8 @@ A saved pairing identifies the device across address changes.
 
 ### Profile library
 
-Select the editing profile from cards with names, counts and status. Keep widget
+Profiles and Modules share a dotted tile picker. Profile tiles show an icon, name,
+counts and status. Place a dashed **New profile** tile at the end of the grid. Keep widget
 previews in the selected module editor, not the profile library. Show the startup
 default and the profile observed on CoreBAR as separate states. Keep the selected
 profile in the URL. Create, rename, delete and set the default in the local
@@ -83,11 +84,11 @@ Keep previews flat, with device output at its original aspect ratio. Use the
 
 ## Saving, deployment and recovery
 
-**Save** directly checkpoints the local draft without opening a dialog, contacting CoreBAR or
-changing the last synced configuration. **Rename** and **Options** open separate
-dialogs beside each other. Options edits the profile name visibility and image;
-its Save updates the local draft. Cancel discards unsaved option edits. Draft changes remain marked as unapplied
-until a device sync. New profile shares the library header row with sync controls, wrapping on smaller
+Confirmed edits persist directly in the local draft. **Rename** and **Options**
+open separate dialogs beside each other. Options edits the profile name visibility
+and image. Its Save updates the local draft, and Cancel discards unsaved edits.
+Draft changes remain marked as unapplied until a device sync. Sync controls stay
+in the library header, wrapping on smaller
 screens. Workspace rename, import, export and previous configurations live in Settings.
 Rename changes only the local workspace label, preserving profiles and device state.
 
@@ -95,18 +96,15 @@ Rename changes only the local workspace label, preserving profiles and device st
 available. It updates the comparison with the local library. A device-only
 entry leads to the desktop import guide.
 
-**Sync to device** opens a separate full-library review of additions, removals
-and renames. The write uses the complete local profile contents. Call out every
-device-only profile that will be removed. Import a complete desktop export first
-to keep any of those profiles. Confirm the local revision and the current device
-inventory before replacing the library.
+**Sync to device** reviews the complete local library. Show every profile that
+sync will remove from CoreBAR, and put additions, renames and local edits under
+**Change details**. Import a complete desktop export first to keep device-only
+profiles. Confirm the local revision and current device inventory before syncing.
 
-**Sync all profiles** sends the complete library without switching the active
-profile. **Sync all and apply** also selects the editing profile, activates its
-bindings and updates display resources as needed. Removing the active device
-profile requires this second action. When active status is unknown, any removal
-requires activation. Local Save does not need device status or resolve device
-rule conflicts.
+**Sync profiles** preserves the active profile. Opt in to **Sync and switch** to
+activate the editing profile, including its bindings and display resources.
+Replacement requires a switch if the active profile will be removed or cannot be
+identified. Profile drafts remain editable offline.
 
 Automations edits and deploys the devicewide rule list separately. An applied
 rule can block activation when it depends on a removed module, or block deletion

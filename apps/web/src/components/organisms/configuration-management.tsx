@@ -189,7 +189,7 @@ const ConfigurationManagement = forwardRef<ConfigurationManagementRef, Configura
   return (
     <section ref={ref} id="workspace-configuration" aria-labelledby="workspace-configuration-title" className={cn(styles.root(), className)} {...rest}>
       <Panel className={cn(styles.panel())}>
-        <Heading as="h2" variant="section" ref={titleRef} id="workspace-configuration-title" tabIndex={-1}>{copy.title}</Heading>
+        <Heading as="h2" variant="card" inset={false} ref={titleRef} id="workspace-configuration-title" tabIndex={-1}>{copy.title}</Heading>
         <p role="status" className={cn(styles.status())}>{status}</p>
         {configurationQuery.isPending && <p role="status" className={cn(styles.summary())}>{copy.loading}</p>}
         {configurationQuery.error && <>

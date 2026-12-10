@@ -17,9 +17,8 @@ const styles = {
   root: cva('min-w-0 space-y-4'),
   workspace: cva('grid min-w-0 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(17.5rem,24rem)]'),
   panel: cva('min-w-0 overflow-hidden rounded-xl border border-border bg-surface'),
-  head: cva('flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-3 sm:px-5'),
+  head: cva('border-b border-border'),
   pad: cva('min-w-0 space-y-4 p-4 sm:p-5'),
-  heading: cva('text-base font-semibold tracking-tight wrap-break-word'),
   row: cva('flex flex-wrap items-center gap-2'),
   inlineForm: cva('flex flex-wrap items-end gap-3'),
   displayControls: cva('flex flex-wrap items-center justify-between gap-3'),
@@ -261,7 +260,7 @@ export function VivoEditor({ view, moduleId, profileId, stageHeader }: Props) {
 
         {layer && (
           <aside aria-label={text(layer.name)} className={cn(styles.panel())}>
-            <header className={cn(styles.head())}><Heading as="h2" variant="plain" className={cn(styles.heading())}>{text(layer.name)}</Heading></header>
+            <Heading variant="card" size="item" className={cn(styles.head())}>{text(layer.name)}</Heading>
             <div className={cn(styles.pad())}>
               {(button || newButton) ? (
                 <VivoButton key={imageKey(layerId, button?.id ?? 'new')} layerId={layerId} button={button} disabled={!editable} prepare={prepare} cleanup={cleanup} />

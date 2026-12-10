@@ -22,7 +22,6 @@ const styles = {
   identity: cva('flex min-w-0 items-center gap-2'),
   identityIcon: cva('grid size-9 shrink-0 place-items-center rounded-lg border border-border bg-raised text-muted-foreground'),
   icon: cva('size-4 shrink-0'),
-  bar: cva('flex flex-wrap items-center justify-between gap-2'),
   actions: cva('flex flex-wrap items-center gap-2'),
   list: cva('grid gap-2 wrap-break-word text-sm'),
   permissions: cva('group/permissions rounded-md border border-border px-3'),
@@ -99,13 +98,11 @@ const SettingsScreen = forwardRef<SettingsScreenRef, SettingsScreenProps>((props
             const provider = connection.data?.[id];
             return (
               <Panel key={id} className={cn(styles.panel())}>
-                <div className={cn(styles.bar())}>
-                  <div className={cn(styles.identity())}>
-                    <span className={cn(styles.identityIcon())}><Icon className={cn(styles.icon())} aria-hidden="true" /></span>
-                    <Heading as="h3" variant="plain" size="item">{label}</Heading>
-                  </div>
-                  {provider && <Badge variant={provider.hasCredential ? 'success' : 'secondary'}>{provider.hasCredential ? copy.credentialSaved : copy.credentialsUnavailable}</Badge>}
-                </div>
+                <Heading as="h3" variant="card" inset={false} size="item" titleClassName={cn(styles.identity())}
+                  actions={provider && <Badge variant={provider.hasCredential ? 'success' : 'secondary'}>{provider.hasCredential ? copy.credentialSaved : copy.credentialsUnavailable}</Badge>}
+                >
+                  <span className={cn(styles.identityIcon())}><Icon className={cn(styles.icon())} aria-hidden="true" /></span>{label}
+                </Heading>
                 <div className={cn(styles.actions())}>
                   <Button variant="secondary" asChild><Link href={`/providers/${id}`} aria-label={copy.settingsForProvider(label)}>{copy.connectionSettings}<ArrowUpRight aria-hidden="true" /></Link></Button>
                 </div>
@@ -151,7 +148,7 @@ function AppearanceSettings() {
 
   return (
     <Panel className={cn(styles.panel())}>
-      <Heading as="h2" variant="section">{copy.appearance}</Heading>
+      <Heading as="h2" variant="card" inset={false}>{copy.appearance}</Heading>
       <form className={cn(styles.form())} onSubmit={(event) => { event.preventDefault(); if (draft && draft !== theme) mutation.mutate(draft); }}>
         <div className={cn(styles.themeGroup())} role="group" aria-label={copy.theme}>
           {themes.map(({ value, label, icon: Icon }) => {
@@ -199,10 +196,9 @@ function RuntimeActions({ status, configured, macAvailable }: { status: StoreSta
 
   return (
     <Panel className={cn(styles.panel())}>
-      <div className={cn(styles.bar())}>
-        <Heading as="h2" variant="section" titleClassName={cn(styles.identity())}><Laptop className={cn(styles.icon())} aria-hidden="true" />{copy.macActions}</Heading>
-        <Badge variant={runtime.enabled ? 'success' : 'secondary'}>{runtime.enabled ? copy.enabled : copy.stopped}</Badge>
-      </div>
+      <Heading variant="card" inset={false} titleClassName={cn(styles.identity())}
+        actions={<Badge variant={runtime.enabled ? 'success' : 'secondary'}>{runtime.enabled ? copy.enabled : copy.stopped}</Badge>}
+      ><Laptop className={cn(styles.icon())} aria-hidden="true" />{copy.macActions}</Heading>
       <p className={cn(styles.help())}>{macAvailable ? copy.allowAppliedCorebarActionsTo : copy.macCompanionControlsAreAvailable}</p>
       <details className={cn(styles.permissions())}>
         <summary className={cn(styles.summary())}>{copy.reviewAppliedActions}<ChevronDown className={cn(styles.chevron())} aria-hidden="true" /></summary>
@@ -244,10 +240,9 @@ function RuntimeMetrics({ status, configured, macAvailable }: { status: StoreSta
   const metrics = status.metrics;
 
   return <Panel className={cn(styles.panel())} id="metrics-sharing">
-    <div className={cn(styles.bar())}>
-      <Heading as="h2" variant="section" titleClassName={cn(styles.identity())}><Activity className={cn(styles.icon())} aria-hidden="true" />{copy.metricsSharing}</Heading>
-      <Badge variant={metrics.enabled ? 'success' : 'secondary'}>{metrics.working ? copy.starting : metrics.enabled ? copy.enabled : copy.stopped}</Badge>
-    </div>
+    <Heading variant="card" inset={false} titleClassName={cn(styles.identity())}
+      actions={<Badge variant={metrics.enabled ? 'success' : 'secondary'}>{metrics.working ? copy.starting : metrics.enabled ? copy.enabled : copy.stopped}</Badge>}
+    ><Activity className={cn(styles.icon())} aria-hidden="true" />{copy.metricsSharing}</Heading>
     <p className={cn(styles.help())}>{macAvailable ? copy.metricsFromThisMac : copy.macCompanionControlsAreAvailable}</p>
     {metrics.lastResult && <p role="status" className={cn(styles.help())}>{metrics.lastResult}</p>}
     <div className={cn(styles.actions())}>

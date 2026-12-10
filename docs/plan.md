@@ -23,8 +23,8 @@ TypeScript. See the [domain code map](architecture/workspace.md#domain-code-map)
 
 - The web app is the primary configuration interface; native tray behavior is out
   of scope. Configuration switching uses import/export and retained local copies.
-- Profiles combines profile management with widget and module editing. Save
-  checkpoints the local draft only. Sync from device reads names and active
+- Profiles combines profile management with widget and module editing. Confirmed
+  edits persist in the local draft. Sync from device reads names and active
   status; Sync to device reviews replacement of the full library and offers
   activation of the editing profile. Complete configuration recovery requires
   a `.umpf` export because of the firmware's limited readback.

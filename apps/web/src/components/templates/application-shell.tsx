@@ -3,11 +3,10 @@
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { forwardRef, useEffect, useRef, type HTMLAttributes } from 'react';
-import { Activity, Box, Layers2, Monitor, Settings2, ShoppingBag, ArrowUpRight } from 'lucide-react';
+import { Activity, Box, Layers2, Monitor, Settings2, ShoppingBag } from 'lucide-react';
 import { cn, cva } from '@ultra-craft/ui';
 import { navigation, copy } from '@/constants/application';
-import { useQuery } from '@tanstack/react-query';
-import { readRuntime, SessionControl } from '@/providers/access-gate';
+import { SessionControl } from '@/providers/access-gate';
 
 const styles = {
   root: cva('min-h-screen bg-background font-sans text-foreground lg:grid lg:grid-cols-[200px_minmax(0,1fr)]'),
@@ -17,8 +16,6 @@ const styles = {
   nav: cva('mt-3 flex gap-1 overflow-x-auto lg:mt-8 lg:flex-col lg:gap-1'),
   navItem: cva('focus-ring flex min-h-11 shrink-0 items-center gap-3 rounded-lg border px-3 py-2 text-sm transition-colors lg:min-h-10', { variants: { active: { true: 'border-border bg-raised text-foreground', false: 'border-transparent text-muted-foreground hover:bg-raised/60 hover:text-foreground' } } }),
   icon: cva('size-4 shrink-0'),
-  sidebarFooter: cva('mt-auto hidden space-y-1 border-t border-border/60 px-2 pt-4 text-xs text-muted-foreground lg:block'),
-  footerLink: cva('focus-ring flex min-h-10 items-center justify-between gap-2 rounded-md hover:text-foreground'),
   body: cva('min-w-0'),
   brandRow: cva('flex flex-wrap items-center justify-between gap-2'),
   main: cva('min-w-0 px-4 py-5 sm:px-6 lg:py-6'),
@@ -44,7 +41,6 @@ const ApplicationShell = forwardRef<ApplicationShellRef, ApplicationShellProps>(
     else if (item.right > bounds.right) nav.scrollLeft += item.right - bounds.right;
   }, [pathname]);
   const params = useSearchParams();
-  const runtime = useQuery({ queryKey: ['runtime'], queryFn: readRuntime });
   const activePath = pathname === '/' ? '/profiles' : pathname;
   // jsx
   return <div ref={ref} className={cn(styles.root(), className)} {...rest}>
@@ -55,7 +51,6 @@ const ApplicationShell = forwardRef<ApplicationShellRef, ApplicationShellProps>(
         const Icon = icons[item.icon];
         return <Link key={item.href} href={`${item.href}${params.get('profile') ? `?profile=${encodeURIComponent(params.get('profile')!)}` : ''}`} aria-current={activePath === item.href ? 'page' : undefined} className={cn(styles.navItem({ active: activePath === item.href }))}><Icon aria-hidden="true" className={cn(styles.icon())} />{item.label}</Link>;
       })}</nav>
-      <div className={cn(styles.sidebarFooter())}>{runtime.data?.mode === 'docker' ? copy.hosted : copy.local}<Link href="/styleguide" className={cn(styles.footerLink())}>{copy.styleguide}<ArrowUpRight className={cn(styles.icon())} aria-hidden="true" /></Link></div>
     </aside>
     <div className={cn(styles.body())}>
       <main id="workspace" tabIndex={-1} className={cn(styles.main())}>{children}</main>

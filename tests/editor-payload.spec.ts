@@ -14,7 +14,7 @@ test('creates a native widget with its catalog name by omitting an empty name', 
   const base = await mockBridge(page);
   const payloads: unknown[] = [];
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Profiles', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Profiles', exact: true, level: 1 })).toBeVisible();
   const workspace = await workspaceResponse(page);
   await page.route('**/api/workspace/add-native', async (route) => {
     payloads.push(route.request().postDataJSON());

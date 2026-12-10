@@ -27,7 +27,6 @@ const styles = {
   icon: cva('size-4 shrink-0'),
   workspace: cva('grid min-w-0 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(17.5rem,24rem)]'),
   stage: cva('min-w-0 overflow-hidden rounded-xl border border-border bg-surface'),
-  header: cva('px-4 pb-3 sm:px-5'),
   toolbar: cva('flex flex-wrap items-center gap-2'),
   canvas: cva('bg-background bg-[radial-gradient(var(--color-border)_1px,transparent_1px)] bg-size-[16px_16px] px-3 py-8 sm:px-5 sm:py-12'),
   viewport: cva('mx-auto max-w-6xl rounded-lg border border-control bg-background p-1 sm:p-2'),
@@ -52,9 +51,7 @@ const styles = {
   count: cva('font-mono tabular-nums'),
   inspector: cva('min-w-0 overflow-hidden rounded-xl border border-border bg-surface'),
   inspectorDialog: cva('inset-x-0 top-auto bottom-0 max-h-[calc(100dvh-2rem)] max-w-none translate-y-0 gap-0 rounded-b-none p-0 sm:inset-x-4 sm:top-1/2 sm:bottom-auto sm:max-w-lg sm:-translate-y-1/2 sm:rounded-b-xl sm:p-0'),
-  inspectorHead: cva('flex min-w-0 items-center justify-between gap-2 border-b border-border px-4 py-3'),
-  inspectorType: cva('mt-0.5 text-xs text-muted-foreground'),
-  inspectorTitle: cva('text-base font-medium tracking-tight wrap-break-word'),
+  inspectorHead: cva('border-b border-border'),
   inspectorContent: cva('min-w-0 space-y-4 p-4'),
   inspectorTabs: cva('gap-4 p-4'),
   inspectorTabContent: cva('min-w-0 space-y-4'),
@@ -177,7 +174,7 @@ export function ConfigureScreen({ view, profile, disabled }: { view: ConfiguredW
             <div className={cn(styles.workspace())}>
               <div className={cn(styles.root())}>
                 <section aria-labelledby="corebar-layout-title" className={cn(styles.stage())}>
-                  <Heading id="corebar-layout-title" className={cn(styles.header())} actions={<>
+                  <Heading id="corebar-layout-title" variant="card" actions={<>
                       {layout && !layout.unknownSize && (
                         <Badge variant="secondary">
                           <span className={cn(styles.count())}>{layout.usedSlots}/{layout.capacity}</span> {copy.slots}
@@ -316,19 +313,19 @@ function WidgetInspector({ widget, view, profileId, locked, canMoveEarlier, canM
   );
 
   // jsx
+  const header = (
+    <Heading variant="card" size="item" className={cn(styles.inspectorHead())}
+      subtitle={definition?.name !== name ? definition?.name ?? widget.nativeType : undefined}
+      actions={<>
+        <Button variant="ghost" size="icon" className={cn(styles.iconButton())} aria-label={copy.moveLeft} disabled={locked || !canMoveEarlier} onClick={() => onMove(-1)}><ArrowLeft /></Button>
+        <Button variant="ghost" size="icon" className={cn(styles.iconButton())} aria-label={copy.moveRight} disabled={locked || !canMoveLater} onClick={() => onMove(1)}><ArrowRight /></Button>
+        {onDismiss && <DialogClose asChild><Button variant="ghost" size="icon" aria-label={configCopy.closeInspector}><X /></Button></DialogClose>}
+      </>}
+    >{name}</Heading>
+  );
   const inspector = (
     <>
-      <header className={cn(styles.inspectorHead())}>
-        <div>
-          {onDismiss ? <DialogTitle className={cn(styles.inspectorTitle())}>{name}</DialogTitle> : <Heading as="h2" variant="plain" className={cn(styles.inspectorTitle())}>{name}</Heading>}
-          {definition?.name !== name && <p className={cn(styles.inspectorType())}>{definition?.name ?? widget.nativeType}</p>}
-        </div>
-        <div className={cn(styles.toolbar())}>
-          <Button variant="ghost" size="icon" className={cn(styles.iconButton())} aria-label={copy.moveLeft} disabled={locked || !canMoveEarlier} onClick={() => onMove(-1)}><ArrowLeft /></Button>
-          <Button variant="ghost" size="icon" className={cn(styles.iconButton())} aria-label={copy.moveRight} disabled={locked || !canMoveLater} onClick={() => onMove(1)}><ArrowRight /></Button>
-          {onDismiss && <DialogClose asChild><Button variant="ghost" size="icon" aria-label={configCopy.closeInspector}><X /></Button></DialogClose>}
-        </div>
-      </header>
+      {onDismiss ? <DialogTitle asChild>{header}</DialogTitle> : header}
 
       {showsAppearance || showsAction ? (
         <Tabs defaultValue="content" className={cn(styles.inspectorTabs())}>

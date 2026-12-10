@@ -34,8 +34,9 @@ import {
 } from '@ultra-craft/ui';
 import Link from 'next/link';
 import { forwardRef, useEffect, useRef, useState, type ComponentPropsWithoutRef } from 'react';
-import { ArrowDownToLine, ArrowUpFromLine, Monitor, Pencil, Plus, Trash2 } from 'lucide-react';
+import { ArrowDownToLine, ArrowUpFromLine, Monitor, Pencil, Trash2 } from 'lucide-react';
 import { ProfileCard } from '@/components/molecules/profile-card';
+import { AddTile, TilePicker } from '@/components/molecules/tile-picker';
 import { ProfileOptions } from './profile-options';
 import { ConfigureScreen } from './configure-screen';
 import { ReviewDialog } from './review-dialog';
@@ -55,12 +56,10 @@ const styles = {
   panel: cva('grid gap-3 p-4'),
   library: cva('grid gap-4'),
   profileName: cva('min-w-0 wrap-break-word font-medium'),
-  profileGrid: cva('grid grid-cols-2 items-stretch gap-2 md:grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] sm:gap-3'),
   devicePanel: cva('grid gap-2 rounded-lg border border-border bg-surface p-3'),
   deviceList: cva('grid gap-2 sm:grid-cols-2 lg:grid-cols-3'),
   deviceItem: cva('flex min-w-0 items-center justify-between gap-2 rounded-md border border-border bg-background px-3 py-2 text-sm'),
   editing: cva('grid gap-4'),
-  cardItem: cva('min-w-0'),
   status: cva('text-sm text-success empty:sr-only'),
   error: cva('text-sm text-destructive'),
   stacked: cva('grid items-start gap-4'),
@@ -109,10 +108,6 @@ const ProfilesScreen = forwardRef<ProfilesScreenRef, ProfilesScreenProps>((props
     ({ action, ...input }: ProfileChange) => bridgeApi.workspaceAction(action, input),
     bridgeInvalidations.workspace,
   );
-  const draftMutation = useBridgeMutation(
-    (input: { revision: string; profileId: number }) => bridgeApi.workspaceAction('save-draft', input),
-    bridgeInvalidations.workspace,
-  );
   const restoreMutation = useBridgeMutation(
     (revision: string) => bridgeApi.workspaceAction('restore', { revision, authorityConfirmed: true }),
     bridgeInvalidations.workspace,
@@ -134,8 +129,8 @@ const ProfilesScreen = forwardRef<ProfilesScreenRef, ProfilesScreenProps>((props
   const editor = dialog?.kind === 'create' || dialog?.kind === 'rename' ? dialog : null;
   const renamedProfile = editor?.kind === 'rename' ? editor.profile : null;
   const editingAllowed = workspace?.phase === 'ready' && !workspace.sourceChanged;
-  const busy = profileMutation.isPending || draftMutation.isPending || restoreMutation.isPending || syncQuery.isFetching;
-  const operationError = profileMutation.error ?? draftMutation.error ?? restoreMutation.error;
+  const busy = profileMutation.isPending || restoreMutation.isPending || syncQuery.isFetching;
+  const operationError = profileMutation.error ?? restoreMutation.error;
   const queryError = workspaceQuery.error;
 
   useEffect(() => {
@@ -171,7 +166,6 @@ const ProfilesScreen = forwardRef<ProfilesScreenRef, ProfilesScreenProps>((props
   function openDialog(next: ScreenDialog) {
     setStatus('');
     profileMutation.reset();
-    draftMutation.reset();
     restoreMutation.reset();
     setDeleteConfirmed(false);
     nameForm.reset({ name: next.kind === 'rename' ? next.profile.name : '' });
@@ -193,16 +187,6 @@ const ProfilesScreen = forwardRef<ProfilesScreenRef, ProfilesScreenProps>((props
         closeDialog();
         setStatus(copy.saved);
       },
-    });
-  }
-
-  function saveDraft() {
-    if (!workspace || !selected || busy || !editingAllowed) return;
-    setStatus('');
-    profileMutation.reset();
-    restoreMutation.reset();
-    draftMutation.mutate({ revision: workspace.revision, profileId: selected.id }, {
-      onSuccess: () => setStatus(copy.draftSaved),
     });
   }
 
@@ -240,7 +224,7 @@ const ProfilesScreen = forwardRef<ProfilesScreenRef, ProfilesScreenProps>((props
       {workspaceQuery.isPending && <p role="status" className={cn(styles.summary())}>{copy.loading}</p>}
       {workspaceQuery.data?.configured === false && (
         <Panel className={cn(styles.panel())}>
-          <Heading as="h2" variant="section">{copy.emptyTitle}</Heading>
+          <Heading as="h2" variant="card" inset={false}>{copy.emptyTitle}</Heading>
           <p className={cn(styles.summary())}>{copy.emptyHelp}</p>
           <div className={cn(styles.actionGroup())}>
             <Button asChild><Link href="/settings#workspace-configuration">{copy.openConfigurationSettings}</Link></Button>
@@ -253,44 +237,44 @@ const ProfilesScreen = forwardRef<ProfilesScreenRef, ProfilesScreenProps>((props
           <p role="alert" className={cn(styles.error())}>{workspace.lastResult ?? reviewCopy.recovery}</p>
           <div><Button variant="outline" disabled={busy || workspace.sourceChanged} onClick={() => {
             setStatus('');
-            draftMutation.reset();
             profileMutation.reset();
             restoreMutation.mutate(workspace.revision, { onSettled: () => setShowObservation(false), onSuccess: (result) => { if (result.configured) setStatus(result.lastResult ?? ''); } });
           }}>{restoreMutation.isPending ? reviewCopy.busy : reviewCopy.restore}</Button></div>
         </Panel>}
         <section aria-labelledby="profile-library-title" className={cn(styles.library())}>
           <Heading id="profile-library-title" badge={workspace.dirty && <Badge variant="warning">{copy.dirty}</Badge>} actions={<>
-              <Button variant="ghost" disabled={busy || !editingAllowed} onClick={() => openDialog({ kind: 'create', revision: workspace.revision })}><Plus aria-hidden="true" />{copy.newProfile}</Button>
-              <Button variant="ghost" disabled={busy} onClick={() => { void syncProfiles('from'); }}><ArrowDownToLine aria-hidden="true" />{syncIntent === 'from' && syncQuery.isFetching ? copy.checkingDevice : copy.syncFrom}</Button>
-              <Button ref={syncTrigger} disabled={busy || !selected || !editingAllowed} onClick={() => { void syncProfiles('to'); }}><ArrowUpFromLine aria-hidden="true" />{copy.syncTo}</Button>
+            <Button variant="ghost" disabled={busy} onClick={() => { void syncProfiles('from'); }}><ArrowDownToLine aria-hidden="true" />{syncIntent === 'from' && syncQuery.isFetching ? copy.checkingDevice : copy.syncFrom}</Button>
+            <Button ref={syncTrigger} disabled={busy || !selected || !editingAllowed} onClick={() => { void syncProfiles('to'); }}><ArrowUpFromLine aria-hidden="true" />{copy.syncTo}</Button>
           </>}>{copy.library}</Heading>
           {syncIntent === 'from' && syncQuery.error && <p role="alert" className={cn(styles.error())}>{message(syncQuery.error)}</p>}
           {observed && <p role="status" className={cn(styles.summary())}>
             {Number.isFinite(observationTime) && copy.checked(deviceTime.format(observationTime))}
             {observed.activeProfileId === null && <> {copy.activeUnknown}</>}
           </p>}
-          {profiles.length > 0 ? <ul className={cn(styles.profileGrid())}>{profiles.map((profile) => (
-            <li key={profile.id} className={cn(styles.cardItem())}><ProfileCard profile={profile} view={workspace} observed={observed} selected={profile.id === selected?.id} disabled={busy || selectionPending} onSelect={() => selectProfile(profile.id)} /></li>
-          ))}</ul> : <p className={cn(styles.summary())}>{copy.emptyProfiles}</p>}
+          <TilePicker headingAs="h3" headingId="profile-picker-title" label={copy.title}
+            footer={profiles.length === 0 && <p className={cn(styles.summary())}>{copy.emptyProfiles}</p>}
+          >
+            {profiles.map((profile) => <ProfileCard key={profile.id} profile={profile} view={workspace} observed={observed}
+              selected={profile.id === selected?.id} disabled={busy || selectionPending} onSelect={() => selectProfile(profile.id)} />)}
+            <AddTile disabled={busy || !editingAllowed} onClick={() => openDialog({ kind: 'create', revision: workspace.revision })}>{copy.newProfile}</AddTile>
+          </TilePicker>
           {deviceOnly.length > 0 && <section aria-labelledby="device-only-profiles" className={cn(styles.devicePanel())}>
-            <Heading as="h3" variant="plain" id="device-only-profiles" className={cn(styles.profileName())}>{copy.deviceOnly}</Heading>
+            <Heading as="h3" variant="card" size="subsection" inset={false} id="device-only-profiles">{copy.deviceOnly}</Heading>
             <p className={cn(styles.summary())}>{copy.deviceOnlyHelp}</p>
             <ul className={cn(styles.deviceList())}>{deviceOnly.map((profile) => <li key={profile.id} className={cn(styles.deviceItem())}>
               <span className={cn(styles.identity(), styles.profileName())}><Monitor className={cn(styles.icon())} aria-hidden="true" />{profile.name || copy.unnamedProfile}</span>
               {profile.id === observed?.activeProfileId && <Badge variant="success">{copy.activeOnDevice}</Badge>}
             </li>)}</ul>
           </section>}
-
         </section>
         {selected && <section aria-labelledby="editing-profile-title" className={cn(styles.editing())}>
-          <Heading ref={editingTitleRef} id="editing-profile-title" tabIndex={-1} eyebrow={copy.editing} actions={<>
+          <Heading ref={editingTitleRef} id="editing-profile-title" tabIndex={-1} subtitle={copy.editing} actions={<>
               {!selected.preferred && <Button variant="ghost" disabled={busy || !editingAllowed} aria-label={copy.setDefault(selected.name)} onClick={() => saveProfile({ action: 'default', revision: workspace.revision, id: selected.id })}>{copy.makeDefault}</Button>}
               <div className={cn(styles.profileActions())}>
               <Button variant="ghost" disabled={busy || !editingAllowed} aria-label={copy.renameProfile(selected.name)} onClick={() => openDialog({ kind: 'rename', revision: workspace.revision, profile: selected })}><Pencil aria-hidden="true" />{copy.rename}</Button>
               <ProfileOptions key={selected.id} view={workspace} profile={selected} disabled={busy} onSaved={setStatus} />
               <Button variant="ghost" disabled={busy || !editingAllowed || !removal?.allowed} title={removal?.reason ?? undefined} aria-label={profileOptionsCopy.removeTitle(selected.name)} onClick={() => openDialog({ kind: 'delete', revision: workspace.revision, profile: selected })}><Trash2 aria-hidden="true" />{profileOptionsCopy.remove}</Button>
               </div>
-              <Button disabled={busy || !editingAllowed} onClick={saveDraft}>{draftMutation.isPending ? copy.savingDraft : copy.saveDraft}</Button>
           </>}>{selected.name || copy.unnamedProfile}</Heading>
           <ConfigureScreen view={workspace} profile={selected} disabled={busy} />
         </section>}

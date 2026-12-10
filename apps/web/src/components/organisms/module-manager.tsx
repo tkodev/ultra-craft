@@ -2,7 +2,7 @@
 
 import { useRef, useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft, ArrowRight, Cable, Plus, RefreshCw, Trash2, Wifi } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Cable, RefreshCw, Trash2, Wifi } from 'lucide-react';
 import { bridgeApi, type ConfiguredWorkspace, type Module, type Profile } from '@ultra-craft/api';
 import { bridgeInvalidations, bridgeQueries, useBridgeMutation } from '@ultra-craft/query';
 import { Heading, Badge, Button, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogTitle, cn, cva } from '@ultra-craft/ui';
@@ -10,26 +10,10 @@ import { copy as appCopy } from '@/constants/application';
 import { configurationCopy } from '@/constants/editor';
 import { moduleCopy as copy } from '@/constants/modules';
 import { ModulePreview } from '@/components/molecules/module-preview';
+import { AddTile, SelectionTile, TilePicker } from '@/components/molecules/tile-picker';
 import { ModuleDiscovery } from './module-discovery';
 
 const styles = {
-  root: cva('min-w-0 overflow-hidden rounded-xl border border-border bg-surface'),
-  header: cva('px-4 pb-3 sm:px-5'),
-  canvas: cva('border-t border-border bg-background bg-[radial-gradient(var(--color-border)_1px,transparent_1px)] bg-size-[16px_16px] p-3 sm:p-4'),
-  layout: cva('grid min-w-0 grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-6'),
-  tile: cva('focus-ring flex min-h-24 min-w-0 flex-col justify-between gap-1 rounded-lg border px-2.5 py-2 text-left motion-safe:transition-colors sm:min-h-28 sm:px-3', {
-    variants: {
-      selected: {
-        true: 'border-primary bg-raised text-foreground ring-1 ring-inset ring-primary',
-        false: 'border-border bg-surface text-foreground hover:border-control hover:bg-raised',
-      },
-      corebar: { true: 'col-span-2', false: '' },
-    },
-  }),
-  addTile: cva('focus-ring grid min-h-24 min-w-0 content-center justify-items-center gap-2 rounded-lg border border-dashed border-control/75 px-2 py-2 text-center text-sm font-medium text-muted-foreground enabled:hover:border-control enabled:hover:bg-surface enabled:hover:text-foreground disabled:opacity-50 sm:min-h-28'),
-  tileName: cva('block w-full truncate text-sm font-medium'),
-  tileDetail: cva('block min-h-4 w-full truncate text-xs text-muted-foreground'),
-  footer: cva('border-t border-border px-4 py-2 sm:px-5'),
   heading: cva('text-sm font-medium'),
   actions: cva('flex flex-wrap items-center gap-2'),
   note: cva('text-sm leading-relaxed text-muted-foreground'),
@@ -93,35 +77,27 @@ export function ModuleManager({ view, profile, modules, selected, disabled, onSe
 
   // jsx
   return <>
-    <section id="module-connections" aria-labelledby="module-connections-title" className={cn(styles.root())}>
-      <Heading id="module-connections-title" className={cn(styles.header())} actions={<Button variant="ghost" disabled={connections.isFetching || disabled} onClick={checkConnections}>
-          <RefreshCw aria-hidden="true" className={cn(styles.icon())} />{copy.refresh}
-        </Button>}>{copy.title}</Heading>
-      <nav aria-label={appCopy.moduleNavigation} className={cn(styles.canvas())}>
-        <div className={cn(styles.layout())}>
-          <button ref={corebarButton} type="button" aria-label={appCopy.corebar} aria-current={!selected ? 'true' : undefined} className={cn(styles.tile({ corebar: true, selected: !selected }))} onClick={() => onSelect(null)}>
-            <ModulePreview widgets={profile.widgets} />
-            <span className={cn(styles.tileName())}>{appCopy.corebar}</span>
-            <span className={cn(styles.tileDetail())}>{configurationCopy.widgets}</span>
-          </button>
-          {modules.map((module) => {
-            const kind = configurationCopy.moduleKinds[module.kind as keyof typeof configurationCopy.moduleKinds] ?? configurationCopy.moduleKinds.unsupported;
-            const online = checked?.find((item) => item.id === module.id)?.online ?? module.online;
-            const detail = online === true ? copy.online : online === false ? copy.offline : kind === module.name ? '' : kind;
-            return <button key={module.id} type="button" aria-label={module.name} aria-current={selected?.id === module.id ? 'true' : undefined} title={module.name} className={cn(styles.tile({ selected: selected?.id === module.id }))} onClick={() => onSelect(module.id)}>
-              <ModulePreview module={module} profileId={profile.id} />
-              <span className={cn(styles.tileName())}>{module.name}</span>
-              <span className={cn(styles.tileDetail())}>{detail}</span>
-            </button>;
-          })}
-          <button ref={connectButton} type="button" aria-haspopup="dialog" disabled={busy} className={cn(styles.addTile())} onClick={() => { include.reset(); setAdding(true); }}>
-            <Plus aria-hidden="true" className={cn(styles.icon())} />{copy.add}
-          </button>
-        </div>
-      </nav>
-      {checked && <p role="status" className={cn(styles.footer(), styles.note())}>{copy.checked(checked.filter((item) => item.online === true).length, checked.length)}</p>}
-      {(connections.error || reorder.error) && <p role="alert" className={cn(styles.footer(), styles.error())}>{(connections.error ?? reorder.error)?.message}</p>}
-    </section>
+    <TilePicker id="module-connections" headingId="module-connections-title" label={copy.title} navigationLabel={appCopy.moduleNavigation}
+      actions={<Button variant="ghost" disabled={connections.isFetching || disabled} onClick={checkConnections}>
+        <RefreshCw aria-hidden="true" className={cn(styles.icon())} />{copy.refresh}
+      </Button>}
+      footer={(checked || connections.error || reorder.error) && <>
+        {checked && <p role="status" className={cn(styles.note())}>{copy.checked(checked.filter((item) => item.online === true).length, checked.length)}</p>}
+        {(connections.error || reorder.error) && <p role="alert" className={cn(styles.error())}>{(connections.error ?? reorder.error)?.message}</p>}
+      </>}
+    >
+      <SelectionTile ref={corebarButton} label={appCopy.corebar} aria-label={appCopy.corebar} aria-current={!selected ? 'true' : undefined}
+        selected={!selected} wide preview={<ModulePreview widgets={profile.widgets} />} detail={configurationCopy.widgets} onClick={() => onSelect(null)} />
+      {modules.map((module) => {
+        const kind = configurationCopy.moduleKinds[module.kind as keyof typeof configurationCopy.moduleKinds] ?? configurationCopy.moduleKinds.unsupported;
+        const online = checked?.find((item) => item.id === module.id)?.online ?? module.online;
+        const detail = online === true ? copy.online : online === false ? copy.offline : kind === module.name ? '' : kind;
+        const active = selected?.id === module.id;
+        return <SelectionTile key={module.id} label={module.name} aria-label={module.name} aria-current={active ? 'true' : undefined}
+          title={module.name} selected={active} preview={<ModulePreview module={module} profileId={profile.id} />} detail={detail} onClick={() => onSelect(module.id)} />;
+      })}
+      <AddTile ref={connectButton} disabled={busy} onClick={() => { include.reset(); setAdding(true); }}>{copy.add}</AddTile>
+    </TilePicker>
     {children(selected && <div className={cn(styles.actions())}>
       <Badge variant="secondary"><ConnectionIcon aria-hidden="true" />{connectionLabel}</Badge>
       {observed && <Badge variant={observed.online === true ? 'success' : 'secondary'}>{status}</Badge>}
@@ -134,7 +110,7 @@ export function ModuleManager({ view, profile, modules, selected, disabled, onSe
         <DialogTitle>{copy.add}</DialogTitle>
         <DialogDescription>{copy.addHelp}</DialogDescription>
         {excluded.length > 0 && <section className={cn(styles.panel())} aria-label={copy.savedModules}>
-          <Heading as="h3" variant="plain">{copy.savedModules}</Heading>
+          <Heading as="h3" variant="card" size="subsection" inset={false}>{copy.savedModules}</Heading>
           <div className={cn(styles.actions())}>{excluded.map((item) => <Button key={item.id} variant="secondary" disabled={busy} onClick={() => addSavedModule(item.id)}>{copy.include(item.name)}</Button>)}</div>
         </section>}
         {include.error && <p role="alert" className={cn(styles.error())}>{include.error.message}</p>}

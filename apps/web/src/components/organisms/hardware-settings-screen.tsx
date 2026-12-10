@@ -107,10 +107,9 @@ function HardwareControls({ settings, disabled, reread }: {
       {modules.map((module) => {
         const sensitivity = settings.sensitivities.find((item) => item.moduleId === module.id);
         return <Panel key={module.id} className={cn(styles.panel())}>
-          <div className={cn(styles.heading())}>
-            <Heading as="h3" variant="section">{module.name}</Heading>
-            <Badge variant={module.online === true ? 'success' : 'secondary'}>{module.online === true ? copy.online : module.online === false ? copy.offline : copy.connectionUnknown}</Badge>
-          </div>
+          <Heading as="h3" variant="card" size="subsection" inset={false}
+            actions={<Badge variant={module.online === true ? 'success' : 'secondary'}>{module.online === true ? copy.online : module.online === false ? copy.offline : copy.connectionUnknown}</Badge>}
+          >{module.name}</Heading>
           {sensitivity?.available && typeof sensitivity.value === 'number' && typeof sensitivity.revision === 'string'
             ? <SensitivityControl key={sensitivity.revision} current={sensitivity.value} moduleName={module.name} disabled={busy || module.online !== true} onApply={(value) => run('sensitivity', { moduleId: module.id, value, expectedRevision: String(sensitivity.revision), confirm: true })} />
             : <p className={cn(styles.help())}>{readText(sensitivity?.reason, copy.tapSensitivityIsUnavailableFor)}</p>}
@@ -118,7 +117,7 @@ function HardwareControls({ settings, disabled, reread }: {
       })}
       {backups.length > 0 && (
         <Panel className={cn(styles.panel())}>
-          <Heading as="h3" variant="section">{copy.sensitivityRecovery}</Heading>
+          <Heading as="h3" variant="card" size="subsection" inset={false}>{copy.sensitivityRecovery}</Heading>
           {backups.map((backup) => {
             const id = readText(backup.backupId);
             return (
@@ -135,7 +134,7 @@ function HardwareControls({ settings, disabled, reread }: {
         </Panel>
       )}
           <Panel className={cn(styles.panel())}>
-            <Heading as="h3" variant="section" titleClassName={cn(styles.identity())}><Power className={cn(styles.identityIcon())} aria-hidden="true" />{copy.corebarMaintenance}</Heading>
+            <Heading as="h3" variant="card" size="subsection" inset={false} titleClassName={cn(styles.identity())}><Power className={cn(styles.identityIcon())} aria-hidden="true" />{copy.corebarMaintenance}</Heading>
             {settings.maintenance.lastResult && <p className={cn(styles.help())}>{settings.maintenance.lastResult}</p>}
             <p className={cn(styles.help())}>{copy.finishPendingProfileAndAutomation}</p>
             {hardwareRecovery && <p className={cn(styles.help())}>{copy.resolveHardwareRecovery}</p>}
@@ -198,10 +197,9 @@ function ScreensaverControl({ screensaver, busy, run }: {
 
   return (
     <Panel className={cn(styles.panel())}>
-      <div className={cn(styles.heading())}>
-        <Heading as="h3" variant="section" titleClassName={cn(styles.identity())}><MonitorPause className={cn(styles.identityIcon())} aria-hidden="true" />{copy.screensaver}</Heading>
-        {screensaver.available && <Badge variant={saved.featureEnabled === true ? 'success' : 'secondary'}>{saved.featureEnabled === true ? copy.enabled : copy.disabled}</Badge>}
-      </div>
+      <Heading as="h3" variant="card" size="subsection" inset={false} titleClassName={cn(styles.identity())}
+        actions={screensaver.available && <Badge variant={saved.featureEnabled === true ? 'success' : 'secondary'}>{saved.featureEnabled === true ? copy.enabled : copy.disabled}</Badge>}
+      ><MonitorPause className={cn(styles.identityIcon())} aria-hidden="true" />{copy.screensaver}</Heading>
       {screensaver.available ? (
         <>
           {screensaver.mediaConfigured === false && <p className={cn(styles.help())}>{copy.chooseAScreensaverOnCorebar}</p>}

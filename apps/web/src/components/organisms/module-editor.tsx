@@ -14,7 +14,6 @@ const styles = {
   root: cva('min-w-0 space-y-4'),
   workspace: cva('grid min-w-0 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(17.5rem,24rem)]'),
   stage: cva('min-w-0 overflow-hidden rounded-xl border border-border bg-surface'),
-  header: cva('px-4 pb-3 sm:px-5'),
   stageBody: cva('space-y-4 bg-background bg-[radial-gradient(var(--color-border)_1px,transparent_1px)] bg-size-[16px_16px] p-4 sm:p-5'),
   group: cva('space-y-2 rounded-lg border border-control bg-background p-3'),
   label: cva('text-sm font-medium text-muted-foreground'),
@@ -89,7 +88,7 @@ export function ModuleEditor({ view, module, profileId, disabled, toolbar }: Pro
   });
   const isVivo = module.kind === 'vivo-cube';
   const stageHeader = (
-    <Heading className={cn(styles.header())} description={module.name} actions={toolbar}>{isVivo ? configCopy.widgets : configCopy.actions}</Heading>
+    <Heading variant="card" subtitle={isVivo ? configCopy.widgets : configCopy.actions} actions={toolbar}>{module.name}</Heading>
   );
 
   // jsx
@@ -102,7 +101,7 @@ export function ModuleEditor({ view, module, profileId, disabled, toolbar }: Pro
             <div className={cn(styles.stageBody())}>
               {groups.size ? Array.from(groups, ([key, entries]) => (
                 <section key={key} className={cn(styles.group())}>
-                  <Heading as="h3" variant="plain" className={cn(styles.label())}>{configCopy.bindingGroups[key as Group] ?? key}</Heading>
+                  <Heading as="h3" variant="card" size="subsection" inset={false} titleClassName={cn(styles.label())}>{configCopy.bindingGroups[key as Group] ?? key}</Heading>
                   <div className={cn(styles.cards())}>
                     {entries.map(({ binding, index: buttonIndex }) => {
                       const Icon = eventIcons[binding.event as keyof typeof eventIcons] ?? (key === 'tap' ? Hand : CircleDot);
@@ -130,7 +129,7 @@ export function ModuleEditor({ view, module, profileId, disabled, toolbar }: Pro
 
           {binding && (
             <aside aria-label={bindingLabel(binding)} className={cn(styles.stage())}>
-              <Heading variant="plain" className={cn(styles.header())}>{bindingLabel(binding)}</Heading>
+              <Heading variant="card">{bindingLabel(binding)}</Heading>
               <div className={cn(styles.inspectorBody())}>
                 <BindingEditor key={`${index}-${view.revision}`} view={view} module={module} profileId={profileId} binding={binding} disabled={disabled} />
               </div>

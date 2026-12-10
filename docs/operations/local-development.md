@@ -89,11 +89,11 @@ Import a closed `.umpf` (up to 20 MB) under Settings and review it before select
 it locally. Previous configurations keep their working copies and recovery snapshots.
 See [experience design](../design/experience.md) for the screen-by-screen contract.
 
-In Profiles, select a profile and module, edit the local draft and press **Save**.
-It checkpoints the draft locally. It does not contact CoreBAR. Use **Sync to
-device** to review and send the full library. **Sync all profiles** preserves the
-active profile; **Sync all and apply** selects the editing profile and activates
-its bindings. A device sync that removes the active profile requires activation.
+In Profiles, select a profile and module. Confirmed edits persist in the local
+draft. Use **Sync to device** to review and send the full library.
+**Sync profiles** preserves the active profile. Choose to switch after syncing
+to activate the editing profile and its bindings. A device sync that removes the
+active profile requires a switch.
 
 Deploy devicewide rules from Automations. If the device sync review reports a rule conflict,
 follow its link, edit or remove the rule and deploy the updated rule list before

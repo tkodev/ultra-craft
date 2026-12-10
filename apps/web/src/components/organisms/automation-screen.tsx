@@ -19,7 +19,6 @@ const styles = {
   notice: cva('text-sm text-success empty:sr-only'),
   panel: cva('grid gap-3 p-4'),
   library: cva('grid gap-3'),
-  heading: cva('flex flex-wrap items-center justify-between gap-3'),
   identity: cva('flex min-w-0 items-center gap-2'),
   icon: cva('size-4 shrink-0 text-muted-foreground'),
   actions: cva('flex flex-wrap items-center gap-2'),
@@ -167,13 +166,10 @@ function AutomationRules({ view, refetch }: { view: View; refetch: () => void })
         {view.rules.map((rule, index) => (
           <article key={rule.id}>
             <Panel className={cn(styles.panel(), styles.rule())}>
-              <div className={cn(styles.heading())}>
-                <div className={cn(styles.identity())}>
-                  <Heading as="h3" variant="plain" size="item" className={cn(styles.name())}>{rule.name || copy.untitledRule}</Heading>
-                  <Badge variant={rule.enabled === true ? 'success' : 'secondary'}>{rule.enabled === true ? copy.enabled : rule.enabled === false ? copy.disabled : copy.stateUnavailable}</Badge>
-                </div>
-                <Button variant="secondary" disabled={locked || busy || !rule.configurable} onClick={(event) => openRule(rule, event.currentTarget)}><Pencil aria-hidden="true" />{copy.editRule}</Button>
-              </div>
+              <Heading as="h3" variant="card" inset={false} size="item" titleClassName={cn(styles.name())}
+                badge={<Badge variant={rule.enabled === true ? 'success' : 'secondary'}>{rule.enabled === true ? copy.enabled : rule.enabled === false ? copy.disabled : copy.stateUnavailable}</Badge>}
+                actions={<Button variant="secondary" disabled={locked || busy || !rule.configurable} onClick={(event) => openRule(rule, event.currentTarget)}><Pencil aria-hidden="true" />{copy.editRule}</Button>}
+              >{rule.name || copy.untitledRule}</Heading>
               <RuleSequence rule={rule} view={view} />
               {rule.issue && <p className={cn(styles.help())}>{rule.issue}</p>}
               {!rule.configurable && <p className={cn(styles.help())}>{copy.unsupportedConditionsStayIntactRefresh}</p>}
@@ -202,7 +198,7 @@ function AutomationRules({ view, refetch }: { view: View; refetch: () => void })
       </section>
       {draft && (
         <Panel className={cn(styles.panel())}>
-          <Heading as="h2" variant="section" ref={editorTitle} tabIndex={-1} titleClassName={cn(styles.subtitle(), styles.editor())}>{draft.ruleId === undefined ? copy.newAutomation : copy.editRuleName(draft.name || copy.untitledRule)}</Heading>
+          <Heading as="h2" variant="card" inset={false} ref={editorTitle} tabIndex={-1} titleClassName={cn(styles.subtitle(), styles.editor())}>{draft.ruleId === undefined ? copy.newAutomation : copy.editRuleName(draft.name || copy.untitledRule)}</Heading>
           {draft.revision !== view.revision && <p role="alert" className={cn(styles.error())}>{copy.rulesChangedAfterOpeningThis}</p>}
           <form className={cn(styles.form())} onSubmit={saveDraft}>
             {draft.ruleId === undefined && <TextField label={copy.ruleName} value={draft.name} maxLength={100} required disabled={busy || locked} onChange={(event) => setDraft({ ...draft, name: event.target.value })} />}
@@ -405,10 +401,9 @@ function AutomationReview({ view, busy, send }: { view: View; busy: boolean; sen
   const restoreEmpty = view.appliedRules.length === 0;
   return (
     <Panel className={cn(styles.panel())}>
-      <div className={cn(styles.heading())}>
-        <Heading as="h2" variant="section">{copy.reviewAndApplyAutomations}</Heading>
-        <Badge variant={view.dirty ? 'warning' : 'secondary'}>{view.dirty ? copy.unappliedChanges : copy.noChanges}</Badge>
-      </div>
+      <Heading variant="card" inset={false} actions={<Badge variant={view.dirty ? 'warning' : 'secondary'}>{view.dirty ? copy.unappliedChanges : copy.noChanges}</Badge>}>
+        {copy.reviewAndApplyAutomations}
+      </Heading>
       <div className={cn(styles.columns())}>
         {([{ label: copy.lastApplied, rules: view.appliedRules }, { label: copy.currentDraft, rules: view.rules }]).map(({ label, rules }) => (
           <div key={label}>
