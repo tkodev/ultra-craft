@@ -4,13 +4,13 @@ import { useState, type Ref } from 'react';
 import { ArrowLeft, ArrowRight, Trash2 } from 'lucide-react';
 import { bridgeApi, type ConfiguredWorkspace, type Module } from '@ultra-craft/api';
 import { bridgeInvalidations, useBridgeMutation } from '@ultra-craft/query';
-import { Button, Field, Input, cn, cva } from '@ultra-craft/ui';
+import { Button, CardContent, Field, Input, cn, cva } from '@ultra-craft/ui';
 import { ResponsiveInspector } from '@/components/molecules/responsive-inspector';
 import { editorCopy as editor } from '@/constants/editor';
 import { moduleCopy as copy } from '@/constants/modules';
 
 const styles = {
-  body: cva('grid min-w-0 gap-4 p-4 sm:px-5'),
+  body: cva('grid gap-4'),
   nameForm: cva('grid min-w-0 gap-3'),
   apply: cva('justify-self-start'),
   note: cva('text-sm leading-relaxed text-muted-foreground'),
@@ -45,13 +45,13 @@ export function ModuleOptions({ view, module, disabled, removeButtonRef, canMove
     <Button ref={removeButtonRef} variant="ghost" size="icon" aria-label={copy.remove} disabled={locked} onClick={onRemove}><Trash2 aria-hidden="true" /></Button>
   </>
   }>
-    <div className={cn(styles.body())}>
+    <CardContent className={cn(styles.body())}>
       <form className={cn(styles.nameForm())} onSubmit={(event) => { event.preventDefault(); if (!locked && name !== module.name) rename.mutate(); }}>
         <Field label={editor.moduleName}>{(control) => <Input {...control} value={name} maxLength={100} required disabled={locked} onChange={(event) => setName(event.target.value)} />}</Field>
         <Button type="submit" variant="secondary" className={cn(styles.apply())} disabled={locked || name === module.name}>{editor.renameModule}</Button>
       </form>
       {rename.error && <p role="alert" className={cn(styles.error())}>{rename.error.message}</p>}
       {rename.isSuccess && <p role="status" className={cn(styles.note())}>{editor.saved}</p>}
-    </div>
+    </CardContent>
   </ResponsiveInspector>;
 }

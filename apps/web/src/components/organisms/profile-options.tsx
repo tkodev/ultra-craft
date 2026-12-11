@@ -4,7 +4,7 @@ import { useEffect, useId, useState, type ChangeEvent, type ReactNode, type Ref 
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { X } from 'lucide-react';
 import type { ConfiguredWorkspace, Profile } from '@ultra-craft/api';
-import { Button, Checkbox, DialogFooter, Input, cn, cva } from '@ultra-craft/ui';
+import { Button, CardContent, Checkbox, DialogFooter, Input, cn, cva } from '@ultra-craft/ui';
 import { profileOptionsCopy as copy } from '@/constants/profile-options';
 import { configurationCopy } from '@/constants/editor';
 import { profilesCopy } from '@/constants/profiles';
@@ -12,7 +12,7 @@ import { pngBase64 } from '@/utils/records';
 import { ResponsiveInspector } from '@/components/molecules/responsive-inspector';
 
 const styles = {
-  stack: cva('grid min-w-0 gap-4 p-4'),
+  stack: cva('grid gap-4'),
   check: cva('flex min-h-8 items-center gap-2 text-sm'),
   error: cva('text-sm text-destructive'),
   actions: cva('justify-start'),
@@ -84,7 +84,8 @@ export function ProfileOptions({ view, profile, desktop, open, headingRef, actio
       title={configurationCopy.optionsTitle(profile.name || profilesCopy.unnamedProfile)}
       actions={<>{actions}{!desktop && <Button variant="ghost" size="icon" aria-label={copy.close} disabled={busy} onClick={dismiss}><X aria-hidden="true" /></Button>}</>}
     >
-        <form className={cn(styles.stack())} onSubmit={submit}>
+      <CardContent asChild className={cn(styles.stack())}>
+        <form onSubmit={submit}>
           <Input type="file" accept="image/png" aria-label={copy.chooseImage} disabled={disabled} onChange={pickImage} />
           {profile.hasIcon && <div className={cn(styles.check())}>
             <Controller name="clearIcon" control={form.control} render={({ field }) => <Checkbox id={`${id}-image`} ref={field.ref} checked={field.value} disabled={disabled} onBlur={field.onBlur} onCheckedChange={(checked) => { field.onChange(checked === true); form.setValue('iconPng', undefined, { shouldDirty: true }); setError(''); }} />} />
@@ -96,6 +97,7 @@ export function ProfileOptions({ view, profile, desktop, open, headingRef, actio
             <Button variant="secondary" disabled={busy} onClick={dismiss}>{copy.cancel}</Button>
           </DialogFooter>
         </form>
+      </CardContent>
     </ResponsiveInspector>
   );
 }

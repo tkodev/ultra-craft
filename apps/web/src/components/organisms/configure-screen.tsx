@@ -9,7 +9,7 @@ import {
 import { bridgeApi, type ConfiguredWorkspace, type Profile, type Widget, type WorkspaceAction, type WorkspaceActionInput } from '@ultra-craft/api';
 import { useBridgeMutation, bridgeInvalidations } from '@ultra-craft/query';
 import {
-  Heading,
+  Card, CardContent, CardFooter, CardHeader,
   Button, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter,
   DialogHeader, DialogTitle, cn, cva,
 } from '@ultra-craft/ui';
@@ -27,7 +27,6 @@ import { useSelection } from '@/hooks/use-selection';
 const styles = {
   root: cva('min-w-0 space-y-5'),
   icon: cva('size-4 shrink-0'),
-  stage: cva('min-w-0 overflow-hidden rounded-xl border border-border bg-surface'),
   canvas: cva('bg-background bg-[radial-gradient(var(--color-border)_1px,transparent_1px)] bg-size-[16px_16px] p-2 sm:p-3'),
   viewport: cva('max-w-6xl rounded-lg border border-control bg-background p-1'),
   scroll: cva('overflow-x-auto p-0.5'),
@@ -46,12 +45,11 @@ const styles = {
   clock: cva('font-mono text-sm leading-none tracking-tight text-foreground @min-[28rem]:text-3xl @min-[44rem]:text-4xl'),
   emptySlot: cva('focus-ring flex min-h-11 min-w-0 flex-col items-center justify-center gap-1 rounded-md border border-dashed border-control/65 text-muted-foreground motion-safe:transition-colors enabled:hover:border-control enabled:hover:bg-surface enabled:hover:text-foreground disabled:opacity-50'),
   slotLabel: cva('hidden text-xs @min-[34rem]:block'),
-  caption: cva('flex flex-wrap items-center justify-between gap-2 border-t border-border px-4 py-2.5 sm:px-5'),
+  caption: cva('flex flex-wrap items-center justify-between gap-2'),
   captionMeta: cva('flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground'),
   count: cva('font-mono tabular-nums'),
-  inspectorContent: cva('min-w-0 space-y-4 p-4'),
   muted: cva('text-sm leading-relaxed text-muted-foreground'),
-  alert: cva('space-y-3 rounded-lg border border-border bg-surface p-4 text-sm leading-relaxed'),
+  alert: cva('text-sm leading-relaxed'),
   error: cva('text-sm text-destructive'),
 };
 
@@ -159,9 +157,9 @@ export function ConfigureScreen({ view, profile, disabled }: ConfigureScreenProp
 
   // jsx
   const corebarOptions = <ResponsiveInspector mode="side" title={copy.corebar}>
-    <div className={cn(styles.inspectorContent())}>
+    <CardContent>
       <Button asChild variant="secondary"><Link href="/devices#hardware-settings">{configCopy.hardwareSettings}</Link></Button>
-    </div>
+    </CardContent>
   </ResponsiveInspector>;
   const widgetOptions = widget && (desktopInspector || mobileWidget) ? <WidgetSettingsEditor
     key={widget.id}
@@ -177,7 +175,9 @@ export function ConfigureScreen({ view, profile, disabled }: ConfigureScreenProp
       requestAnimationFrame(() => layoutHeading.current?.focus());
     }}
     onDismiss={mobileWidget ? () => setMobileWidgetId(null) : undefined}
-  /> : desktopInspector && <p className={cn(styles.alert(), styles.muted())}>{configCopy.chooseWidget}</p>;
+  /> : desktopInspector && <Card><CardContent asChild>
+    <p className={cn(styles.muted())}>{configCopy.chooseWidget}</p>
+  </CardContent></Card>;
 
   return (
     <div className={cn(styles.root())}>
@@ -186,14 +186,16 @@ export function ConfigureScreen({ view, profile, disabled }: ConfigureScreenProp
           <InspectorRow options={moduleOptions ?? corebarOptions}>
             {modulePicker}
           </InspectorRow>
-          {locked && !selectionPending && <p role="status" className={cn(styles.alert())}>{copy.locked}</p>}
+          {locked && !selectionPending && <Card><CardContent asChild>
+            <p role="status" className={cn(styles.alert())}>{copy.locked}</p>
+          </CardContent></Card>}
           {module ? (
             <ModuleEditor key={`${module.id}-${profile.id}`} view={view} module={module} profileId={profile.id} disabled={locked} />
           ) : <>
               <InspectorRow options={widgetOptions}>
-                <section aria-labelledby="corebar-layout-title" className={cn(styles.stage())}>
-                  <Heading ref={layoutHeading} id="corebar-layout-title" tabIndex={-1} variant="card">{configCopy.customize}</Heading>
-                  <div className={cn(styles.canvas())}>
+                <Card asChild><section aria-labelledby="corebar-layout-title">
+                  <CardHeader ref={layoutHeading} id="corebar-layout-title" tabIndex={-1}>{configCopy.customize}</CardHeader>
+                  <CardContent inset={false} className={cn(styles.canvas())}>
                     <div className={cn(styles.viewport())}>
                       <div className={cn(styles.scroll())}>
                         <div className={cn(styles.screen())}>
@@ -249,17 +251,17 @@ export function ConfigureScreen({ view, profile, disabled }: ConfigureScreenProp
                         </div>
                       </div>
                     </div>
-                  </div>
-                  <div className={cn(styles.caption())}>
+                  </CardContent>
+                  <CardFooter className={cn(styles.caption())}>
                     <p className={cn(styles.captionMeta())}>
                       <span>{configCopy.layoutPreview}</span>
                       <span aria-hidden="true">·</span>
                       <span className={cn(styles.count())}>{configCopy.pixelDimensions}</span>
                     </p>
-                  </div>
-                  {layout?.unknownSize && <p className={cn(styles.caption(), styles.muted())}>{configCopy.unknownSlots}</p>}
-                  {layout && !layout.unknownSize && !layout.canAdd && <p className={cn(styles.caption(), styles.muted())}>{configCopy.full}</p>}
-                </section>
+                    {layout?.unknownSize && <p className={cn(styles.muted())}>{configCopy.unknownSlots}</p>}
+                    {layout && !layout.unknownSize && !layout.canAdd && <p className={cn(styles.muted())}>{configCopy.full}</p>}
+                  </CardFooter>
+                </section></Card>
               </InspectorRow>
               {mutation.error && <p role="alert" className={cn(styles.error())}>{mutation.error.message}</p>}
           </>}

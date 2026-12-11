@@ -3,7 +3,7 @@ import { useId, useState, type FormEvent } from 'react';
 import { CircleDot, Hand, MousePointer2, RotateCcw, RotateCw } from 'lucide-react';
 import { bridgeApi, type ConfiguredWorkspace, type Module, type WorkspaceAction } from '@ultra-craft/api';
 import { bridgeInvalidations, useBridgeMutation } from '@ultra-craft/query';
-import { Heading, Button, Checkbox, Field, Input, Select, cn, cva } from '@ultra-craft/ui';
+import { Heading, Button, Card, CardContent, CardHeader, Checkbox, Field, Input, Select, cn, cva } from '@ultra-craft/ui';
 import { InspectorRow, ResponsiveInspector } from '@/components/molecules/responsive-inspector';
 import { ActionSequenceEditor } from './action-sequence-editor';
 import { VivoEditor } from './vivo-editor';
@@ -12,9 +12,7 @@ import { editorPayloadCopy as operationCopy } from '@/constants/editor-payload';
 import { records, text } from '@/utils/records';
 const styles = {
   root: cva('min-w-0 space-y-4'),
-  stage: cva('min-w-0 overflow-hidden rounded-xl border border-border bg-surface'),
-  stageBody: cva('space-y-4 bg-background bg-[radial-gradient(var(--color-border)_1px,transparent_1px)] bg-size-[16px_16px] p-4 sm:p-5'),
-  group: cva('space-y-2 rounded-lg border border-control bg-background p-3'),
+  stageBody: cva('space-y-4 bg-background bg-[radial-gradient(var(--color-border)_1px,transparent_1px)] bg-size-[16px_16px]'),
   label: cva('text-sm font-medium text-muted-foreground'),
   cards: cva('grid auto-rows-(--workspace-tile-size) grid-cols-2 gap-2 sm:grid-cols-[repeat(auto-fit,minmax(8.75rem,1fr))]'),
   card: cva('focus-ring flex min-w-0 flex-col items-center justify-center gap-2 overflow-hidden rounded-md border px-2 py-2 text-center motion-safe:transition-colors', {
@@ -28,7 +26,6 @@ const styles = {
   cardLabel: cva('block text-sm font-medium wrap-break-word'),
   cardValue: cva('mt-1 block text-xs leading-relaxed text-muted-foreground wrap-break-word'),
   eventIcon: cva('size-5 shrink-0 text-muted-foreground'),
-  inspectorBody: cva('space-y-4 p-4'),
   form: cva('space-y-4'),
   row: cva('flex flex-wrap gap-2'),
   note: cva('text-sm leading-relaxed text-muted-foreground'),
@@ -81,25 +78,24 @@ export function ModuleEditor({ view, module, profileId, disabled }: Props) {
     groups.set(key, group);
   });
   const isVivo = module.kind === 'vivo-cube';
-  const stageHeader = <Heading variant="card">{configCopy.customize}</Heading>;
 
   // jsx
   const options = binding && <ResponsiveInspector mode="side" title={bindingLabel(binding)}>
-    <div className={cn(styles.inspectorBody())}>
+    <CardContent>
       <BindingEditor key={`${index}-${view.revision}`} view={view} module={module} profileId={profileId} binding={binding} disabled={disabled} />
-    </div>
+    </CardContent>
   </ResponsiveInspector>;
   return (
     <section aria-label={module.name} className={cn(styles.root())}>
       {isVivo ? <VivoEditor view={view} moduleId={module.id} profileId={profileId} disabled={disabled} /> : (
         <InspectorRow options={options}>
-          <section aria-label={configCopy.actions} className={cn(styles.stage())}>
-            {stageHeader}
-            <div className={cn(styles.stageBody())}>
+          <Card asChild><section aria-label={configCopy.actions}>
+            <CardHeader>{configCopy.customize}</CardHeader>
+            <CardContent className={cn(styles.stageBody())}>
               {groups.size ? Array.from(groups, ([key, entries]) => (
-                <section key={key} className={cn(styles.group())}>
-                  <Heading as="h3" variant="card" size="subsection" inset={false} titleClassName={cn(styles.label())}>{configCopy.bindingGroups[key as Group] ?? key}</Heading>
-                  <div className={cn(styles.cards())}>
+                <Card key={key}>
+                  <CardHeader as="h3" size="subsection" titleClassName={cn(styles.label())}>{configCopy.bindingGroups[key as Group] ?? key}</CardHeader>
+                  <CardContent className={cn(styles.cards())}>
                     {entries.map(({ binding, index: buttonIndex }) => {
                       const Icon = eventIcons[binding.event as keyof typeof eventIcons] ?? (key === 'tap' ? Hand : CircleDot);
                       return (
@@ -118,11 +114,11 @@ export function ModuleEditor({ view, module, profileId, disabled }: Props) {
                         </button>
                       );
                     })}
-                  </div>
-                </section>
+                  </CardContent>
+                </Card>
               )) : <p className={cn(styles.note())}>{copy.noBindings}</p>}
-            </div>
-          </section>
+            </CardContent>
+          </section></Card>
 
         </InspectorRow>
       )}

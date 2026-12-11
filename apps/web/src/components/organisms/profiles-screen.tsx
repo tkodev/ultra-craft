@@ -27,7 +27,7 @@ import {
   DialogTitle,
   Field,
   Input,
-  Panel,
+  Card, CardContent, CardHeader,
   Section,
   cn,
   cva,
@@ -53,10 +53,10 @@ const styles = {
   actionGroup: cva('flex flex-wrap items-center gap-2'),
   identity: cva('flex min-w-0 items-center gap-3'),
   icon: cva('size-4 shrink-0'),
-  panel: cva('grid gap-3 p-4'),
+  cardContent: cva('grid gap-3'),
   library: cva('grid gap-4'),
   profileName: cva('min-w-0 wrap-break-word font-medium'),
-  devicePanel: cva('grid gap-2 rounded-lg border border-border bg-surface p-3'),
+  devicePanel: cva('grid gap-2'),
   deviceList: cva('grid gap-2 sm:grid-cols-2 lg:grid-cols-3'),
   deviceItem: cva('flex min-w-0 items-center justify-between gap-2 rounded-md border border-border bg-background px-3 py-2 text-sm'),
   status: cva('text-sm text-success empty:sr-only'),
@@ -247,35 +247,41 @@ const ProfilesScreen = forwardRef<ProfilesScreenRef, ProfilesScreenProps>((props
       <p role="status" className={cn(styles.status())}>{status}</p>
       {!dialog && operationError && <p role="alert" className={cn(styles.error())}>{message(operationError)}</p>}
       {queryError && (
-        <Panel className={cn(styles.panel())}>
-          <p role="alert" className={cn(styles.error())}>{copy.failed} {message(queryError)}</p>
-          <div className={cn(styles.actionGroup())}>
-            <Button variant="secondary" onClick={() => {
-              void workspaceQuery.refetch();
-            }}>{copy.retry}</Button>
-          </div>
-        </Panel>
+        <Card>
+          <CardContent className={cn(styles.cardContent())}>
+            <p role="alert" className={cn(styles.error())}>{copy.failed} {message(queryError)}</p>
+            <div className={cn(styles.actionGroup())}>
+              <Button variant="secondary" onClick={() => {
+                void workspaceQuery.refetch();
+              }}>{copy.retry}</Button>
+            </div>
+          </CardContent>
+        </Card>
       )}
       {workspaceQuery.isPending && <p role="status" className={cn(styles.summary())}>{copy.loading}</p>}
       {workspaceQuery.data?.configured === false && (
-        <Panel className={cn(styles.panel())}>
-          <Heading as="h2" variant="card" inset={false}>{copy.emptyTitle}</Heading>
-          <p className={cn(styles.summary())}>{copy.emptyHelp}</p>
-          <div className={cn(styles.actionGroup())}>
-            <Button asChild><Link href="/settings#workspace-configuration">{copy.openConfigurationSettings}</Link></Button>
-          </div>
-        </Panel>
+        <Card>
+          <CardHeader as="h2">{copy.emptyTitle}</CardHeader>
+          <CardContent className={cn(styles.cardContent())}>
+            <p className={cn(styles.summary())}>{copy.emptyHelp}</p>
+            <div className={cn(styles.actionGroup())}>
+              <Button asChild><Link href="/settings#workspace-configuration">{copy.openConfigurationSettings}</Link></Button>
+            </div>
+          </CardContent>
+        </Card>
       )}
 
       {workspace && <>
-        {workspace.phase === 'recovery-required' && <Panel className={cn(styles.panel())}>
-          <p role="alert" className={cn(styles.error())}>{workspace.lastResult ?? reviewCopy.recovery}</p>
-          <div><Button variant="outline" disabled={busy || workspace.sourceChanged} onClick={() => {
-            setStatus('');
-            profileMutation.reset();
-            restoreMutation.mutate(workspace.revision, { onSettled: () => setShowObservation(false), onSuccess: (result) => { if (result.configured) setStatus(result.lastResult ?? ''); } });
-          }}>{restoreMutation.isPending ? reviewCopy.busy : reviewCopy.restore}</Button></div>
-        </Panel>}
+        {workspace.phase === 'recovery-required' && <Card>
+          <CardContent className={cn(styles.cardContent())}>
+            <p role="alert" className={cn(styles.error())}>{workspace.lastResult ?? reviewCopy.recovery}</p>
+            <div><Button variant="outline" disabled={busy || workspace.sourceChanged} onClick={() => {
+              setStatus('');
+              profileMutation.reset();
+              restoreMutation.mutate(workspace.revision, { onSettled: () => setShowObservation(false), onSuccess: (result) => { if (result.configured) setStatus(result.lastResult ?? ''); } });
+            }}>{restoreMutation.isPending ? reviewCopy.busy : reviewCopy.restore}</Button></div>
+          </CardContent>
+        </Card>}
         <section aria-labelledby="profile-library-title" className={cn(styles.library())}>
           <Heading id="profile-library-title" badge={workspace.dirty && <Badge variant="warning">{copy.dirty}</Badge>} actions={<>
             <Button variant="ghost" disabled={busy} onClick={() => { void syncProfiles('from'); }}><ArrowDownToLine aria-hidden="true" />{syncIntent === 'from' && syncQuery.isFetching ? copy.checkingDevice : copy.syncFrom}</Button>
@@ -308,14 +314,18 @@ const ProfilesScreen = forwardRef<ProfilesScreenRef, ProfilesScreenProps>((props
               canCreate={!busy && editingAllowed} onSelect={selectProfile}
               onCreate={(trigger) => openDialog({ kind: 'create', revision: workspace.revision }, trigger)} />
           </InspectorRow>
-          {deviceOnly.length > 0 && <section aria-labelledby="device-only-profiles" className={cn(styles.devicePanel())}>
-            <Heading as="h3" variant="card" size="subsection" inset={false} id="device-only-profiles">{copy.deviceOnly}</Heading>
-            <p className={cn(styles.summary())}>{copy.deviceOnlyHelp}</p>
-            <ul className={cn(styles.deviceList())}>{deviceOnly.map((profile) => <li key={profile.id} className={cn(styles.deviceItem())}>
-              <span className={cn(styles.identity(), styles.profileName())}><Monitor className={cn(styles.icon())} aria-hidden="true" />{profile.name || copy.unnamedProfile}</span>
-              {profile.id === observed?.activeProfileId && <Badge variant="success">{copy.activeOnDevice}</Badge>}
-            </li>)}</ul>
-          </section>}
+          {deviceOnly.length > 0 && <Card asChild>
+            <section aria-labelledby="device-only-profiles">
+              <CardHeader as="h3" size="subsection" id="device-only-profiles">{copy.deviceOnly}</CardHeader>
+              <CardContent className={cn(styles.devicePanel())}>
+                <p className={cn(styles.summary())}>{copy.deviceOnlyHelp}</p>
+                <ul className={cn(styles.deviceList())}>{deviceOnly.map((profile) => <li key={profile.id} className={cn(styles.deviceItem())}>
+                  <span className={cn(styles.identity(), styles.profileName())}><Monitor className={cn(styles.icon())} aria-hidden="true" />{profile.name || copy.unnamedProfile}</span>
+                  {profile.id === observed?.activeProfileId && <Badge variant="success">{copy.activeOnDevice}</Badge>}
+                </li>)}</ul>
+              </CardContent>
+            </section>
+          </Card>}
         </section>
         {selected && <ConfigureScreen key={selected.id} view={workspace} profile={selected} disabled={busy} />}
         {selected && reviewMode && <ReviewDialog view={workspace} selectedProfileId={selected.id} open onOpenChange={() => setReviewMode(null)}

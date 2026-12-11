@@ -18,6 +18,7 @@ const styles = {
   }),
   supporting: cva('text-sm text-muted-foreground'),
   actions: cva('ml-auto flex min-w-0 flex-wrap items-center justify-end gap-2'),
+  card: cva('min-h-[70px] content-center pointer-coarse:min-h-[calc(4.75rem+1px)]'),
 };
 
 type HeadingRef = HTMLHeadingElement;
@@ -33,6 +34,8 @@ type HeadingProps = ComponentPropsWithoutRef<'h2'> & VariantProps<typeof styles.
   actions?: ReactNode;
   titleClassName?: string;
 };
+type CardHeaderRef = HeadingRef;
+type CardHeaderProps = Omit<HeadingProps, 'variant' | 'inset' | 'topBorder' | 'bottomBorder'> & { divider?: boolean };
 
 const Heading = forwardRef<HeadingRef, HeadingProps>((props, ref) => {
   // props
@@ -58,5 +61,10 @@ const Heading = forwardRef<HeadingRef, HeadingProps>((props, ref) => {
 });
 Heading.displayName = 'Heading';
 
-export { Heading };
-export type { HeadingProps, HeadingRef };
+const CardHeader = forwardRef<CardHeaderRef, CardHeaderProps>(({ divider = true, className, ...props }, ref) => (
+  <Heading {...props} ref={ref} variant="card" bottomBorder={divider} className={cn(styles.card(), className)} />
+));
+CardHeader.displayName = 'CardHeader';
+
+export { Heading, CardHeader };
+export type { HeadingProps, HeadingRef, CardHeaderProps, CardHeaderRef };

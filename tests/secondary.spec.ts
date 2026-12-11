@@ -249,9 +249,13 @@ test('populated secondary screens fit a 375px viewport', async ({ page }) => {
   });
   await intercept(page, /\/api\/runtime$/, (route) => route.fulfill({ json: { mode: 'local', authRequired: false, capabilities: { macHostActions: true } } }));
 
-  async function capture(screen: string, destination: string) {
+  async function capture(screen: string, destination: string, cardTitle: string) {
     const documentWidth = await page.evaluate(() => document.documentElement.scrollWidth);
     expect(documentWidth).toBeLessThanOrEqual(375);
+    const header = page.getByRole('heading', { name: cardTitle, exact: true }).locator('xpath=ancestor::header[1]');
+    await expect(header).toHaveCSS('border-top-width', '0px');
+    await expect(header).toHaveCSS('border-bottom-width', '1px');
+    await expect(header).toHaveCSS('padding-inline-start', '16px');
     const current = page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: destination, exact: true });
     await expect(current).toHaveAttribute('aria-current', 'page');
     await expect.poll(() => current.evaluate((element) => {
@@ -268,21 +272,21 @@ test('populated secondary screens fit a 375px viewport', async ({ page }) => {
   await page.getByRole('button', { name: 'New automation', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Evening workspace' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'When', exact: true })).toBeVisible();
-  await capture('automations', 'Automations');
+  await capture('automations', 'Automations', 'Evening workspace');
 
   await page.goto('/marketplace');
   await expect(page.getByRole('heading', { name: 'Fixture desktop integration' })).toBeVisible();
-  await capture('marketplace', 'Marketplace');
+  await capture('marketplace', 'Marketplace', 'Fixture desktop integration');
 
   await page.goto('/settings');
   await expect(page.getByRole('heading', { name: 'Mac actions' })).toBeVisible();
   await expect(page.getByText('Credential saved', { exact: true })).toBeVisible();
-  await capture('settings', 'Settings');
+  await capture('settings', 'Settings', 'Mac actions');
 
   await page.goto('/devices');
   await expect(page.getByRole('heading', { name: 'Devices', exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'CoreBAR connection', exact: true })).toBeVisible();
-  await capture('devices', 'Devices');
+  await capture('devices', 'Devices', 'CoreBAR connection');
   expect(base.writes).toEqual([]);
 });
 

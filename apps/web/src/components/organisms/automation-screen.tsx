@@ -5,7 +5,7 @@ import { ArrowDown, ArrowRight, ArrowUp, ChevronDown, Pencil, Play, Plus, Refres
 import { useQuery } from '@tanstack/react-query';
 import { bridgeApi, type Automation, type AutomationAction, type AutomationActionInput } from '@ultra-craft/api';
 import { bridgeInvalidations, bridgeQueries, useBridgeMutation } from '@ultra-craft/query';
-import { Heading, Badge, Button, Panel, Section, cn, cva } from '@ultra-craft/ui';
+import { Heading, Badge, Button, Card, CardContent, CardHeader, Section, cn, cva } from '@ultra-craft/ui';
 import { ActionSequenceEditor, type ActionDraft } from './action-sequence-editor';
 import { ChoiceField, ConfirmOperation, TextField, readObject, readOptions, readText } from './secondary-controls';
 import { automationCopy as copy } from '@/constants/automation';
@@ -17,7 +17,7 @@ const styles = {
   help: cva('min-w-0 wrap-break-word text-sm text-muted-foreground'),
   error: cva('text-sm text-destructive'),
   notice: cva('text-sm text-success empty:sr-only'),
-  panel: cva('grid gap-3 p-4'),
+  cardContent: cva('grid gap-3'),
   library: cva('grid gap-3'),
   identity: cva('flex min-w-0 items-center gap-2'),
   icon: cva('size-4 shrink-0 text-muted-foreground'),
@@ -26,7 +26,6 @@ const styles = {
   editor: cva('scroll-mt-24'),
   compactForm: cva('grid items-end gap-2 sm:grid-cols-[minmax(0,1fr)_auto]'),
   columns: cva('grid min-w-0 gap-3 md:grid-cols-2'),
-  rule: cva('grid min-w-0 gap-3'),
   sequence: cva('grid min-w-0 items-start gap-2 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:items-stretch'),
   step: cva('grid min-w-0 content-start gap-1.5 rounded-lg border border-border bg-background p-3'),
   stepTitle: cva('flex items-center gap-2 text-meta font-medium text-muted-foreground'),
@@ -165,88 +164,94 @@ function AutomationRules({ view, refetch }: { view: View; refetch: () => void })
         {view.rules.length === 0 && <p className={cn(styles.empty(), styles.help())}><Zap className={cn(styles.icon())} aria-hidden="true" />{copy.createARuleToRespond}</p>}
         {view.rules.map((rule, index) => (
           <article key={rule.id}>
-            <Panel className={cn(styles.panel(), styles.rule())}>
-              <Heading as="h3" variant="card" inset={false} size="item" titleClassName={cn(styles.name())}
+            <Card>
+              <CardHeader as="h3" size="item" titleClassName={cn(styles.name())}
                 badge={<Badge variant={rule.enabled === true ? 'success' : 'secondary'}>{rule.enabled === true ? copy.enabled : rule.enabled === false ? copy.disabled : copy.stateUnavailable}</Badge>}
                 actions={<Button variant="secondary" disabled={locked || busy || !rule.configurable} onClick={(event) => openRule(rule, event.currentTarget)}><Pencil aria-hidden="true" />{copy.editRule}</Button>}
-              >{rule.name || copy.untitledRule}</Heading>
-              <RuleSequence rule={rule} view={view} />
-              {rule.issue && <p className={cn(styles.help())}>{rule.issue}</p>}
-              {!rule.configurable && <p className={cn(styles.help())}>{copy.unsupportedConditionsStayIntactRefresh}</p>}
-              {rule.editable && <details className={cn(styles.disclosure())}>
-                <summary className={cn(styles.detailsTrigger())}>{copy.manageRule}<ChevronDown className={cn(styles.chevron())} aria-hidden="true" /></summary>
-                <div className={cn(styles.detailsBody())}>
-                  <form key={`${rule.id}:${rule.name}`} className={cn(styles.compactForm())} onSubmit={(event) => {
-                    event.preventDefault();
-                    const name = String(new FormData(event.currentTarget).get('name') ?? '').trim();
-                    if (name && name !== rule.name) run('rename', { id: rule.id, name });
-                  }}>
-                    <TextField label={copy.ruleName} name="name" defaultValue={rule.name} maxLength={100} required disabled={locked || busy} />
-                    <Button type="submit" variant="secondary" disabled={locked || busy}>{copy.rename}</Button>
-                  </form>
-                  <div className={cn(styles.actions())}>
-                    <Button variant="secondary" disabled={locked || busy || rule.enabled === null} onClick={() => run('toggle', { id: rule.id, enabled: !rule.enabled })}>{rule.enabled ? copy.disable : copy.enable}</Button>
-                    <Button variant="ghost" disabled={locked || busy || index === 0} onClick={() => moveRule(index, -1)}><ArrowUp aria-hidden="true" />{copy.moveEarlier}</Button>
-                    <Button variant="ghost" disabled={locked || busy || index === view.rules.length - 1} onClick={() => moveRule(index, 1)}><ArrowDown aria-hidden="true" />{copy.moveLater}</Button>
-                    <ConfirmOperation label={copy.removeRule} explanation={copy.removeRuleHelp(rule.name)} variant="destructive" disabled={locked || busy} onConfirm={() => send('remove', { id: rule.id })} />
+              >{rule.name || copy.untitledRule}</CardHeader>
+              <CardContent className={cn(styles.cardContent())}>
+                <RuleSequence rule={rule} view={view} />
+                {rule.issue && <p className={cn(styles.help())}>{rule.issue}</p>}
+                {!rule.configurable && <p className={cn(styles.help())}>{copy.unsupportedConditionsStayIntactRefresh}</p>}
+                {rule.editable && <details className={cn(styles.disclosure())}>
+                  <summary className={cn(styles.detailsTrigger())}>{copy.manageRule}<ChevronDown className={cn(styles.chevron())} aria-hidden="true" /></summary>
+                  <div className={cn(styles.detailsBody())}>
+                    <form key={`${rule.id}:${rule.name}`} className={cn(styles.compactForm())} onSubmit={(event) => {
+                      event.preventDefault();
+                      const name = String(new FormData(event.currentTarget).get('name') ?? '').trim();
+                      if (name && name !== rule.name) run('rename', { id: rule.id, name });
+                    }}>
+                      <TextField label={copy.ruleName} name="name" defaultValue={rule.name} maxLength={100} required disabled={locked || busy} />
+                      <Button type="submit" variant="secondary" disabled={locked || busy}>{copy.rename}</Button>
+                    </form>
+                    <div className={cn(styles.actions())}>
+                      <Button variant="secondary" disabled={locked || busy || rule.enabled === null} onClick={() => run('toggle', { id: rule.id, enabled: !rule.enabled })}>{rule.enabled ? copy.disable : copy.enable}</Button>
+                      <Button variant="ghost" disabled={locked || busy || index === 0} onClick={() => moveRule(index, -1)}><ArrowUp aria-hidden="true" />{copy.moveEarlier}</Button>
+                      <Button variant="ghost" disabled={locked || busy || index === view.rules.length - 1} onClick={() => moveRule(index, 1)}><ArrowDown aria-hidden="true" />{copy.moveLater}</Button>
+                      <ConfirmOperation label={copy.removeRule} explanation={copy.removeRuleHelp(rule.name)} variant="destructive" disabled={locked || busy} onConfirm={() => send('remove', { id: rule.id })} />
+                    </div>
                   </div>
-                </div>
-              </details>}
-            </Panel>
+                </details>}
+              </CardContent>
+            </Card>
           </article>
         ))}
       </section>
       {draft && (
-        <Panel className={cn(styles.panel())}>
-          <Heading as="h2" variant="card" inset={false} ref={editorTitle} tabIndex={-1} titleClassName={cn(styles.subtitle(), styles.editor())}>{draft.ruleId === undefined ? copy.newAutomation : copy.editRuleName(draft.name || copy.untitledRule)}</Heading>
-          {draft.revision !== view.revision && <p role="alert" className={cn(styles.error())}>{copy.rulesChangedAfterOpeningThis}</p>}
-          <form className={cn(styles.form())} onSubmit={saveDraft}>
-            {draft.ruleId === undefined && <TextField label={copy.ruleName} value={draft.name} maxLength={100} required disabled={busy || locked} onChange={(event) => setDraft({ ...draft, name: event.target.value })} />}
-            <div>
-              <Heading as="h3" variant="plain" size="item" className={cn(styles.identity(), styles.name())}><Zap className={cn(styles.icon())} aria-hidden="true" />{copy.when}</Heading>
-              <p className={cn(styles.help())}>{copy.anyOfTheseTriggersCan}</p>
-            </div>
-            {!types.length && <p className={cn(styles.help())}>{copy.addAnotherProfileOrLoad}</p>}
-            {draft.triggers.map((trigger, index) => (
-              <fieldset key={index} disabled={busy || locked} className={cn(styles.fieldset())}>
-                <legend className={cn(styles.legend())}>{copy.trigger}{index + 1}</legend>
-                <TriggerFields trigger={trigger} view={view} onChange={(next) => setDraft({ ...draft, triggers: draft.triggers.map((item, position) => position === index ? next : item) })} />
-                <div className={cn(styles.actions())}><Button variant="ghost" disabled={draft.triggers.length <= 1} onClick={() => setDraft({ ...draft, triggers: draft.triggers.filter((_, position) => index !== position) })}>{copy.removeTrigger}</Button></div>
-              </fieldset>
-            ))}
-            <div className={cn(styles.actions())}><Button variant="secondary" disabled={busy || locked || !types.length || draft.triggers.length >= 20} onClick={() => {
-              const next = defaultTrigger(view, types[0]?.value);
-              if (next) setDraft({ ...draft, triggers: [...draft.triggers, next] });
-            }}>{copy.addTrigger}</Button></div>
-            <Heading as="h3" variant="plain" size="item" className={cn(styles.identity(), styles.name())}><Play className={cn(styles.icon())} aria-hidden="true" />{copy.do}</Heading>
-            <ActionSequenceEditor actions={draft.actions} catalog={catalog} profiles={view.profiles} disabled={busy || locked}
-              onChange={(actions) => setDraft({ ...draft, actions })} onRefreshCapabilities={(capabilities) => send('refresh-actions', { capabilities })} />
-            <div className={cn(styles.actions())}>
-              <Button variant="secondary" onClick={() => setDraft(null)}>{copy.closeEditor}</Button>
-              <Button type="submit" disabled={busy || locked || !draft.triggers.length || draft.revision !== view.revision || (draft.ruleId === undefined && !draft.name.trim()) || draft.triggers.some(invalidTransition)}>{draft.ruleId === undefined ? copy.createRule : copy.saveToDraft}</Button>
-            </div>
-          </form>
-        </Panel>
+        <Card>
+          <CardHeader as="h2" ref={editorTitle} tabIndex={-1} titleClassName={cn(styles.subtitle(), styles.editor())}>{draft.ruleId === undefined ? copy.newAutomation : copy.editRuleName(draft.name || copy.untitledRule)}</CardHeader>
+          <CardContent className={cn(styles.cardContent())}>
+            {draft.revision !== view.revision && <p role="alert" className={cn(styles.error())}>{copy.rulesChangedAfterOpeningThis}</p>}
+            <form className={cn(styles.form())} onSubmit={saveDraft}>
+              {draft.ruleId === undefined && <TextField label={copy.ruleName} value={draft.name} maxLength={100} required disabled={busy || locked} onChange={(event) => setDraft({ ...draft, name: event.target.value })} />}
+              <div>
+                <Heading as="h3" variant="plain" size="item" className={cn(styles.identity(), styles.name())}><Zap className={cn(styles.icon())} aria-hidden="true" />{copy.when}</Heading>
+                <p className={cn(styles.help())}>{copy.anyOfTheseTriggersCan}</p>
+              </div>
+              {!types.length && <p className={cn(styles.help())}>{copy.addAnotherProfileOrLoad}</p>}
+              {draft.triggers.map((trigger, index) => (
+                <fieldset key={index} disabled={busy || locked} className={cn(styles.fieldset())}>
+                  <legend className={cn(styles.legend())}>{copy.trigger}{index + 1}</legend>
+                  <TriggerFields trigger={trigger} view={view} onChange={(next) => setDraft({ ...draft, triggers: draft.triggers.map((item, position) => position === index ? next : item) })} />
+                  <div className={cn(styles.actions())}><Button variant="ghost" disabled={draft.triggers.length <= 1} onClick={() => setDraft({ ...draft, triggers: draft.triggers.filter((_, position) => index !== position) })}>{copy.removeTrigger}</Button></div>
+                </fieldset>
+              ))}
+              <div className={cn(styles.actions())}><Button variant="secondary" disabled={busy || locked || !types.length || draft.triggers.length >= 20} onClick={() => {
+                const next = defaultTrigger(view, types[0]?.value);
+                if (next) setDraft({ ...draft, triggers: [...draft.triggers, next] });
+              }}>{copy.addTrigger}</Button></div>
+              <Heading as="h3" variant="plain" size="item" className={cn(styles.identity(), styles.name())}><Play className={cn(styles.icon())} aria-hidden="true" />{copy.do}</Heading>
+              <ActionSequenceEditor actions={draft.actions} catalog={catalog} profiles={view.profiles} disabled={busy || locked}
+                onChange={(actions) => setDraft({ ...draft, actions })} onRefreshCapabilities={(capabilities) => send('refresh-actions', { capabilities })} />
+              <div className={cn(styles.actions())}>
+                <Button variant="secondary" onClick={() => setDraft(null)}>{copy.closeEditor}</Button>
+                <Button type="submit" disabled={busy || locked || !draft.triggers.length || draft.revision !== view.revision || (draft.ruleId === undefined && !draft.name.trim()) || draft.triggers.some(invalidTransition)}>{draft.ruleId === undefined ? copy.createRule : copy.saveToDraft}</Button>
+              </div>
+            </form>
+          </CardContent>
+        </Card>
       )}
       <AutomationReview view={view} busy={busy} send={send} />
-      <Panel className={cn(styles.panel())}>
-        <details className={cn(styles.disclosure())}>
-          <summary className={cn(styles.detailsTrigger())}>{copy.eligibleTriggersAndActions}<ChevronDown className={cn(styles.chevron())} aria-hidden="true" /></summary>
-          <div className={cn(styles.detailsBody())}>
-            <p className={cn(styles.help())}>{copy.readThePairedDeviceTo}</p>
-            <div className={cn(styles.actions())}>
-              <Button variant="secondary" disabled={locked || busy} onClick={() => run('refresh-apps', {})}>{copy.readAppTriggers}</Button>
-              <Button variant="secondary" disabled={locked || busy} onClick={() => run('refresh-devices', {})}>{copy.readIntegrationTriggers}</Button>
-              <Button variant="secondary" disabled={locked || busy} onClick={() => run('refresh-actions', {})}>{copy.readAppActions}</Button>
+      <Card>
+        <CardContent className={cn(styles.cardContent())}>
+          <details className={cn(styles.disclosure())}>
+            <summary className={cn(styles.detailsTrigger())}>{copy.eligibleTriggersAndActions}<ChevronDown className={cn(styles.chevron())} aria-hidden="true" /></summary>
+            <div className={cn(styles.detailsBody())}>
+              <p className={cn(styles.help())}>{copy.readThePairedDeviceTo}</p>
+              <div className={cn(styles.actions())}>
+                <Button variant="secondary" disabled={locked || busy} onClick={() => run('refresh-apps', {})}>{copy.readAppTriggers}</Button>
+                <Button variant="secondary" disabled={locked || busy} onClick={() => run('refresh-devices', {})}>{copy.readIntegrationTriggers}</Button>
+                <Button variant="secondary" disabled={locked || busy} onClick={() => run('refresh-actions', {})}>{copy.readAppActions}</Button>
+              </div>
+              {(view.triggerCatalog.appsLoaded || view.triggerCatalog.devicesLoaded || view.actionCatalog.appsLoaded) && <div className={cn(styles.actions())}>
+                {view.triggerCatalog.appsLoaded && <Badge variant="success">{copy.appTriggersLoaded}</Badge>}
+                {view.triggerCatalog.devicesLoaded && <Badge variant="success">{copy.integrationTriggersLoaded}</Badge>}
+                {view.actionCatalog.appsLoaded && <Badge variant="success">{copy.appActionsLoaded}</Badge>}
+              </div>}
             </div>
-            {(view.triggerCatalog.appsLoaded || view.triggerCatalog.devicesLoaded || view.actionCatalog.appsLoaded) && <div className={cn(styles.actions())}>
-              {view.triggerCatalog.appsLoaded && <Badge variant="success">{copy.appTriggersLoaded}</Badge>}
-              {view.triggerCatalog.devicesLoaded && <Badge variant="success">{copy.integrationTriggersLoaded}</Badge>}
-              {view.actionCatalog.appsLoaded && <Badge variant="success">{copy.appActionsLoaded}</Badge>}
-            </div>}
-          </div>
-        </details>
-      </Panel>
+          </details>
+        </CardContent>
+      </Card>
     </>
   );
 }
@@ -400,37 +405,39 @@ function AutomationReview({ view, busy, send }: { view: View; busy: boolean; sen
   const empty = view.rules.length === 0;
   const restoreEmpty = view.appliedRules.length === 0;
   return (
-    <Panel className={cn(styles.panel())}>
-      <Heading variant="card" inset={false} actions={<Badge variant={view.dirty ? 'warning' : 'secondary'}>{view.dirty ? copy.unappliedChanges : copy.noChanges}</Badge>}>
+    <Card>
+      <CardHeader actions={<Badge variant={view.dirty ? 'warning' : 'secondary'}>{view.dirty ? copy.unappliedChanges : copy.noChanges}</Badge>}>
         {copy.reviewAndApplyAutomations}
-      </Heading>
-      <div className={cn(styles.columns())}>
-        {([{ label: copy.lastApplied, rules: view.appliedRules }, { label: copy.currentDraft, rules: view.rules }]).map(({ label, rules }) => (
-          <div key={label}>
-            <Heading as="h3" variant="plain" size="item" className={cn(styles.name())}>{label}</Heading>
-            {rules.length === 0 ? <p className={cn(styles.help())}>{copy.noRules}</p> : <ul className={cn(styles.reviewList())}>
-              {rules.map((rule) => {
-                const { triggers, actions } = describeRule(rule, view);
-                const summary = [triggers.join(copy.or), actions.join(copy.thenSeparator)].filter(Boolean).join(' · ');
-                return <li key={rule.id}>
-                  {rule.name || copy.untitledRule} · {rule.enabled === true ? copy.enabled : rule.enabled === false ? copy.disabled : copy.stateUnavailable}
-                  <p className={cn(styles.help())}>{summary}</p>
-                </li>;
-              })}
-            </ul>}
-          </div>
-        ))}
-      </div>
-      {view.phase.startsWith('awaiting-') && <p role="status" className={cn(styles.help())}>{copy.corebarAcknowledgedTheListCheck}</p>}
-      {view.phase === 'recovery-required' && <p role="alert" className={cn(styles.error())}>{copy.recoveryIsRequiredBeforeSending}</p>}
-      <div className={cn(styles.actions())}>
-        {!view.authorityConfirmed && <ConfirmOperation label={copy.confirmAutomationBaseline} explanation={copy.confirmThatTheImportedBaseline} disabled={busy || locked || view.phase !== 'ready'} onConfirm={() => send('confirm-baseline', { confirm: true, completeBaselineConfirmed: true })} />}
-        {view.authorityConfirmed && view.phase === 'ready' && <ConfirmOperation label={copy.applyAutomationRules} variant={empty ? 'destructive' : 'default'} explanation={empty ? copy.replaceAllCorebarAutomationRules : copy.replaceTheFullCorebarAutomation} disabled={busy || locked || !view.dirty || !view.deploymentAvailable} onConfirm={() => send('deploy', { confirm: true, authorityConfirmed: true, confirmEmpty: empty })} />}
-        {view.phase.startsWith('awaiting-') && <ConfirmOperation label={copy.recordVerification} explanation={copy.confirmYouCheckedTheCurrent} disabled={busy || locked} onConfirm={() => send('verify', { confirm: true })} />}
-        {view.authorityConfirmed && view.recoveryAvailable && <ConfirmOperation label={copy.restoreLastAppliedRules} explanation={restoreEmpty ? copy.restoreTheEmptySavedList : copy.sendTheLastVerifiedRule} disabled={busy || locked} onConfirm={() => send('restore', { confirm: true, authorityConfirmed: true, confirmEmpty: restoreEmpty })} />}
-        <Button asChild variant="secondary"><a href="/api/workspace/export" download="Ultra-Craft.umpf">{copy.exportConfiguration}</a></Button>
-      </div>
-    </Panel>
+      </CardHeader>
+      <CardContent className={cn(styles.cardContent())}>
+        <div className={cn(styles.columns())}>
+          {([{ label: copy.lastApplied, rules: view.appliedRules }, { label: copy.currentDraft, rules: view.rules }]).map(({ label, rules }) => (
+            <div key={label}>
+              <Heading as="h3" variant="plain" size="item" className={cn(styles.name())}>{label}</Heading>
+              {rules.length === 0 ? <p className={cn(styles.help())}>{copy.noRules}</p> : <ul className={cn(styles.reviewList())}>
+                {rules.map((rule) => {
+                  const { triggers, actions } = describeRule(rule, view);
+                  const summary = [triggers.join(copy.or), actions.join(copy.thenSeparator)].filter(Boolean).join(' · ');
+                  return <li key={rule.id}>
+                    {rule.name || copy.untitledRule} · {rule.enabled === true ? copy.enabled : rule.enabled === false ? copy.disabled : copy.stateUnavailable}
+                    <p className={cn(styles.help())}>{summary}</p>
+                  </li>;
+                })}
+              </ul>}
+            </div>
+          ))}
+        </div>
+        {view.phase.startsWith('awaiting-') && <p role="status" className={cn(styles.help())}>{copy.corebarAcknowledgedTheListCheck}</p>}
+        {view.phase === 'recovery-required' && <p role="alert" className={cn(styles.error())}>{copy.recoveryIsRequiredBeforeSending}</p>}
+        <div className={cn(styles.actions())}>
+          {!view.authorityConfirmed && <ConfirmOperation label={copy.confirmAutomationBaseline} explanation={copy.confirmThatTheImportedBaseline} disabled={busy || locked || view.phase !== 'ready'} onConfirm={() => send('confirm-baseline', { confirm: true, completeBaselineConfirmed: true })} />}
+          {view.authorityConfirmed && view.phase === 'ready' && <ConfirmOperation label={copy.applyAutomationRules} variant={empty ? 'destructive' : 'default'} explanation={empty ? copy.replaceAllCorebarAutomationRules : copy.replaceTheFullCorebarAutomation} disabled={busy || locked || !view.dirty || !view.deploymentAvailable} onConfirm={() => send('deploy', { confirm: true, authorityConfirmed: true, confirmEmpty: empty })} />}
+          {view.phase.startsWith('awaiting-') && <ConfirmOperation label={copy.recordVerification} explanation={copy.confirmYouCheckedTheCurrent} disabled={busy || locked} onConfirm={() => send('verify', { confirm: true })} />}
+          {view.authorityConfirmed && view.recoveryAvailable && <ConfirmOperation label={copy.restoreLastAppliedRules} explanation={restoreEmpty ? copy.restoreTheEmptySavedList : copy.sendTheLastVerifiedRule} disabled={busy || locked} onConfirm={() => send('restore', { confirm: true, authorityConfirmed: true, confirmEmpty: restoreEmpty })} />}
+          <Button asChild variant="secondary"><a href="/api/workspace/export" download="Ultra-Craft.umpf">{copy.exportConfiguration}</a></Button>
+        </div>
+      </CardContent>
+    </Card>
   );
 }
 

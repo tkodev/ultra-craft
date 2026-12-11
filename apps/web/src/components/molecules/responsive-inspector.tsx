@@ -1,13 +1,12 @@
 'use client';
 
 import { forwardRef, useId, type ReactNode } from 'react';
-import { Dialog, DialogContent, DialogTitle, Heading, cn, cva } from '@ultra-craft/ui';
+import { Card, CardHeader, Dialog, DialogContent, DialogTitle, cn, cva } from '@ultra-craft/ui';
 
 const styles = {
   row: cva('grid min-w-0 grid-cols-[minmax(0,1fr)] items-stretch gap-4', {
     variants: { withOptions: { true: 'xl:grid-cols-[minmax(0,1fr)_minmax(17.5rem,24rem)]' } },
   }),
-  panel: cva('min-w-0 overflow-hidden rounded-xl border border-border bg-surface'),
   dialog: cva('inset-x-0 top-auto bottom-0 max-h-[calc(100dvh-2rem)] max-w-none translate-y-0 gap-0 rounded-b-none p-0 sm:inset-x-4 sm:top-1/2 sm:bottom-auto sm:max-w-lg sm:-translate-y-1/2 sm:rounded-b-xl sm:p-0'),
 };
 
@@ -29,10 +28,10 @@ type ResponsiveInspectorRef = HTMLHeadingElement;
 const ResponsiveInspector = forwardRef<ResponsiveInspectorRef, ResponsiveInspectorProps>((props, ref) => {
   const { title, subtitle, actions, children } = props;
   const headingId = useId();
-  const header = <Heading ref={ref} {...(props.mode === 'side' ? { id: headingId } : {})} tabIndex={-1} variant="card"
-    subtitle={subtitle} actions={actions}>{title}</Heading>;
+  const header = <CardHeader ref={ref} {...(props.mode === 'side' ? { id: headingId } : {})} tabIndex={-1}
+    subtitle={subtitle} actions={actions}>{title}</CardHeader>;
 
-  if (props.mode === 'side') return <aside aria-labelledby={headingId} className={cn(styles.panel())}>{header}{children}</aside>;
+  if (props.mode === 'side') return <Card asChild><aside aria-labelledby={headingId}>{header}{children}</aside></Card>;
 
   return <Dialog open onOpenChange={(open) => { if (!open) props.onDismiss(); }}>
     <DialogContent aria-describedby={undefined} className={cn(styles.dialog())} onCloseAutoFocus={props.onCloseAutoFocus}>

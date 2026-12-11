@@ -6,14 +6,14 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useForm, useWatch } from 'react-hook-form';
 import { bridgeApi, type Connections } from '@ultra-craft/api';
 import { bridgeKeys, bridgeQueries } from '@ultra-craft/query';
-import { Heading, Badge, Button, Panel, Section, cn, cva } from '@ultra-craft/ui';
+import { Heading, Badge, Button, Card, CardContent, Section, cn, cva } from '@ultra-craft/ui';
 import { TextField, errorMessage } from './secondary-controls';
 import { providerCopy as copy } from '@/constants/provider';
 
 const styles = {
   root: cva('grid gap-5'),
   help: cva('text-sm text-muted-foreground'),
-  panel: cva('grid gap-4 p-4'),
+  cardContent: cva('grid gap-4'),
   form: cva('grid gap-4'),
   fields: cva('grid gap-4 sm:grid-cols-2'),
   actions: cva('flex flex-wrap gap-2'),
@@ -74,20 +74,22 @@ function ProviderForm({ connection }: { connection: Connections['truenas'] }) {
     }
   }
 
-  return <Panel className={cn(styles.panel())}>
-    <div><Badge variant={connection.hasCredential ? 'secondary' : 'warning'}>{connection.hasCredential ? copy.credentialSaved : copy.credentialRequired}</Badge></div>
-    <form className={cn(styles.form())} onSubmit={form.handleSubmit(submit)}>
-      <div className={cn(styles.fields())}>
-        <TextField {...form.register('url')} label={copy.serverUrl} type="url" maxLength={2048} required disabled={pending} />
-        <TextField {...form.register('name')} label={copy.displayName} maxLength={100} required disabled={pending} />
-        <TextField {...form.register('secret')} label={copy.truenasApiKey} type="password" autoComplete="off" required={needsCredential} description={needsCredential ? undefined : copy.leaveEmptyToKeepThe} disabled={pending} />
-        <TextField {...form.register('sensor')} label={copy.temperatureSensor} maxLength={200} disabled={pending} />
-      </div>
-      <div className={cn(styles.actions())}><Button type="submit" disabled={pending}>{pending ? copy.saving : copy.saveConnection}</Button></div>
-    </form>
-    <p role="status" className={cn(styles.status())}>{status}</p>
-    {error && <p role="alert" className={cn(styles.error())}>{error}</p>}
-  </Panel>;
+  return <Card>
+    <CardContent className={cn(styles.cardContent())}>
+      <div><Badge variant={connection.hasCredential ? 'secondary' : 'warning'}>{connection.hasCredential ? copy.credentialSaved : copy.credentialRequired}</Badge></div>
+      <form className={cn(styles.form())} onSubmit={form.handleSubmit(submit)}>
+        <div className={cn(styles.fields())}>
+          <TextField {...form.register('url')} label={copy.serverUrl} type="url" maxLength={2048} required disabled={pending} />
+          <TextField {...form.register('name')} label={copy.displayName} maxLength={100} required disabled={pending} />
+          <TextField {...form.register('secret')} label={copy.truenasApiKey} type="password" autoComplete="off" required={needsCredential} description={needsCredential ? undefined : copy.leaveEmptyToKeepThe} disabled={pending} />
+          <TextField {...form.register('sensor')} label={copy.temperatureSensor} maxLength={200} disabled={pending} />
+        </div>
+        <div className={cn(styles.actions())}><Button type="submit" disabled={pending}>{pending ? copy.saving : copy.saveConnection}</Button></div>
+      </form>
+      <p role="status" className={cn(styles.status())}>{status}</p>
+      {error && <p role="alert" className={cn(styles.error())}>{error}</p>}
+    </CardContent>
+  </Card>;
 }
 
 export { ProviderScreen };

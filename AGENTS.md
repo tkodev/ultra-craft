@@ -32,9 +32,8 @@ or private previews.
 
 - Use the existing shadcn components in `@ultra-craft/ui` before adding primitives.
   Follow [shared UI setup](packages/ui/README.md) for registry additions.
-- Use shared `Heading` for titles and section headers. Use `variant="card"` for
-  section cards and `inset={false}` when the card already provides padding.
-  Standalone section headings own the top divider.
+- Use shared `Card`, `CardHeader` and `CardContent` for app cards. `CardHeader`
+  owns the header divider. Use `Heading` for standalone titles and sections.
 - Use CVA, `cn()` and semantic Tailwind v4 tokens. Follow the existing component
   shape: named exports, forwarded refs, local `styles`, atomic directories and
   copy in `constants/`. Avoid parallel component systems and inline color values.

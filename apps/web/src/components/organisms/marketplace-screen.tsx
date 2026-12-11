@@ -11,7 +11,7 @@ import { bridgeInvalidations, bridgeQueries, useBridgeMutation, useWorkspace } f
 import {
   Heading,
   Badge, Button, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger,
-  Panel, Section, Tabs, TabsContent, TabsList, TabsTrigger, cn, cva,
+  Card, CardContent, CardFooter, CardHeader, Section, Tabs, TabsContent, TabsList, TabsTrigger, cn, cva,
 } from '@ultra-craft/ui';
 import { ChoiceField, ConfirmOperation, TextField, readText } from './secondary-controls';
 import { marketplaceCopy as copy } from '@/constants/marketplace';
@@ -23,18 +23,18 @@ const styles = {
   error: cva('text-sm text-destructive'),
   notice: cva('text-sm text-success empty:sr-only'),
   grid: cva('grid gap-3 sm:grid-cols-2 xl:grid-cols-3'),
-  card: cva('grid min-w-0 content-start gap-3 p-4'),
-  package: cva('grid min-w-0 grid-rows-[auto_1fr_auto] gap-3 p-4'),
+  card: cva('grid min-w-0 content-start gap-3'),
+  package: cva('grid grid-rows-[auto_1fr_auto]'),
   packageTitle: cva('flex min-w-0 items-center gap-3'),
   packageName: cva('min-w-0 wrap-break-word'),
   packageDescription: cva('line-clamp-3 wrap-break-word text-sm text-muted-foreground'),
-  packageActions: cva('flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3'),
+  packageActions: cva('flex flex-wrap items-center justify-between gap-2'),
   packageBadges: cva('flex flex-wrap items-center gap-1.5'),
   iconTile: cva('grid size-11 shrink-0 place-items-center overflow-hidden rounded-lg border border-border bg-raised text-muted-foreground'),
   iconImage: cva('size-full object-contain'),
   icon: cva('size-5 shrink-0'),
   spinning: cva('motion-safe:animate-spin'),
-  row: cva('grid min-w-0 gap-3 border-t border-border py-3 [header+&]:border-t-0'),
+  row: cva('grid min-w-0 gap-3 border-t border-border py-3 first:border-t-0 first:pt-0'),
   inline: cva('flex flex-wrap items-center gap-2'),
   split: cva('flex flex-wrap items-center justify-between gap-3'),
   toolbar: cva('flex min-w-0 flex-wrap items-end justify-between gap-3'),
@@ -130,8 +130,8 @@ function Discover({ status }: { status?: StoreStatus }) {
           const Icon = item.kind === 'app' ? AppWindow : Puzzle;
           const hasDetails = item.description || item.changeLog || item.previews.length > 0;
           return (
-            <Panel key={item.id} className={cn(styles.package())}>
-              <Heading variant="card" inset={false} size="item" titleClassName={cn(styles.packageTitle())}
+            <Card key={item.id} className={cn(styles.package())}>
+              <CardHeader size="item" titleClassName={cn(styles.packageTitle())}
                 subtitle={[item.versionName, item.author].filter(Boolean).join(' · ')}>
                 <span className={cn(styles.iconTile())}>
                   {item.icon
@@ -139,16 +139,16 @@ function Discover({ status }: { status?: StoreStatus }) {
                     : <Icon aria-hidden="true" className={cn(styles.icon())} />}
                 </span>
                 <span className={cn(styles.packageName())}>{item.name}</span>
-              </Heading>
-              <div className={cn(styles.detailContent())}>
+              </CardHeader>
+              <CardContent className={cn(styles.detailContent())}>
                 {item.description && <p className={cn(styles.packageDescription())}>{item.description}</p>}
                 {(saved || registered || item.official) && <div className={cn(styles.packageBadges())}>
                   {(saved || registered) && <Badge variant="success">{registered ? copy.registered : copy.downloaded}</Badge>}
                   {item.official && <Badge variant="secondary">{copy.officialVendorPackage}</Badge>}
                 </div>}
                 {typeof saved?.support?.reason === 'string' && <p className={cn(styles.help())}>{saved.support.reason}</p>}
-              </div>
-              <div className={cn(styles.packageActions())}>
+              </CardContent>
+              <CardFooter className={cn(styles.packageActions())}>
                 <Button variant="secondary" disabled={Boolean(saved) || download.isPending} onClick={() => {
                   setNotice('');
                   download.mutate(item, { onSuccess: () => setNotice(copy.downloadVerified(item.name)) });
@@ -161,8 +161,8 @@ function Discover({ status }: { status?: StoreStatus }) {
                     {item.previews.map((source, index) => <Image key={source} unoptimized src={source} alt={copy.previewFor(item.name, index + 1)} width={640} height={320} className={cn(styles.preview())} />)}
                   </DialogContent>
                 </Dialog>}
-              </div>
-            </Panel>
+              </CardFooter>
+            </Card>
           );
         })}
       </div>
@@ -227,108 +227,118 @@ function Library({ workspace, status, initialProfile, refetchStatus }: { workspa
       {operation.error && <p role="alert" className={cn(styles.error())}>{operation.error.message}</p>}
       {placement.error && <p role="alert" className={cn(styles.error())}>{placement.error.message}</p>}
       {open.error && <p role="alert" className={cn(styles.error())}>{open.error.message}</p>}
-      <Panel className={cn(styles.card())}>
-        <Heading as="h2" variant="card" inset={false} titleClassName={cn(styles.identity())} actions={<><div className={cn(styles.inline())}>
+      <Card>
+        <CardHeader as="h2" titleClassName={cn(styles.identity())} actions={<><div className={cn(styles.inline())}>
             <Button variant="secondary" onClick={refetchStatus}>{copy.refreshStatus}</Button>
             {status?.job && <Button variant="secondary" disabled={active || busy} onClick={() => operation.mutate({ action: 'inspect' })}>{copy.checkDeviceStatus}</Button>}
-          </div></>}> <Activity className={cn(styles.identityIcon())} aria-hidden="true" />{copy.deviceOperation}</Heading>
-        {status?.job ? <div className={cn(styles.detailContent())}>
-          <div role="status" className={cn(styles.inline())}>
-            <Badge variant={unresolved ? 'warning' : 'secondary'}>{status.job.state}</Badge>
-            {typeof status.job.progress === 'number' && <span className={cn(styles.help())}>{status.job.progress}%</span>}
-            <span className={cn(styles.help())}>{status.job.message}</span>
-            {status.job.observed && <span className={cn(styles.help())}>{[readText(status.job.observed.status), readText(status.job.observed.versionName)].filter(Boolean).join(' · ')}</span>}
-          </div>
-          {typeof status.job.progress === 'number' && <progress aria-label={copy.operationProgress} max={100} value={status.job.progress} className={cn(styles.progress())} />}
-        </div> : <p className={cn(styles.help())}>{copy.noRecentAppOperation}</p>}
-      </Panel>
-      <Panel className={cn(styles.card())}>
-        <Heading as="h2" variant="card" inset={false} titleClassName={cn(styles.identity())} actions={<><Button variant="secondary" disabled={!workspace || active || apps.isFetching} onClick={() => { if (readApps) void apps.refetch(); else setReadApps(true); }}>{copy.readInstalledApps}</Button></>}> <AppWindow className={cn(styles.identityIcon())} aria-hidden="true" />{copy.installedCorebarApps}</Heading>
-        {profile && <ChoiceField label={copy.profileForNewPlacements} options={profiles.map((entry) => ({ value: String(entry.id), label: entry.name }))} value={String(profile.id)} disabled={busy} onChange={(event) => setSelected(Number(event.target.value))} />}
-        {initialProfile > 0 && profile && <div className={cn(styles.inline())}><Button asChild variant="secondary"><Link href={`/?profile=${profile.id}`}>{copy.returnToProfile}</Link></Button></div>}
-        {profile && !canPlace && <p className={cn(styles.help())}>{copy.thisProfileCannotAcceptAnother}</p>}
-        {apps.error && <p role="alert" className={cn(styles.error())}>{apps.error.message}</p>}
-        {apps.data?.apps.length === 0 && <p className={cn(styles.help())}>{copy.noInstalledAppEntriesWere}</p>}
-        {apps.data?.apps.map((app) => (
-          <div key={app.application} className={cn(styles.row())}>
-            <div className={cn(styles.inline())}>
-              <Heading as="h3" variant="plain" size="item" className={cn(styles.name())}>{app.appName}</Heading>
-              {app.versionName && <span className={cn(styles.help())}>{app.versionName}</span>}
-              {app.systemApp && <Badge variant="secondary">{copy.systemApp}</Badge>}
+          </div></>}> <Activity className={cn(styles.identityIcon())} aria-hidden="true" />{copy.deviceOperation}</CardHeader>
+        <CardContent className={cn(styles.card())}>
+          {status?.job ? <div className={cn(styles.detailContent())}>
+            <div role="status" className={cn(styles.inline())}>
+              <Badge variant={unresolved ? 'warning' : 'secondary'}>{status.job.state}</Badge>
+              {typeof status.job.progress === 'number' && <span className={cn(styles.help())}>{status.job.progress}%</span>}
+              <span className={cn(styles.help())}>{status.job.message}</span>
+              {status.job.observed && <span className={cn(styles.help())}>{[readText(status.job.observed.status), readText(status.job.observed.versionName)].filter(Boolean).join(' · ')}</span>}
             </div>
-            {!app.allowProfile && <p className={cn(styles.help())}>{copy.thisAppHasNoLauncher}</p>}
-            <div className={cn(styles.inline())}>
-              {app.configurable && <Button variant="secondary" disabled={busy || active} onClick={() => {
-                setNotice('');
-                setHandoff(null);
-                open.mutate(app.application, { onSuccess: (result) => {
-                  if ('url' in result) {
-                    setHandoff({ application: app.application, url: result.url });
-                    setNotice(copy.configurationReady);
-                  } else {
-                    setNotice(copy.configurationOpenedInTheMac);
-                  }
-                } });
-              }}>{app.configLabel || copy.openConfiguration}</Button>}
-              {handoff?.application === app.application && <Button variant="secondary" asChild>
-                <a href={handoff.url} target="_blank" rel="noreferrer noopener" onClick={() => setHandoff(null)}>{copy.openInBrowser}</a>
-              </Button>}
-              {app.supported && app.allowProfile && <Button variant="secondary" disabled={busy || active || !canPlace || profile?.widgets.some((widget) => widget.application === app.application || (widget.nativeType === 'APPS' && widget.name === app.appName))} onClick={() => placement.mutate({ action: 'app', application: app.application }, { onSuccess: () => setNotice(copy.appAddedToTheProfile) })}>{copy.addToProfile}</Button>}
-              {app.systemApp === false && app.isScreensaver === false && <ConfirmOperation label={copy.uninstallApp} variant="destructive" explanation={`Remove ${app.appName} from CoreBAR. This may erase app data that configuration exports cannot restore.`} disabled={busy || active || unresolved} onConfirm={() => operation.mutateAsync({ action: 'uninstall', app })} />}
-            </div>
-          </div>
-        ))}
-      </Panel>
-      <Panel className={cn(styles.card())}>
-        <Heading as="h2" variant="card" inset={false} titleClassName={cn(styles.identity())}><Box className={cn(styles.identityIcon())} aria-hidden="true" />{copy.downloadedPackages}</Heading>
-        {!status?.downloads.length && <p className={cn(styles.help())}>{copy.packagesDownloadedFromDiscoverAppear}</p>}
-        {status?.downloads.map((entry) => {
-          const existing = status.plugins.find((plugin) => plugin.identifier === entry.id);
-          const canRegister = workspace?.phase === 'ready' && !workspace.sourceChanged && entry.support?.supported === true;
-          const canUpdate = existing?.versionCode != null && entry.versionCode > existing.versionCode;
-          return (
-            <div key={`${entry.kind}:${entry.id}`} className={cn(styles.row())}>
-              <div className={cn(styles.inline())}><Heading as="h3" variant="plain" size="item" className={cn(styles.name())}>{entry.name}</Heading><span className={cn(styles.help())}>{entry.versionName}</span></div>
-              {typeof entry.support?.reason === 'string' && <p className={cn(styles.help())}>{entry.support.reason}</p>}
+            {typeof status.job.progress === 'number' && <progress aria-label={copy.operationProgress} max={100} value={status.job.progress} className={cn(styles.progress())} />}
+          </div> : <p className={cn(styles.help())}>{copy.noRecentAppOperation}</p>}
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader as="h2" titleClassName={cn(styles.identity())} actions={<><Button variant="secondary" disabled={!workspace || active || apps.isFetching} onClick={() => { if (readApps) void apps.refetch(); else setReadApps(true); }}>{copy.readInstalledApps}</Button></>}> <AppWindow className={cn(styles.identityIcon())} aria-hidden="true" />{copy.installedCorebarApps}</CardHeader>
+        <CardContent className={cn(styles.card())}>
+          {profile && <ChoiceField label={copy.profileForNewPlacements} options={profiles.map((entry) => ({ value: String(entry.id), label: entry.name }))} value={String(profile.id)} disabled={busy} onChange={(event) => setSelected(Number(event.target.value))} />}
+          {initialProfile > 0 && profile && <div className={cn(styles.inline())}><Button asChild variant="secondary"><Link href={`/?profile=${profile.id}`}>{copy.returnToProfile}</Link></Button></div>}
+          {profile && !canPlace && <p className={cn(styles.help())}>{copy.thisProfileCannotAcceptAnother}</p>}
+          {apps.error && <p role="alert" className={cn(styles.error())}>{apps.error.message}</p>}
+          {apps.data?.apps.length === 0 && <p className={cn(styles.help())}>{copy.noInstalledAppEntriesWere}</p>}
+          {apps.data?.apps.map((app) => (
+            <div key={app.application} className={cn(styles.row())}>
               <div className={cn(styles.inline())}>
-                {entry.kind === 'app' ? <ConfirmOperation label={copy.installOnCorebar} explanation={`Install ${entry.name} ${entry.versionName} on the paired CoreBAR. CoreBAR downloads its vendor copy.`} disabled={busy || active || unresolved || !workspace} onConfirm={async () => {
-                  await operation.mutateAsync({ action: 'install', entry });
-                  setRequestedInstall(entry.id);
-                }} />
-                  : entry.support?.supported === true ? existing && !canUpdate ? <Badge variant="success">{copy.registered}</Badge> : (
-                    <ConfirmOperation label={existing ? copy.updateTemplate : copy.registerPlugin} explanation={existing ? copy.updateTheLocalTemplateExisting : copy.addThisVerifiedPluginTemplate} disabled={busy || active || !canRegister} onConfirm={() => operation.mutateAsync({ action: 'register', entry, replace: Boolean(existing), revision: workspace?.revision ?? '' })} />
-                  ) : <Badge variant="secondary">{copy.unsupportedTemplate}</Badge>}
+                <Heading as="h3" variant="plain" size="item" className={cn(styles.name())}>{app.appName}</Heading>
+                {app.versionName && <span className={cn(styles.help())}>{app.versionName}</span>}
+                {app.systemApp && <Badge variant="secondary">{copy.systemApp}</Badge>}
+              </div>
+              {!app.allowProfile && <p className={cn(styles.help())}>{copy.thisAppHasNoLauncher}</p>}
+              <div className={cn(styles.inline())}>
+                {app.configurable && <Button variant="secondary" disabled={busy || active} onClick={() => {
+                  setNotice('');
+                  setHandoff(null);
+                  open.mutate(app.application, { onSuccess: (result) => {
+                    if ('url' in result) {
+                      setHandoff({ application: app.application, url: result.url });
+                      setNotice(copy.configurationReady);
+                    } else {
+                      setNotice(copy.configurationOpenedInTheMac);
+                    }
+                  } });
+                }}>{app.configLabel || copy.openConfiguration}</Button>}
+                {handoff?.application === app.application && <Button variant="secondary" asChild>
+                  <a href={handoff.url} target="_blank" rel="noreferrer noopener" onClick={() => setHandoff(null)}>{copy.openInBrowser}</a>
+                </Button>}
+                {app.supported && app.allowProfile && <Button variant="secondary" disabled={busy || active || !canPlace || profile?.widgets.some((widget) => widget.application === app.application || (widget.nativeType === 'APPS' && widget.name === app.appName))} onClick={() => placement.mutate({ action: 'app', application: app.application }, { onSuccess: () => setNotice(copy.appAddedToTheProfile) })}>{copy.addToProfile}</Button>}
+                {app.systemApp === false && app.isScreensaver === false && <ConfirmOperation label={copy.uninstallApp} variant="destructive" explanation={`Remove ${app.appName} from CoreBAR. This may erase app data that configuration exports cannot restore.`} disabled={busy || active || unresolved} onConfirm={() => operation.mutateAsync({ action: 'uninstall', app })} />}
               </div>
             </div>
-          );
-        })}
-      </Panel>
-      <Panel className={cn(styles.card())}>
-        <Heading as="h2" variant="card" inset={false} titleClassName={cn(styles.identity())}><Puzzle className={cn(styles.identityIcon())} aria-hidden="true" />{copy.pluginTemplates}</Heading>
-        {status?.plugins.length === 0 && <p className={cn(styles.help())}>{copy.noPluginTemplatesRegistered}</p>}
-        {status?.plugins.map((plugin) => (
-          <div key={plugin.identifier} className={cn(styles.row())}>
-            <Heading as="h3" variant="plain" size="item" className={cn(styles.name())}>{plugin.name}</Heading>
-            {plugin.buttons.map((button, index) => {
-              const buttonId = readText(button.id);
-              return <div key={buttonId || index} className={cn(styles.split())}>
-                <div>
-                  <span>{readText(button.name, copy.importedButton)}</span>
-                  <p className={cn(styles.help())}>{button.requiresUsb === true ? copy.requiresAUsbHost : readText(button.reason)}</p>
+          ))}
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader as="h2" titleClassName={cn(styles.identity())}><Box className={cn(styles.identityIcon())} aria-hidden="true" />{copy.downloadedPackages}</CardHeader>
+        <CardContent className={cn(styles.card())}>
+          {!status?.downloads.length && <p className={cn(styles.help())}>{copy.packagesDownloadedFromDiscoverAppear}</p>}
+          {status?.downloads.map((entry) => {
+            const existing = status.plugins.find((plugin) => plugin.identifier === entry.id);
+            const canRegister = workspace?.phase === 'ready' && !workspace.sourceChanged && entry.support?.supported === true;
+            const canUpdate = existing?.versionCode != null && entry.versionCode > existing.versionCode;
+            return (
+              <div key={`${entry.kind}:${entry.id}`} className={cn(styles.row())}>
+                <div className={cn(styles.inline())}><Heading as="h3" variant="plain" size="item" className={cn(styles.name())}>{entry.name}</Heading><span className={cn(styles.help())}>{entry.versionName}</span></div>
+                {typeof entry.support?.reason === 'string' && <p className={cn(styles.help())}>{entry.support.reason}</p>}
+                <div className={cn(styles.inline())}>
+                  {entry.kind === 'app' ? <ConfirmOperation label={copy.installOnCorebar} explanation={`Install ${entry.name} ${entry.versionName} on the paired CoreBAR. CoreBAR downloads its vendor copy.`} disabled={busy || active || unresolved || !workspace} onConfirm={async () => {
+                    await operation.mutateAsync({ action: 'install', entry });
+                    setRequestedInstall(entry.id);
+                  }} />
+                    : entry.support?.supported === true ? existing && !canUpdate ? <Badge variant="success">{copy.registered}</Badge> : (
+                      <ConfirmOperation label={existing ? copy.updateTemplate : copy.registerPlugin} explanation={existing ? copy.updateTheLocalTemplateExisting : copy.addThisVerifiedPluginTemplate} disabled={busy || active || !canRegister} onConfirm={() => operation.mutateAsync({ action: 'register', entry, replace: Boolean(existing), revision: workspace?.revision ?? '' })} />
+                    ) : <Badge variant="secondary">{copy.unsupportedTemplate}</Badge>}
                 </div>
-                <Button variant="secondary" disabled={busy || active || !canPlace || button.supported !== true || !buttonId} onClick={() => placement.mutate({ action: 'plugin', identifier: plugin.identifier, buttonId }, { onSuccess: () => setNotice(copy.pluginButtonAddedToThe) })}>{copy.addToProfile}</Button>
-              </div>;
-            })}
-            <div className={cn(styles.inline())}><ConfirmOperation label={copy.removeTemplate} explanation={copy.removeThisUnusedLocalTemplate} disabled={busy || active || !workspace || !profile} onConfirm={() => placement.mutateAsync({ action: 'remove', identifier: plugin.identifier })} /></div>
+              </div>
+            );
+          })}
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader as="h2" titleClassName={cn(styles.identity())}><Puzzle className={cn(styles.identityIcon())} aria-hidden="true" />{copy.pluginTemplates}</CardHeader>
+        <CardContent className={cn(styles.card())}>
+          {status?.plugins.length === 0 && <p className={cn(styles.help())}>{copy.noPluginTemplatesRegistered}</p>}
+          {status?.plugins.map((plugin) => (
+            <div key={plugin.identifier} className={cn(styles.row())}>
+              <Heading as="h3" variant="plain" size="item" className={cn(styles.name())}>{plugin.name}</Heading>
+              {plugin.buttons.map((button, index) => {
+                const buttonId = readText(button.id);
+                return <div key={buttonId || index} className={cn(styles.split())}>
+                  <div>
+                    <span>{readText(button.name, copy.importedButton)}</span>
+                    <p className={cn(styles.help())}>{button.requiresUsb === true ? copy.requiresAUsbHost : readText(button.reason)}</p>
+                  </div>
+                  <Button variant="secondary" disabled={busy || active || !canPlace || button.supported !== true || !buttonId} onClick={() => placement.mutate({ action: 'plugin', identifier: plugin.identifier, buttonId }, { onSuccess: () => setNotice(copy.pluginButtonAddedToThe) })}>{copy.addToProfile}</Button>
+                </div>;
+              })}
+              <div className={cn(styles.inline())}><ConfirmOperation label={copy.removeTemplate} explanation={copy.removeThisUnusedLocalTemplate} disabled={busy || active || !workspace || !profile} onConfirm={() => placement.mutateAsync({ action: 'remove', identifier: plugin.identifier })} /></div>
+            </div>
+          ))}
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader as="h2">{copy.telemetryProviders}</CardHeader>
+        <CardContent className={cn(styles.card())}>
+          <div className={cn(styles.inline())}>
+            <Button asChild variant="secondary"><Link href="/providers/truenas?from=marketplace">{copy.truenasConnectionSettings}</Link></Button>
           </div>
-        ))}
-      </Panel>
-      <Panel className={cn(styles.card())}>
-        <Heading as="h2" variant="card" inset={false}>{copy.telemetryProviders}</Heading>
-        <div className={cn(styles.inline())}>
-          <Button asChild variant="secondary"><Link href="/providers/truenas?from=marketplace">{copy.truenasConnectionSettings}</Link></Button>
-        </div>
-      </Panel>
+        </CardContent>
+      </Card>
     </div>
   );
 }

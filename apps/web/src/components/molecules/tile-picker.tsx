@@ -1,9 +1,8 @@
 import { Plus } from 'lucide-react';
 import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from 'react';
-import { Heading, cn, cva } from '@ultra-craft/ui';
+import { Card, CardContent, CardFooter, CardHeader, cn, cva } from '@ultra-craft/ui';
 
 const styles = {
-  panel: cva('min-w-0 overflow-hidden rounded-xl border border-border bg-surface'),
   grid: cva('grid min-w-0 justify-start gap-2 bg-background bg-[radial-gradient(var(--color-border)_1px,transparent_1px)] bg-size-[16px_16px] p-3 sm:p-4', {
     variants: {
       fluid: {
@@ -13,7 +12,7 @@ const styles = {
     },
     defaultVariants: { fluid: false },
   }),
-  footer: cva('grid gap-2 border-t border-border px-4 py-2 sm:px-5'),
+  footer: cva('grid gap-2'),
   item: cva('grid h-(--workspace-tile-size) min-w-0 grid-rows-[minmax(0,1fr)]', {
     variants: { wide: { true: 'col-span-2' } },
   }),
@@ -56,13 +55,15 @@ type AddTileRef = HTMLButtonElement;
 
 const TilePicker = forwardRef<TilePickerRef, TilePickerProps>((props, ref) => {
   const { headingAs, headingId, label, actions, navigationLabel, footer, fluid, className, children, ...rest } = props;
-  const grid = <ul role="list" className={cn(styles.grid({ fluid }))}>{children}</ul>;
+  const grid = <CardContent asChild inset={false} className={cn(styles.grid({ fluid }))}><ul role="list">{children}</ul></CardContent>;
 
-  return <section ref={ref} aria-labelledby={headingId} className={cn(styles.panel(), className)} {...rest}>
-    <Heading as={headingAs} id={headingId} variant="card" actions={actions}>{label}</Heading>
-    {navigationLabel ? <nav aria-label={navigationLabel}>{grid}</nav> : grid}
-    {footer && <div className={cn(styles.footer())}>{footer}</div>}
-  </section>;
+  return <Card asChild className={className}>
+    <section ref={ref} aria-labelledby={headingId} {...rest}>
+      <CardHeader as={headingAs} id={headingId} actions={actions}>{label}</CardHeader>
+      {navigationLabel ? <nav aria-label={navigationLabel}>{grid}</nav> : grid}
+      {footer && <CardFooter className={cn(styles.footer())}>{footer}</CardFooter>}
+    </section>
+  </Card>;
 });
 TilePicker.displayName = 'TilePicker';
 

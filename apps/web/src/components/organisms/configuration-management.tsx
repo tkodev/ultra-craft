@@ -18,7 +18,7 @@ import {
   DialogTitle,
   Field,
   Input,
-  Panel,
+  Card, CardContent, CardHeader,
   cn,
   cva,
 } from '@ultra-craft/ui';
@@ -26,7 +26,7 @@ import { configurationSettingsCopy as copy } from '@/constants/settings';
 
 const styles = {
   root: cva('min-w-0 scroll-mt-4'),
-  panel: cva('grid gap-3 p-4'),
+  cardContent: cva('grid gap-3'),
   summary: cva('text-sm text-muted-foreground'),
   name: cva('min-w-0 wrap-break-word'),
   actions: cva('flex flex-wrap items-center gap-2'),
@@ -188,48 +188,50 @@ const ConfigurationManagement = forwardRef<ConfigurationManagementRef, Configura
   // jsx
   return (
     <section ref={ref} id="workspace-configuration" aria-labelledby="workspace-configuration-title" className={cn(styles.root(), className)} {...rest}>
-      <Panel className={cn(styles.panel())}>
-        <Heading as="h2" variant="card" inset={false} ref={titleRef} id="workspace-configuration-title" tabIndex={-1}>{copy.title}</Heading>
-        <p role="status" className={cn(styles.status())}>{status}</p>
-        {configurationQuery.isPending && <p role="status" className={cn(styles.summary())}>{copy.loading}</p>}
-        {configurationQuery.error && <>
-          <p role="alert" className={cn(styles.error())}>{copy.failed} {message(configurationQuery.error)}</p>
-          <div className={cn(styles.actions())}>
-            <Button variant="secondary" onClick={() => { void configurationQuery.refetch(); }}>{copy.retry}</Button>
-          </div>
-        </>}
-        {!dialog && operationError && <p role="alert" className={cn(styles.error())}>{message(operationError)}</p>}
-        <section aria-labelledby="current-workspace-title" className={cn(styles.current())}>
-          <Heading as="h3" variant="section" id="current-workspace-title">{copy.currentWorkspace}</Heading>
-          {configuration?.configured && <p className={cn(styles.summary(), styles.name())}>{active?.label || copy.unnamedConfiguration}</p>}
-          <div className={cn(styles.actions())}>
-            <Button ref={renameTrigger} variant="secondary" disabled={busy || !active || !configuration?.configured} onClick={() => { if (active && configuration) openDialog({ kind: 'rename', record: active, revision: configuration.revision }); }}><Pencil aria-hidden="true" />{copy.rename}</Button>
-            <Button variant="secondary" disabled={busy} onClick={() => openDialog({ kind: 'import' })}><Upload aria-hidden="true" />{copy.import}</Button>
-            <Button variant="secondary" disabled={busy || !configuration?.configured} onClick={() => openDialog({ kind: 'export' })}><Download aria-hidden="true" />{copy.export}</Button>
-          </div>
-        </section>
-        {configuration && previous.length > 0 && (
-          <section aria-labelledby="configuration-history" className={cn(styles.history())}>
-            <Heading as="h3" variant="section" id="configuration-history">{copy.history}</Heading>
-            <ul className={cn(styles.list())}>
-              {previous.map((record) => (
-                <li key={record.id} className={cn(styles.row())}>
-                  <span className={cn(styles.identity())}>
-                    <Clock3 aria-hidden="true" className={cn(styles.icon())} />
-                    <span className={cn(styles.name())}>{record.label}</span>
-                  </span>
-                  <Button
-                    variant="ghost"
-                    disabled={busy}
-                    aria-label={copy.returnTo(record.label)}
-                    onClick={() => openDialog({ kind: 'history', record, revision: configuration.revision, workspaceRevision: configuration.workspaceRevision })}
-                  >{copy.historyAction}</Button>
-                </li>
-              ))}
-            </ul>
+      <Card>
+        <CardHeader as="h2" ref={titleRef} id="workspace-configuration-title" tabIndex={-1}>{copy.title}</CardHeader>
+        <CardContent className={cn(styles.cardContent())}>
+          <p role="status" className={cn(styles.status())}>{status}</p>
+          {configurationQuery.isPending && <p role="status" className={cn(styles.summary())}>{copy.loading}</p>}
+          {configurationQuery.error && <>
+            <p role="alert" className={cn(styles.error())}>{copy.failed} {message(configurationQuery.error)}</p>
+            <div className={cn(styles.actions())}>
+              <Button variant="secondary" onClick={() => { void configurationQuery.refetch(); }}>{copy.retry}</Button>
+            </div>
+          </>}
+          {!dialog && operationError && <p role="alert" className={cn(styles.error())}>{message(operationError)}</p>}
+          <section aria-labelledby="current-workspace-title" className={cn(styles.current())}>
+            <Heading as="h3" variant="section" topBorder={false} id="current-workspace-title">{copy.currentWorkspace}</Heading>
+            {configuration?.configured && <p className={cn(styles.summary(), styles.name())}>{active?.label || copy.unnamedConfiguration}</p>}
+            <div className={cn(styles.actions())}>
+              <Button ref={renameTrigger} variant="secondary" disabled={busy || !active || !configuration?.configured} onClick={() => { if (active && configuration) openDialog({ kind: 'rename', record: active, revision: configuration.revision }); }}><Pencil aria-hidden="true" />{copy.rename}</Button>
+              <Button variant="secondary" disabled={busy} onClick={() => openDialog({ kind: 'import' })}><Upload aria-hidden="true" />{copy.import}</Button>
+              <Button variant="secondary" disabled={busy || !configuration?.configured} onClick={() => openDialog({ kind: 'export' })}><Download aria-hidden="true" />{copy.export}</Button>
+            </div>
           </section>
-        )}
-      </Panel>
+          {configuration && previous.length > 0 && (
+            <section aria-labelledby="configuration-history" className={cn(styles.history())}>
+              <Heading as="h3" variant="section" topBorder={false} id="configuration-history">{copy.history}</Heading>
+              <ul className={cn(styles.list())}>
+                {previous.map((record) => (
+                  <li key={record.id} className={cn(styles.row())}>
+                    <span className={cn(styles.identity())}>
+                      <Clock3 aria-hidden="true" className={cn(styles.icon())} />
+                      <span className={cn(styles.name())}>{record.label}</span>
+                    </span>
+                    <Button
+                      variant="ghost"
+                      disabled={busy}
+                      aria-label={copy.returnTo(record.label)}
+                      onClick={() => openDialog({ kind: 'history', record, revision: configuration.revision, workspaceRevision: configuration.workspaceRevision })}
+                    >{copy.historyAction}</Button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </CardContent>
+      </Card>
 
       <Dialog open={dialog !== null} onOpenChange={(open) => { if (!open && !busy) closeDialog(); }}>
         {dialog && (

@@ -8,7 +8,7 @@ import { bridgeInvalidations, useBridgeMutation, useDevice } from '@ultra-craft/
 import {
   Heading,
   Badge, Button, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter,
-  DialogHeader, DialogTitle, DialogTrigger, Field, Input, Panel, Section, cn, cva, type SectionProps,
+  DialogHeader, DialogTitle, DialogTrigger, Field, Input, Card, CardContent, CardHeader, Section, cn, cva, type SectionProps,
   type SectionRef,
 } from '@ultra-craft/ui';
 import { deviceConnectionStates, devicesCopy as copy } from '@/constants/devices';
@@ -17,7 +17,7 @@ import { DevicePreview } from '@/components/molecules/device-preview';
 
 const styles = {
   root: cva('grid gap-5'),
-  panel: cva('grid gap-4 p-4'),
+  cardContent: cva('grid gap-4'),
   details: cva('grid min-w-0 gap-1'),
   identityText: cva('flex min-w-0 items-center gap-3'),
   icon: cva('size-5 shrink-0'),
@@ -103,80 +103,82 @@ const DevicesScreen = forwardRef<DevicesScreenRef, DevicesScreenProps>((props, r
   return (
     <Section ref={ref} className={className} innerClassName={cn(styles.root(), innerClassName)} aria-labelledby={headingId} {...rest}>
       <Heading as="h1" variant="page" id={headingId} description={copy.intro}>{copy.title}</Heading>
-      <Panel className={cn(styles.panel())}>
-        <Heading variant="card" inset={false} titleClassName={cn(styles.identityText())} badge={status && <Badge role="status" variant={observation?.variant ?? 'secondary'}>{observation?.label ?? copy.neverChecked}</Badge>}>
+      <Card>
+        <CardHeader titleClassName={cn(styles.identityText())} badge={status && <Badge role="status" variant={observation?.variant ?? 'secondary'}>{observation?.label ?? copy.neverChecked}</Badge>}>
           <Monitor aria-hidden="true" className={cn(styles.icon())} />{copy.connection}
-        </Heading>
-        {device.isPending && <p className={cn(styles.supporting())} role="status">{copy.loading}</p>}
-        {device.error && <div className={cn(styles.details())}>
-          <p className={cn(styles.error())} role="alert">{device.error.message}</p>
-          <div><Button variant="secondary" disabled={device.isFetching || busy} onClick={() => void device.refetch()}>{copy.retry}</Button></div>
-        </div>}
-        {status && <>
-          <dl className={cn(styles.summary())} aria-live="polite">
-            <div>
-              <dt className={cn(styles.label())}>{copy.pairing}</dt>
-              <dd className={cn(styles.value())}>{status.paired ? copy.pairingSaved : copy.noPairing}</dd>
+        </CardHeader>
+        <CardContent className={cn(styles.cardContent())}>
+          {device.isPending && <p className={cn(styles.supporting())} role="status">{copy.loading}</p>}
+          {device.error && <div className={cn(styles.details())}>
+            <p className={cn(styles.error())} role="alert">{device.error.message}</p>
+            <div><Button variant="secondary" disabled={device.isFetching || busy} onClick={() => void device.refetch()}>{copy.retry}</Button></div>
+          </div>}
+          {status && <>
+            <dl className={cn(styles.summary())} aria-live="polite">
+              <div>
+                <dt className={cn(styles.label())}>{copy.pairing}</dt>
+                <dd className={cn(styles.value())}>{status.paired ? copy.pairingSaved : copy.noPairing}</dd>
+              </div>
+              <div>
+                <dt className={cn(styles.label())}>{copy.address}</dt>
+                <dd className={cn(styles.value(), styles.address())}>{savedHost || copy.noAddress}</dd>
+              </div>
+              <div>
+                <dt className={cn(styles.label())}>{copy.checkedAt}</dt>
+                <dd className={cn(styles.value())}>{Number.isFinite(checkedAt) && status.checkedAt
+                  ? <time dateTime={status.checkedAt}>{checkedAtFormat.format(checkedAt)}</time>
+                  : copy.neverChecked}</dd>
+              </div>
+              {status.version && <div><dt className={cn(styles.label())}>{copy.version}</dt><dd className={cn(styles.value())}>{status.version}</dd></div>}
+            </dl>
+            <div className={cn(styles.actions())}>
+              <Button disabled={!canUseDevice} onClick={() => operation.mutate({ kind: 'check' })}>
+                <Radio aria-hidden="true" />
+                {pendingAction === 'check' ? copy.checking : copy.check}
+              </Button>
+              <Button variant="secondary" disabled={!canUseDevice} onClick={() => { operation.reset(); setPairTarget(savedHost); }}>
+                {status.paired ? copy.pairAgain : copy.pair}
+              </Button>
+              <Button variant="secondary" disabled={!canUseDevice} onClick={() => operation.mutate({ kind: 'discover' })}>
+                {pendingAction === 'discover' ? copy.discovering : copy.discover}
+              </Button>
+              <Dialog open={addressOpen} onOpenChange={openAddress}>
+                <DialogTrigger asChild>
+                  <Button variant="ghost" disabled={busy || device.isError}><Pencil aria-hidden="true" />{savedHost ? copy.editAddress : copy.addAddress}</Button>
+                </DialogTrigger>
+                <DialogContent>
+                  <DialogHeader>
+                    <DialogTitle>{savedHost ? copy.editAddress : copy.addAddress}</DialogTitle>
+                    <DialogDescription>{copy.addressHelp}</DialogDescription>
+                  </DialogHeader>
+                  <form className={cn(styles.addressForm())} onSubmit={saveAddress} noValidate>
+                    <Field label={copy.address} error={addressForm.formState.errors.host?.message}>
+                      {(control) => <Input
+                        {...control}
+                        autoComplete="off"
+                        autoCapitalize="none"
+                        spellCheck={false}
+                        maxLength={15}
+                        placeholder={copy.addressPlaceholder}
+                        disabled={busy || device.isError}
+                        {...addressForm.register('host', { validate: (host) => isIPv4(host.trim()) || copy.invalidAddress })}
+                      />}
+                    </Field>
+                    {operation.error && <p className={cn(styles.error())} role="alert">{operation.error.message}</p>}
+                    <DialogFooter>
+                      <DialogClose asChild><Button variant="secondary" disabled={busy}>{copy.cancel}</Button></DialogClose>
+                      <Button type="submit" disabled={!canSave}>{pendingAction === 'address' ? copy.savingAddress : copy.saveAddress}</Button>
+                    </DialogFooter>
+                  </form>
+                </DialogContent>
+              </Dialog>
             </div>
-            <div>
-              <dt className={cn(styles.label())}>{copy.address}</dt>
-              <dd className={cn(styles.value(), styles.address())}>{savedHost || copy.noAddress}</dd>
-            </div>
-            <div>
-              <dt className={cn(styles.label())}>{copy.checkedAt}</dt>
-              <dd className={cn(styles.value())}>{Number.isFinite(checkedAt) && status.checkedAt
-                ? <time dateTime={status.checkedAt}>{checkedAtFormat.format(checkedAt)}</time>
-                : copy.neverChecked}</dd>
-            </div>
-            {status.version && <div><dt className={cn(styles.label())}>{copy.version}</dt><dd className={cn(styles.value())}>{status.version}</dd></div>}
-          </dl>
-          <div className={cn(styles.actions())}>
-            <Button disabled={!canUseDevice} onClick={() => operation.mutate({ kind: 'check' })}>
-              <Radio aria-hidden="true" />
-              {pendingAction === 'check' ? copy.checking : copy.check}
-            </Button>
-            <Button variant="secondary" disabled={!canUseDevice} onClick={() => { operation.reset(); setPairTarget(savedHost); }}>
-              {status.paired ? copy.pairAgain : copy.pair}
-            </Button>
-            <Button variant="secondary" disabled={!canUseDevice} onClick={() => operation.mutate({ kind: 'discover' })}>
-              {pendingAction === 'discover' ? copy.discovering : copy.discover}
-            </Button>
-            <Dialog open={addressOpen} onOpenChange={openAddress}>
-              <DialogTrigger asChild>
-                <Button variant="ghost" disabled={busy || device.isError}><Pencil aria-hidden="true" />{savedHost ? copy.editAddress : copy.addAddress}</Button>
-              </DialogTrigger>
-              <DialogContent>
-                <DialogHeader>
-                  <DialogTitle>{savedHost ? copy.editAddress : copy.addAddress}</DialogTitle>
-                  <DialogDescription>{copy.addressHelp}</DialogDescription>
-                </DialogHeader>
-                <form className={cn(styles.addressForm())} onSubmit={saveAddress} noValidate>
-                  <Field label={copy.address} error={addressForm.formState.errors.host?.message}>
-                    {(control) => <Input
-                      {...control}
-                      autoComplete="off"
-                      autoCapitalize="none"
-                      spellCheck={false}
-                      maxLength={15}
-                      placeholder={copy.addressPlaceholder}
-                      disabled={busy || device.isError}
-                      {...addressForm.register('host', { validate: (host) => isIPv4(host.trim()) || copy.invalidAddress })}
-                    />}
-                  </Field>
-                  {operation.error && <p className={cn(styles.error())} role="alert">{operation.error.message}</p>}
-                  <DialogFooter>
-                    <DialogClose asChild><Button variant="secondary" disabled={busy}>{copy.cancel}</Button></DialogClose>
-                    <Button type="submit" disabled={!canSave}>{pendingAction === 'address' ? copy.savingAddress : copy.saveAddress}</Button>
-                  </DialogFooter>
-                </form>
-              </DialogContent>
-            </Dialog>
-          </div>
-          {operation.isSuccess && operation.variables?.kind === 'address' && <p className={cn(styles.supporting())} role="status">{copy.addressSaved}</p>}
-          {discovered && <p className={cn(styles.message())} role="status">{copy.discovered} · {discovered.name} · {discovered.host}</p>}
-          {operation.error && !pairTarget && !addressOpen && <p className={cn(styles.error())} role="alert">{operation.error.message}</p>}
-        </>}
-      </Panel>
+            {operation.isSuccess && operation.variables?.kind === 'address' && <p className={cn(styles.supporting())} role="status">{copy.addressSaved}</p>}
+            {discovered && <p className={cn(styles.message())} role="status">{copy.discovered} · {discovered.name} · {discovered.host}</p>}
+            {operation.error && !pairTarget && !addressOpen && <p className={cn(styles.error())} role="alert">{operation.error.message}</p>}
+          </>}
+        </CardContent>
+      </Card>
       <Dialog open={pairTarget !== null} onOpenChange={(open) => { if (!open && pendingAction !== 'pair') setPairTarget(null); }}>
         <DialogContent>
           <DialogHeader>

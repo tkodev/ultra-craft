@@ -4,16 +4,15 @@ import { useEffect, useState, type ReactNode } from 'react';
 import Image from 'next/image';
 import { Camera } from 'lucide-react';
 import { useMutation } from '@tanstack/react-query';
-import { Heading, Button, cn, cva } from '@ultra-craft/ui';
+import { Button, Card, CardContent, CardHeader, cn, cva } from '@ultra-craft/ui';
 import { editorCopy as copy } from '@/constants/editor';
 
 const styles = {
-  root: cva('overflow-hidden rounded-lg border border-border bg-surface'),
   heading: cva('flex items-center gap-2'),
   icon: cva('size-4 text-muted-foreground'),
   image: cva('h-auto w-full bg-background'),
   note: cva('text-xs leading-relaxed text-muted-foreground'),
-  error: cva('px-4 py-3 text-sm text-destructive'),
+  error: cva('text-sm text-destructive'),
   timestamp: cva('p-3 text-xs text-muted-foreground sm:px-4'),
   saved: cva('max-h-full max-w-full object-contain'),
 };
@@ -50,20 +49,22 @@ export function DevicePreview() {
 
   // jsx
   return (
-    <section aria-label={copy.screenTitle} className={cn(styles.root())}>
-      <Heading variant="card" bottomBorder={Boolean(url || capture.error)} titleClassName={cn(styles.heading())} description={copy.captureNote} actions={
-        <Button variant="secondary" disabled={capture.isPending} onClick={() => capture.mutate()}>
-          {capture.isPending ? copy.capturing : copy.capture}
-        </Button>
-      }><Camera aria-hidden="true" className={cn(styles.icon())} />{copy.screenTitle}</Heading>
-      {capture.error && <p role="alert" className={cn(styles.error())}>{capture.error.message}</p>}
-      {url && (
-        <figure>
-          <Image unoptimized src={url} width={1424} height={280} alt={copy.captureImage} className={cn(styles.image())} />
-          {timestamp && <figcaption className={cn(styles.timestamp())}>{copy.captured} {timestamp}</figcaption>}
-        </figure>
-      )}
-    </section>
+    <Card asChild>
+      <section aria-label={copy.screenTitle}>
+        <CardHeader divider={Boolean(url || capture.error)} titleClassName={cn(styles.heading())} description={copy.captureNote} actions={
+          <Button variant="secondary" disabled={capture.isPending} onClick={() => capture.mutate()}>
+            {capture.isPending ? copy.capturing : copy.capture}
+          </Button>
+        }><Camera aria-hidden="true" className={cn(styles.icon())} />{copy.screenTitle}</CardHeader>
+        {capture.error && <CardContent asChild><p role="alert" className={cn(styles.error())}>{capture.error.message}</p></CardContent>}
+        {url && <CardContent asChild inset={false}>
+          <figure>
+            <Image unoptimized src={url} width={1424} height={280} alt={copy.captureImage} className={cn(styles.image())} />
+            {timestamp && <figcaption className={cn(styles.timestamp())}>{copy.captured} {timestamp}</figcaption>}
+          </figure>
+        </CardContent>}
+      </section>
+    </Card>
   );
 }
 

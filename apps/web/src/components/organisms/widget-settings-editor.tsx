@@ -6,7 +6,7 @@ import { ArrowLeft, ArrowRight, Trash2, X } from 'lucide-react';
 import { bridgeApi, type ConfiguredWorkspace, type Widget } from '@ultra-craft/api';
 import { useBridgeMutation, bridgeInvalidations } from '@ultra-craft/query';
 import {
-  Button, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
+  Button, CardContent, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
   Field, Input, Tabs, TabsContent, TabsList, TabsTrigger, cn, cva,
 } from '@ultra-craft/ui';
 import { ResponsiveInspector } from '@/components/molecules/responsive-inspector';
@@ -20,7 +20,7 @@ import { configurationCopy as configCopy, editorCopy as copy } from '@/constants
 import { record, records, text, numeric } from '@/utils/records';
 
 const styles = {
-  form: cva('min-w-0 space-y-4 p-4'),
+  form: cva('space-y-4'),
   section: cva('min-w-0 space-y-4'),
   note: cva('text-sm leading-relaxed text-muted-foreground'),
   error: cva('text-sm text-destructive'),
@@ -173,7 +173,7 @@ export function WidgetSettingsEditor({ view, widget, profileId, disabled, canMov
       {onDismiss && <DialogClose asChild><Button variant="ghost" size="icon" aria-label={configCopy.closeInspector}><X aria-hidden="true" /></Button></DialogClose>}
     </>}
   >
-    <form onSubmit={submit} className={cn(styles.form())}>
+    <CardContent asChild className={cn(styles.form())}><form onSubmit={submit}>
       {editableAppearance || showsAction ? <Tabs defaultValue="content" className={cn(styles.tabs())}>
         <TabsList>
           <TabsTrigger value="content">{appCopy.content}</TabsTrigger>
@@ -225,7 +225,7 @@ export function WidgetSettingsEditor({ view, widget, profileId, disabled, canMov
       {update.error && <p role="alert" className={cn(styles.error())}>{update.error.message}</p>}
       {refresh.error && <p role="alert" className={cn(styles.error())}>{refresh.error.message}</p>}
       {update.isSuccess && !isDirty && <p role="status" className={cn(styles.note())}>{copy.saved}</p>}
-    </form>
+    </form></CardContent>
     {removing && <Dialog open onOpenChange={(open) => { if (!open && !remove.isPending) setRemoving(false); }}>
       <DialogContent onCloseAutoFocus={(event) => { event.preventDefault(); if (!remove.isSuccess) trash.current?.focus(); }}>
         <DialogHeader>

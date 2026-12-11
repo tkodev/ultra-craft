@@ -55,6 +55,11 @@ test('downloads binary configuration and requires a reviewed import before local
   await expect(page.getByText('Configuration selected locally.')).toBeVisible();
   expect(writes).toEqual([{ token: 'fixture-import-token', name: 'Roundtrip', revision: 'selection-v1', workspaceRevision: initialRevision, confirm: true }]);
 
+  const headers = page.getByRole('region', { name: 'Workspace configuration' }).locator('header');
+  await expect(headers).toHaveCount(3);
+  await expect(headers.first()).toHaveCSS('border-bottom-width', '1px');
+  for (const header of await headers.all()) await expect(header).toHaveCSS('border-top-width', '0px');
+
   await page.getByRole('button', { name: 'Open Sample configuration' }).click();
   await expect(dialog.getByRole('heading', { name: 'Open Sample configuration' })).toBeVisible();
   expect(writes).toHaveLength(1);

@@ -5,13 +5,13 @@ import { ChevronDown, CloudSun, MonitorPause, Power, RefreshCw } from 'lucide-re
 import { useQuery } from '@tanstack/react-query';
 import { bridgeApi, type ConfiguredWorkspace, type Settings, type SettingsAction } from '@ultra-craft/api';
 import { bridgeInvalidations, bridgeQueries, useBridgeMutation } from '@ultra-craft/query';
-import { Heading, Badge, Button, Panel, Slider, Switch, cn, cva } from '@ultra-craft/ui';
+import { Heading, Badge, Button, Card, CardContent, CardHeader, Slider, Switch, cn, cva } from '@ultra-craft/ui';
 import { CheckField, ChoiceField, ConfirmOperation, TextField, readObject, readOptions, readText } from './secondary-controls';
 import { hardwareSettingsCopy as copy } from '@/constants/hardware-settings';
 
 const styles = {
   root: cva('grid scroll-mt-20 gap-3'),
-  panel: cva('grid gap-3 p-4'),
+  cardContent: cva('grid gap-3'),
   heading: cva('flex flex-wrap items-center justify-between gap-3'),
   subtitle: cva('font-medium'),
   identity: cva('flex min-w-0 items-center gap-2'),
@@ -106,47 +106,53 @@ function HardwareControls({ settings, disabled, reread }: {
       {settings.inventory.error && <p className={cn(styles.help())}>{settings.inventory.error}</p>}
       {modules.map((module) => {
         const sensitivity = settings.sensitivities.find((item) => item.moduleId === module.id);
-        return <Panel key={module.id} className={cn(styles.panel())}>
-          <Heading as="h3" variant="card" size="subsection" inset={false}
+        return <Card key={module.id}>
+          <CardHeader as="h3" size="subsection"
             actions={<Badge variant={module.online === true ? 'success' : 'secondary'}>{module.online === true ? copy.online : module.online === false ? copy.offline : copy.connectionUnknown}</Badge>}
-          >{module.name}</Heading>
-          {sensitivity?.available && typeof sensitivity.value === 'number' && typeof sensitivity.revision === 'string'
-            ? <SensitivityControl key={sensitivity.revision} current={sensitivity.value} moduleName={module.name} disabled={busy || module.online !== true} onApply={(value) => run('sensitivity', { moduleId: module.id, value, expectedRevision: String(sensitivity.revision), confirm: true })} />
-            : <p className={cn(styles.help())}>{readText(sensitivity?.reason, copy.tapSensitivityIsUnavailableFor)}</p>}
-        </Panel>;
+          >{module.name}</CardHeader>
+          <CardContent className={cn(styles.cardContent())}>
+            {sensitivity?.available && typeof sensitivity.value === 'number' && typeof sensitivity.revision === 'string'
+              ? <SensitivityControl key={sensitivity.revision} current={sensitivity.value} moduleName={module.name} disabled={busy || module.online !== true} onApply={(value) => run('sensitivity', { moduleId: module.id, value, expectedRevision: String(sensitivity.revision), confirm: true })} />
+              : <p className={cn(styles.help())}>{readText(sensitivity?.reason, copy.tapSensitivityIsUnavailableFor)}</p>}
+          </CardContent>
+        </Card>;
       })}
       {backups.length > 0 && (
-        <Panel className={cn(styles.panel())}>
-          <Heading as="h3" variant="card" size="subsection" inset={false}>{copy.sensitivityRecovery}</Heading>
-          {backups.map((backup) => {
-            const id = readText(backup.backupId);
-            return (
-              <div key={id} className={cn(styles.row())}>
-                <p className={cn(styles.help())}>
-                  {modules.find((module) => module.id === backup.moduleId)?.name ?? copy.senseCube} · {String(backup.before)} → {String(backup.value)} · {readText(backup.state)}
-                </p>
-                <div className={cn(styles.actions())}>
-                  <ConfirmOperation label={copy.restorePreviousSensitivity} explanation={copy.thePreviousValueIsWritten} disabled={busy || !id || ['restored', 'rolled-back'].includes(readText(backup.state))} onConfirm={() => run('restore-sensitivity', { backupId: id, confirm: true })} />
+        <Card>
+          <CardHeader as="h3" size="subsection">{copy.sensitivityRecovery}</CardHeader>
+          <CardContent className={cn(styles.cardContent())}>
+            {backups.map((backup) => {
+              const id = readText(backup.backupId);
+              return (
+                <div key={id} className={cn(styles.row())}>
+                  <p className={cn(styles.help())}>
+                    {modules.find((module) => module.id === backup.moduleId)?.name ?? copy.senseCube} · {String(backup.before)} → {String(backup.value)} · {readText(backup.state)}
+                  </p>
+                  <div className={cn(styles.actions())}>
+                    <ConfirmOperation label={copy.restorePreviousSensitivity} explanation={copy.thePreviousValueIsWritten} disabled={busy || !id || ['restored', 'rolled-back'].includes(readText(backup.state))} onConfirm={() => run('restore-sensitivity', { backupId: id, confirm: true })} />
+                  </div>
                 </div>
-              </div>
-            );
-          })}
-        </Panel>
+              );
+            })}
+          </CardContent>
+        </Card>
       )}
-          <Panel className={cn(styles.panel())}>
-            <Heading as="h3" variant="card" size="subsection" inset={false} titleClassName={cn(styles.identity())}><Power className={cn(styles.identityIcon())} aria-hidden="true" />{copy.corebarMaintenance}</Heading>
-            {settings.maintenance.lastResult && <p className={cn(styles.help())}>{settings.maintenance.lastResult}</p>}
-            <p className={cn(styles.help())}>{copy.finishPendingProfileAndAutomation}</p>
-            {hardwareRecovery && <p className={cn(styles.help())}>{copy.resolveHardwareRecovery}</p>}
-            <div className={cn(styles.actions())}>
-              <ConfirmOperation
-                label={copy.restartCorebar}
-                explanation={copy.corebarAndItsAppsWill}
-                disabled={busy || hardwareRecovery || restartReview === settings.maintenance || !settings.maintenance.canRestart || !workspace || workspace.phase !== 'ready' || workspace.dirty || workspace.sourceChanged || workspace.automation.phase !== 'ready' || workspace.automation.dirty}
-                onConfirm={() => run('restart', { revision: workspace?.revision ?? '', confirm: true })}
-              />
-            </div>
-          </Panel>
+          <Card>
+            <CardHeader as="h3" size="subsection" titleClassName={cn(styles.identity())}><Power className={cn(styles.identityIcon())} aria-hidden="true" />{copy.corebarMaintenance}</CardHeader>
+            <CardContent className={cn(styles.cardContent())}>
+              {settings.maintenance.lastResult && <p className={cn(styles.help())}>{settings.maintenance.lastResult}</p>}
+              <p className={cn(styles.help())}>{copy.finishPendingProfileAndAutomation}</p>
+              {hardwareRecovery && <p className={cn(styles.help())}>{copy.resolveHardwareRecovery}</p>}
+              <div className={cn(styles.actions())}>
+                <ConfirmOperation
+                  label={copy.restartCorebar}
+                  explanation={copy.corebarAndItsAppsWill}
+                  disabled={busy || hardwareRecovery || restartReview === settings.maintenance || !settings.maintenance.canRestart || !workspace || workspace.phase !== 'ready' || workspace.dirty || workspace.sourceChanged || workspace.automation.phase !== 'ready' || workspace.automation.dirty}
+                  onConfirm={() => run('restart', { revision: workspace?.revision ?? '', confirm: true })}
+                />
+              </div>
+            </CardContent>
+          </Card>
           {workspace && <WeatherControl key={workspace.revision} workspace={workspace} disabled={disabled} onSaved={async () => {
             setResult(copy.weatherSaved);
             await reread();
@@ -196,30 +202,32 @@ function ScreensaverControl({ screensaver, busy, run }: {
   const ready = screensaver.phase === 'ready';
 
   return (
-    <Panel className={cn(styles.panel())}>
-      <Heading as="h3" variant="card" size="subsection" inset={false} titleClassName={cn(styles.identity())}
+    <Card>
+      <CardHeader as="h3" size="subsection" titleClassName={cn(styles.identity())}
         actions={screensaver.available && <Badge variant={saved.featureEnabled === true ? 'success' : 'secondary'}>{saved.featureEnabled === true ? copy.enabled : copy.disabled}</Badge>}
-      ><MonitorPause className={cn(styles.identityIcon())} aria-hidden="true" />{copy.screensaver}</Heading>
-      {screensaver.available ? (
-        <>
-          {screensaver.mediaConfigured === false && <p className={cn(styles.help())}>{copy.chooseAScreensaverOnCorebar}</p>}
-          <div className={cn(styles.fields())}>
-            <div className={cn(styles.switchRow())}>
-              <label htmlFor={id}>{copy.enableScreensaver}</label>
-              <Switch id={id} checked={enabled} disabled={busy || !ready} onCheckedChange={setEnabled} />
+      ><MonitorPause className={cn(styles.identityIcon())} aria-hidden="true" />{copy.screensaver}</CardHeader>
+      <CardContent className={cn(styles.cardContent())}>
+        {screensaver.available ? (
+          <>
+            {screensaver.mediaConfigured === false && <p className={cn(styles.help())}>{copy.chooseAScreensaverOnCorebar}</p>}
+            <div className={cn(styles.fields())}>
+              <div className={cn(styles.switchRow())}>
+                <label htmlFor={id}>{copy.enableScreensaver}</label>
+                <Switch id={id} checked={enabled} disabled={busy || !ready} onCheckedChange={setEnabled} />
+              </div>
+              <ChoiceField label={copy.idleDelay} options={options} value={delay} disabled={busy || !ready} onChange={(event) => setDelay(event.target.value)} />
             </div>
-            <ChoiceField label={copy.idleDelay} options={options} value={delay} disabled={busy || !ready} onChange={(event) => setDelay(event.target.value)} />
-          </div>
-          <p className={cn(styles.help())}>{copy.switchProfilesOnCorebarAfter}</p>
-          <div className={cn(styles.actions())}>
-            <ConfirmOperation label={copy.applyScreensaverSettings} explanation={copy.writeTheSelectedScreensaverSettings} disabled={busy || !ready || !revision || !options.some((option) => option.value === delay)} onConfirm={() => run('screensaver', { revision, featureEnabled: enabled, lockTime: delay, confirm: true })} />
-            {screensaver.recoveryAvailable === true && <ConfirmOperation label={copy.restorePreviousScreensaverSettings} explanation={copy.writeTheRetainedScreensaverSettings} disabled={busy || !revision} onConfirm={() => run('restore-screensaver', { revision, confirm: true })} />}
-          </div>
-        </>
-      ) : <p className={cn(styles.help())}>{readText(screensaver.reason, copy.aRecoverableScreensaverBaselineIs)}</p>}
-      {screensaver.phase && !ready ? <p role="alert" className={cn(styles.error())}>{copy.resolveThePendingScreensaverRecovery}</p> : null}
-      <p className={cn(styles.help())}>{readText(screensaver.lastResult)}</p>
-    </Panel>
+            <p className={cn(styles.help())}>{copy.switchProfilesOnCorebarAfter}</p>
+            <div className={cn(styles.actions())}>
+              <ConfirmOperation label={copy.applyScreensaverSettings} explanation={copy.writeTheSelectedScreensaverSettings} disabled={busy || !ready || !revision || !options.some((option) => option.value === delay)} onConfirm={() => run('screensaver', { revision, featureEnabled: enabled, lockTime: delay, confirm: true })} />
+              {screensaver.recoveryAvailable === true && <ConfirmOperation label={copy.restorePreviousScreensaverSettings} explanation={copy.writeTheRetainedScreensaverSettings} disabled={busy || !revision} onConfirm={() => run('restore-screensaver', { revision, confirm: true })} />}
+            </div>
+          </>
+        ) : <p className={cn(styles.help())}>{readText(screensaver.reason, copy.aRecoverableScreensaverBaselineIs)}</p>}
+        {screensaver.phase && !ready ? <p role="alert" className={cn(styles.error())}>{copy.resolveThePendingScreensaverRecovery}</p> : null}
+        <p className={cn(styles.help())}>{readText(screensaver.lastResult)}</p>
+      </CardContent>
+    </Card>
   );
 }
 
@@ -250,28 +258,30 @@ function WeatherControl({ workspace, disabled, onSaved }: { workspace: Configure
   // jsx
   if (!weather.available && !weather.reason) return null;
   return (
-    <Panel className={cn(styles.panel())}>
-      <details className={cn(styles.disclosure())}>
-        <summary className={cn(styles.disclosureTrigger())}>
-          <span className={cn(styles.identity(), styles.subtitle())}><CloudSun className={cn(styles.identityIcon())} aria-hidden="true" />{copy.weather}</span>
-          <span className={cn(styles.disclosureHeader())}>
-            {weather.available && <Badge variant={weather.configured ? 'success' : 'secondary'}>{weather.configured ? copy.keySaved : copy.keyRequired}</Badge>}
-            <ChevronDown className={cn(styles.disclosureChevron())} aria-hidden="true" />
-          </span>
-        </summary>
-        <div className={cn(styles.disclosureBody())}>
-          {weather.reason && <p className={cn(styles.help())}>{weather.reason}</p>}
-          {weather.available && <>
-            <div className={cn(styles.fields())}>
-              <TextField label={copy.weatherKey} description={weather.configured ? copy.retainKey : undefined} maxLength={512} type="password" autoComplete="new-password" value={key} disabled={locked || clearKey} onChange={(event) => setKey(event.target.value)} />
-              <ChoiceField label={copy.temperatureUnit} options={units} value={String(fahrenheit)} disabled={locked} onChange={(event) => setFahrenheit(event.target.value === 'true')} />
-            </div>
-            {weather.configured && <CheckField label={copy.clearWeatherKey} checked={clearKey} disabled={locked} onCheckedChange={(checked) => { setClearKey(checked === true); setKey(''); }} />}
-            <div className={cn(styles.actions())}><ConfirmOperation label={copy.saveWeather} explanation={copy.weatherScope} disabled={locked} onConfirm={save} /></div>
-          </>}
-        </div>
-      </details>
-    </Panel>
+    <Card>
+      <CardContent className={cn(styles.cardContent())}>
+        <details className={cn(styles.disclosure())}>
+          <summary className={cn(styles.disclosureTrigger())}>
+            <span className={cn(styles.identity(), styles.subtitle())}><CloudSun className={cn(styles.identityIcon())} aria-hidden="true" />{copy.weather}</span>
+            <span className={cn(styles.disclosureHeader())}>
+              {weather.available && <Badge variant={weather.configured ? 'success' : 'secondary'}>{weather.configured ? copy.keySaved : copy.keyRequired}</Badge>}
+              <ChevronDown className={cn(styles.disclosureChevron())} aria-hidden="true" />
+            </span>
+          </summary>
+          <div className={cn(styles.disclosureBody())}>
+            {weather.reason && <p className={cn(styles.help())}>{weather.reason}</p>}
+            {weather.available && <>
+              <div className={cn(styles.fields())}>
+                <TextField label={copy.weatherKey} description={weather.configured ? copy.retainKey : undefined} maxLength={512} type="password" autoComplete="new-password" value={key} disabled={locked || clearKey} onChange={(event) => setKey(event.target.value)} />
+                <ChoiceField label={copy.temperatureUnit} options={units} value={String(fahrenheit)} disabled={locked} onChange={(event) => setFahrenheit(event.target.value === 'true')} />
+              </div>
+              {weather.configured && <CheckField label={copy.clearWeatherKey} checked={clearKey} disabled={locked} onCheckedChange={(checked) => { setClearKey(checked === true); setKey(''); }} />}
+              <div className={cn(styles.actions())}><ConfirmOperation label={copy.saveWeather} explanation={copy.weatherScope} disabled={locked} onConfirm={save} /></div>
+            </>}
+          </div>
+        </details>
+      </CardContent>
+    </Card>
   );
 }
 

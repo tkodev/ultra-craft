@@ -329,6 +329,15 @@ test('saves profile presentation to the draft without switching the device', asy
   expect(corebarOptions!.height).toBeCloseTo(modules!.height);
   const widgetOptions = page.getByRole('complementary', { name: 'Studio clock' });
   await expect(widgetOptions).toBeVisible();
+  const optionsHeader = await card.locator('header').boundingBox();
+  expect(optionsHeader?.height).toBe(70);
+  for (const name of ['Profiles', 'Modules', 'Customize']) {
+    const heading = page.getByRole('heading', { name, exact: true, level: name === 'Profiles' ? 3 : 2 });
+    const header = heading.locator('xpath=ancestor::header[1]');
+    const [bounds, title] = await Promise.all([header.boundingBox(), heading.boundingBox()]);
+    expect(bounds!.height).toBeCloseTo(optionsHeader!.height);
+    expect(title!.y + title!.height / 2).toBeCloseTo(bounds!.y + (bounds!.height - 1) / 2);
+  }
   const headerFontSize = await page.getByRole('heading', { name: 'Modules', exact: true }).evaluate((heading) => getComputedStyle(heading).fontSize);
   await expect(card.getByRole('heading')).toHaveCSS('font-size', headerFontSize);
   await expect(widgetOptions.getByRole('heading')).toHaveCSS('font-size', headerFontSize);

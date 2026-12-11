@@ -6,7 +6,7 @@ import { Activity, ArrowUpRight, Check, ChevronDown, HardDrive, Laptop, Monitor,
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { bridgeApi, type StoreStatus } from '@ultra-craft/api';
 import { bridgeInvalidations, bridgeQueries, useBridgeMutation, useWorkspace } from '@ultra-craft/query';
-import { Heading, Badge, Button, Panel, Section, Switch, cn, cva } from '@ultra-craft/ui';
+import { Heading, Badge, Button, Card, CardContent, CardHeader, Section, Switch, cn, cva } from '@ultra-craft/ui';
 import { readRuntime } from '@/providers/access-gate';
 import { ConfigurationManagement } from './configuration-management';
 import { ConfirmOperation, readObject, readText } from './secondary-controls';
@@ -14,7 +14,7 @@ import { settingsCopy as copy } from '@/constants/settings';
 
 const styles = {
   root: cva('grid gap-5'),
-  panel: cva('grid content-start gap-3 p-4'),
+  cardContent: cva('grid content-start gap-3'),
   help: cva('text-sm text-muted-foreground'),
   error: cva('text-sm text-destructive'),
   grid: cva('grid gap-3 md:grid-cols-2'),
@@ -97,16 +97,18 @@ const SettingsScreen = forwardRef<SettingsScreenRef, SettingsScreenProps>((props
           {providers.map(({ id, label, icon: Icon }) => {
             const provider = connection.data?.[id];
             return (
-              <Panel key={id} className={cn(styles.panel())}>
-                <Heading as="h3" variant="card" inset={false} size="item" titleClassName={cn(styles.identity())}
+              <Card key={id}>
+                <CardHeader as="h3" size="item" titleClassName={cn(styles.identity())}
                   actions={provider && <Badge variant={provider.hasCredential ? 'success' : 'secondary'}>{provider.hasCredential ? copy.credentialSaved : copy.credentialsUnavailable}</Badge>}
                 >
                   <span className={cn(styles.identityIcon())}><Icon className={cn(styles.icon())} aria-hidden="true" /></span>{label}
-                </Heading>
-                <div className={cn(styles.actions())}>
-                  <Button variant="secondary" asChild><Link href={`/providers/${id}`} aria-label={copy.settingsForProvider(label)}>{copy.connectionSettings}<ArrowUpRight aria-hidden="true" /></Link></Button>
-                </div>
-              </Panel>
+                </CardHeader>
+                <CardContent className={cn(styles.cardContent())}>
+                  <div className={cn(styles.actions())}>
+                    <Button variant="secondary" asChild><Link href={`/providers/${id}`} aria-label={copy.settingsForProvider(label)}>{copy.connectionSettings}<ArrowUpRight aria-hidden="true" /></Link></Button>
+                  </div>
+                </CardContent>
+              </Card>
             );
           })}
         </div>
@@ -147,38 +149,40 @@ function AppearanceSettings() {
   });
 
   return (
-    <Panel className={cn(styles.panel())}>
-      <Heading as="h2" variant="card" inset={false}>{copy.appearance}</Heading>
-      <form className={cn(styles.form())} onSubmit={(event) => { event.preventDefault(); if (draft && draft !== theme) mutation.mutate(draft); }}>
-        <div className={cn(styles.themeGroup())} role="group" aria-label={copy.theme}>
-          {themes.map(({ value, label, icon: Icon }) => {
-            const selected = (draft ?? theme) === value;
-            return (
-              <Button key={value} variant="ghost" className={cn(styles.themeOption({ selected }))} type="button" aria-pressed={selected} disabled={preferences.isPending || mutation.isPending} onClick={() => { setSaved(false); setDraft(value); }}>
-                <span className={cn(styles.themeSample())} aria-hidden="true">
-                  {(value === 'system' ? ['dark', 'light'] as const : [value]).map((scheme) => (
-                    <span key={scheme} className={cn(styles.themeIllustration({ scheme }))}>
-                      <span className={cn(styles.themeSidebar())} />
-                      <span className={cn(styles.themeLayout())}>
-                        <span className={cn(styles.themeLine())} />
-                        <span className={cn(styles.themeTiles())}><span className={cn(styles.themeTile())} /><span className={cn(styles.themeTile())} /></span>
+    <Card>
+      <CardHeader as="h2">{copy.appearance}</CardHeader>
+      <CardContent className={cn(styles.cardContent())}>
+        <form className={cn(styles.form())} onSubmit={(event) => { event.preventDefault(); if (draft && draft !== theme) mutation.mutate(draft); }}>
+          <div className={cn(styles.themeGroup())} role="group" aria-label={copy.theme}>
+            {themes.map(({ value, label, icon: Icon }) => {
+              const selected = (draft ?? theme) === value;
+              return (
+                <Button key={value} variant="ghost" className={cn(styles.themeOption({ selected }))} type="button" aria-pressed={selected} disabled={preferences.isPending || mutation.isPending} onClick={() => { setSaved(false); setDraft(value); }}>
+                  <span className={cn(styles.themeSample())} aria-hidden="true">
+                    {(value === 'system' ? ['dark', 'light'] as const : [value]).map((scheme) => (
+                      <span key={scheme} className={cn(styles.themeIllustration({ scheme }))}>
+                        <span className={cn(styles.themeSidebar())} />
+                        <span className={cn(styles.themeLayout())}>
+                          <span className={cn(styles.themeLine())} />
+                          <span className={cn(styles.themeTiles())}><span className={cn(styles.themeTile())} /><span className={cn(styles.themeTile())} /></span>
+                        </span>
                       </span>
-                    </span>
-                  ))}
-                </span>
-                <span className={cn(styles.themeLabel())}>
-                  <Icon className={cn(styles.themeIcon())} aria-hidden="true" />{label}{selected && <Check className={cn(styles.themeCheck())} aria-hidden="true" />}
-                </span>
-              </Button>
-            );
-          })}
-        </div>
-        {preferences.error && <p role="alert" className={cn(styles.error())}>{preferences.error.message}</p>}
-        {mutation.error && <p role="alert" className={cn(styles.error())}>{mutation.error.message}</p>}
-        {saved && <p role="status" className={cn(styles.help())}>{copy.themeSaved}</p>}
-        <div className={cn(styles.actions())}><Button type="submit" disabled={preferences.isPending || mutation.isPending || !draft || draft === theme}>{copy.savePreferences}</Button></div>
-      </form>
-    </Panel>
+                    ))}
+                  </span>
+                  <span className={cn(styles.themeLabel())}>
+                    <Icon className={cn(styles.themeIcon())} aria-hidden="true" />{label}{selected && <Check className={cn(styles.themeCheck())} aria-hidden="true" />}
+                  </span>
+                </Button>
+              );
+            })}
+          </div>
+          {preferences.error && <p role="alert" className={cn(styles.error())}>{preferences.error.message}</p>}
+          {mutation.error && <p role="alert" className={cn(styles.error())}>{mutation.error.message}</p>}
+          {saved && <p role="status" className={cn(styles.help())}>{copy.themeSaved}</p>}
+          <div className={cn(styles.actions())}><Button type="submit" disabled={preferences.isPending || mutation.isPending || !draft || draft === theme}>{copy.savePreferences}</Button></div>
+        </form>
+      </CardContent>
+    </Card>
   );
 }
 
@@ -195,40 +199,42 @@ function RuntimeActions({ status, configured, macAvailable }: { status: StoreSta
   const disabled = !macAvailable || runtime.enabled || mutation.isPending;
 
   return (
-    <Panel className={cn(styles.panel())}>
-      <Heading variant="card" inset={false} titleClassName={cn(styles.identity())}
+    <Card>
+      <CardHeader titleClassName={cn(styles.identity())}
         actions={<Badge variant={runtime.enabled ? 'success' : 'secondary'}>{runtime.enabled ? copy.enabled : copy.stopped}</Badge>}
-      ><Laptop className={cn(styles.icon())} aria-hidden="true" />{copy.macActions}</Heading>
-      <p className={cn(styles.help())}>{macAvailable ? copy.allowAppliedCorebarActionsTo : copy.macCompanionControlsAreAvailable}</p>
-      <details className={cn(styles.permissions())}>
-        <summary className={cn(styles.summary())}>{copy.reviewAppliedActions}<ChevronDown className={cn(styles.chevron())} aria-hidden="true" /></summary>
-        {status.hostActions.length === 0 && <p className={cn(styles.help())}>{copy.noSupportedAppliedMacActions}</p>}
-        <ul className={cn(styles.list())}>
-          {status.hostActions.map((action, index) => {
-            const payload = readObject(action.payload ?? action);
-            const parameters = readObject(payload.params);
-            const kinds = Object.values(parameters).filter((value) => typeof value === 'string').join(' · ');
-            return <li key={index}>{readText(action.name, readText(payload.action, copy.macAction))}{kinds && <> · {kinds}</>}</li>;
-          })}
-        </ul>
-      </details>
-      {macAvailable && <details className={cn(styles.permissions())}>
-        <summary className={cn(styles.summary())}>{copy.macPermissions}<ChevronDown className={cn(styles.chevron())} aria-hidden="true" /></summary>
-        <div className={cn(styles.permissionList())}>
-          <SwitchSetting label={copy.allowConfiguredTextEntry} checked={runtime.enabled ? runtime.textEntryEnabled : textEntry} disabled={disabled} onChange={setTextEntry} />
-          <SwitchSetting label={copy.allowConfiguredFilesFoldersAnd} checked={runtime.enabled ? runtime.localFilesEnabled : localFiles} disabled={disabled} onChange={setLocalFiles} />
-          <SwitchSetting label={copy.allowExactConfiguredShellCommands} checked={runtime.enabled ? runtime.commandsEnabled : commands} disabled={disabled} onChange={setCommands} />
-          {status.macVolumeAvailable && <SwitchSetting label={copy.allowKnobBindingsToControl} checked={runtime.enabled ? runtime.volumeEnabled : volume} disabled={disabled} onChange={setVolume} />}
+      ><Laptop className={cn(styles.icon())} aria-hidden="true" />{copy.macActions}</CardHeader>
+      <CardContent className={cn(styles.cardContent())}>
+        <p className={cn(styles.help())}>{macAvailable ? copy.allowAppliedCorebarActionsTo : copy.macCompanionControlsAreAvailable}</p>
+        <details className={cn(styles.permissions())}>
+          <summary className={cn(styles.summary())}>{copy.reviewAppliedActions}<ChevronDown className={cn(styles.chevron())} aria-hidden="true" /></summary>
+          {status.hostActions.length === 0 && <p className={cn(styles.help())}>{copy.noSupportedAppliedMacActions}</p>}
+          <ul className={cn(styles.list())}>
+            {status.hostActions.map((action, index) => {
+              const payload = readObject(action.payload ?? action);
+              const parameters = readObject(payload.params);
+              const kinds = Object.values(parameters).filter((value) => typeof value === 'string').join(' · ');
+              return <li key={index}>{readText(action.name, readText(payload.action, copy.macAction))}{kinds && <> · {kinds}</>}</li>;
+            })}
+          </ul>
+        </details>
+        {macAvailable && <details className={cn(styles.permissions())}>
+          <summary className={cn(styles.summary())}>{copy.macPermissions}<ChevronDown className={cn(styles.chevron())} aria-hidden="true" /></summary>
+          <div className={cn(styles.permissionList())}>
+            <SwitchSetting label={copy.allowConfiguredTextEntry} checked={runtime.enabled ? runtime.textEntryEnabled : textEntry} disabled={disabled} onChange={setTextEntry} />
+            <SwitchSetting label={copy.allowConfiguredFilesFoldersAnd} checked={runtime.enabled ? runtime.localFilesEnabled : localFiles} disabled={disabled} onChange={setLocalFiles} />
+            <SwitchSetting label={copy.allowExactConfiguredShellCommands} checked={runtime.enabled ? runtime.commandsEnabled : commands} disabled={disabled} onChange={setCommands} />
+            {status.macVolumeAvailable && <SwitchSetting label={copy.allowKnobBindingsToControl} checked={runtime.enabled ? runtime.volumeEnabled : volume} disabled={disabled} onChange={setVolume} />}
+          </div>
+        </details>}
+        {runtime.lastResult && <p role="status" className={cn(styles.help())}>{runtime.lastResult}</p>}
+        <div className={cn(styles.actions())}>
+          {runtime.enabled
+            ? <Button variant="secondary" disabled={!macAvailable || mutation.isPending} onClick={() => mutation.mutate({ enabled: false })}>{copy.stopMacActions}</Button>
+            : <ConfirmOperation label={copy.enableMacActions} explanation={copy.startTheCompanionForEligible} disabled={!macAvailable || !configured || mutation.isPending} onConfirm={() => mutation.mutateAsync({ enabled: true, confirm: true, textEntry, localFiles, commands, volume: status.macVolumeAvailable && volume })} />}
         </div>
-      </details>}
-      {runtime.lastResult && <p role="status" className={cn(styles.help())}>{runtime.lastResult}</p>}
-      <div className={cn(styles.actions())}>
-        {runtime.enabled
-          ? <Button variant="secondary" disabled={!macAvailable || mutation.isPending} onClick={() => mutation.mutate({ enabled: false })}>{copy.stopMacActions}</Button>
-          : <ConfirmOperation label={copy.enableMacActions} explanation={copy.startTheCompanionForEligible} disabled={!macAvailable || !configured || mutation.isPending} onConfirm={() => mutation.mutateAsync({ enabled: true, confirm: true, textEntry, localFiles, commands, volume: status.macVolumeAvailable && volume })} />}
-      </div>
-      {mutation.error && <p role="alert" className={cn(styles.error())}>{mutation.error.message}</p>}
-    </Panel>
+        {mutation.error && <p role="alert" className={cn(styles.error())}>{mutation.error.message}</p>}
+      </CardContent>
+    </Card>
   );
 }
 
@@ -239,20 +245,22 @@ function RuntimeMetrics({ status, configured, macAvailable }: { status: StoreSta
   );
   const metrics = status.metrics;
 
-  return <Panel className={cn(styles.panel())} id="metrics-sharing">
-    <Heading variant="card" inset={false} titleClassName={cn(styles.identity())}
+  return <Card id="metrics-sharing">
+    <CardHeader titleClassName={cn(styles.identity())}
       actions={<Badge variant={metrics.enabled ? 'success' : 'secondary'}>{metrics.working ? copy.starting : metrics.enabled ? copy.enabled : copy.stopped}</Badge>}
-    ><Activity className={cn(styles.icon())} aria-hidden="true" />{copy.metricsSharing}</Heading>
-    <p className={cn(styles.help())}>{macAvailable ? copy.metricsFromThisMac : copy.macCompanionControlsAreAvailable}</p>
-    {metrics.lastResult && <p role="status" className={cn(styles.help())}>{metrics.lastResult}</p>}
-    <div className={cn(styles.actions())}>
-      {metrics.enabled
-        ? <Button variant="secondary" disabled={mutation.isPending} onClick={() => mutation.mutate({ enabled: false })}>{copy.stopSharing}</Button>
-        : <ConfirmOperation label={copy.startSharingMetrics} explanation={copy.shareThisMacMetrics} disabled={!configured || !macAvailable || mutation.isPending}
-            onConfirm={() => mutation.mutateAsync({ enabled: true, confirm: true })} />}
-    </div>
-    {mutation.error && <p role="alert" className={cn(styles.error())}>{mutation.error.message}</p>}
-  </Panel>;
+    ><Activity className={cn(styles.icon())} aria-hidden="true" />{copy.metricsSharing}</CardHeader>
+    <CardContent className={cn(styles.cardContent())}>
+      <p className={cn(styles.help())}>{macAvailable ? copy.metricsFromThisMac : copy.macCompanionControlsAreAvailable}</p>
+      {metrics.lastResult && <p role="status" className={cn(styles.help())}>{metrics.lastResult}</p>}
+      <div className={cn(styles.actions())}>
+        {metrics.enabled
+          ? <Button variant="secondary" disabled={mutation.isPending} onClick={() => mutation.mutate({ enabled: false })}>{copy.stopSharing}</Button>
+          : <ConfirmOperation label={copy.startSharingMetrics} explanation={copy.shareThisMacMetrics} disabled={!configured || !macAvailable || mutation.isPending}
+              onConfirm={() => mutation.mutateAsync({ enabled: true, confirm: true })} />}
+      </div>
+      {mutation.error && <p role="alert" className={cn(styles.error())}>{mutation.error.message}</p>}
+    </CardContent>
+  </Card>;
 }
 
 function SwitchSetting({ label, checked, disabled, onChange }: { label: string; checked: boolean; disabled: boolean; onChange: (checked: boolean) => void }) {

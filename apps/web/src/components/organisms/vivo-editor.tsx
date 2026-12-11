@@ -7,7 +7,7 @@ import { ArrowLeft, ArrowRight, ImageIcon, Layers2, Plus, Trash2, X } from 'luci
 import Image from 'next/image';
 import { bridgeApi, type ConfiguredWorkspace } from '@ultra-craft/api';
 import { bridgeQueries, useBridgeMutation, bridgeInvalidations } from '@ultra-craft/query';
-import { Badge, Button, Checkbox, DialogClose, Field, Heading, Input, Tabs, TabsContent, TabsList, TabsTrigger, cn, cva } from '@ultra-craft/ui';
+import { Badge, Button, Card, CardContent, CardHeader, Checkbox, DialogClose, Field, Input, Tabs, TabsContent, TabsList, TabsTrigger, cn, cva } from '@ultra-craft/ui';
 import { SavedImage } from '@/components/molecules/device-preview';
 import { InspectorRow, ResponsiveInspector } from '@/components/molecules/responsive-inspector';
 import { useInspectorSpace } from '@/hooks/use-inspector-space';
@@ -19,8 +19,7 @@ import { ConfirmOperation } from './secondary-controls';
 
 const styles = {
   root: cva('min-w-0 space-y-4'),
-  panel: cva('min-w-0 overflow-hidden rounded-xl border border-border bg-surface'),
-  pad: cva('min-w-0 space-y-4 p-4 sm:p-5'),
+  content: cva('space-y-4'),
   row: cva('flex flex-wrap items-center gap-2'),
   layers: cva('flex min-w-0 flex-wrap gap-2'),
   canvas: cva('bg-background bg-[radial-gradient(var(--color-border)_1px,transparent_1px)] bg-size-[16px_16px] p-3 sm:p-4'),
@@ -56,7 +55,7 @@ const styles = {
   appearance: cva('min-w-0 space-y-4 data-[state=inactive]:hidden'),
   sizeControls: cva('grid grid-cols-[minmax(0,1fr)_6rem] items-end gap-3'),
   range: cva('focus-ring min-h-10 w-full cursor-pointer accent-primary disabled:cursor-not-allowed'),
-  status: cva('space-y-2 rounded-md border border-border bg-surface p-4'),
+  status: cva('space-y-2'),
   statusTerm: cva('text-sm text-muted-foreground'),
 };
 
@@ -233,27 +232,27 @@ export function VivoEditor({ view, moduleId, profileId, disabled }: Props) {
       {!desktopInspector && <DialogClose asChild><Button variant="ghost" size="icon" aria-label={configCopy.closeVivoInspector}><X aria-hidden="true" /></Button></DialogClose>}
     </>}
   >
-    <div className={cn(styles.pad())}>
+    <CardContent className={cn(styles.content())}>
       {(button || newButton) ? (
         <VivoButton key={imageKey(layerId, button?.id ?? 'new')} layerId={layerId} button={button} preview={buttonPreview} disabled={!editable} prepare={prepare} />
       ) : <p className={cn(styles.note())}>{configCopy.noVivoButton}</p>}
       {saveInDialog && savePrepared}
-    </div>
+    </CardContent>
   </ResponsiveInspector>;
 
   return (
     <div className={cn(styles.root())}>
       <InspectorRow options={options}>
-        <section aria-label={copy.vivoTitle} className={cn(styles.panel())}>
-          <Heading variant="card" actions={
+        <Card asChild><section aria-label={copy.vivoTitle}>
+          <CardHeader actions={
             <Button variant="secondary" disabled={disabled || busy || !baseReady || !module || addedLocally} onClick={() => deviceStatus.mutate()}>{copy.readVivo}</Button>
-          }>{configCopy.customize}</Heading>
-          {(inventory.error || vivo.supported === false) && <div className={cn(styles.pad())}>
+          }>{configCopy.customize}</CardHeader>
+          {(inventory.error || vivo.supported === false) && <CardContent className={cn(styles.content())}>
             {inventory.error && <p role="alert" className={cn(styles.error())}>{inventory.error.message}</p>}
             {vivo.supported === false && <p className={cn(styles.note())}>{text(vivo.reason, copy.unavailable)}</p>}
-          </div>}
+          </CardContent>}
           {layer && (
-            <div className={cn(styles.canvas())}>
+            <CardContent inset={false} className={cn(styles.canvas())}>
               <div ref={buttonPicker} tabIndex={-1} role="group" aria-label={copy.vivoButtons} className={cn(styles.buttons())}>
                 {buttons.map((item) => {
                   const preview = preparedImages[imageKey(layerId, item.id)];
@@ -281,10 +280,10 @@ export function VivoEditor({ view, moduleId, profileId, disabled }: Props) {
                   </button>
                 )}
               </div>
-            </div>
+            </CardContent>
           )}
           {(layer || vivo.supported === true) && (
-            <div className={cn(styles.pad())}>
+            <CardContent className={cn(styles.content())}>
               <div role="group" aria-label={copy.layers} className={cn(styles.layers())}>
                 {layers.map((item) => (
                   <button type="button" key={text(item.id)} aria-pressed={item.id === layerId}
@@ -311,13 +310,13 @@ export function VivoEditor({ view, moduleId, profileId, disabled }: Props) {
                   {layerIndex > 0 && <Button variant="ghost" disabled={!editable} onClick={moveLayer}>{copy.up}</Button>}
                 </div>
               </details>}
-            </div>
+            </CardContent>
           )}
-        </section>
+        </section></Card>
       </InspectorRow>
 
       {deviceStatus.data?.status === 'device-status' && (
-        <div className={cn(styles.status())}>
+        <Card><CardContent className={cn(styles.status())}>
           {deviceStatus.data.complete !== true && <p className={cn(styles.note())}>{deviceStatus.data.available ? operationCopy.vivoStatusIncomplete : operationCopy.vivoStatusUnavailable}</p>}
           <dl>
             {Object.entries(record(deviceStatus.data.fields)).map(([key, field]) => {
@@ -327,7 +326,7 @@ export function VivoEditor({ view, moduleId, profileId, disabled }: Props) {
             })}
           </dl>
           <p className={cn(styles.note())}>{text(deviceStatus.data.limits)}</p>
-        </div>
+        </CardContent></Card>
       )}
 
       {stale && <p role="alert" className={cn(styles.error())}>{operationCopy.vivoDraftStale}</p>}
@@ -341,7 +340,7 @@ export function VivoEditor({ view, moduleId, profileId, disabled }: Props) {
       )}
 
       {hasJournal && journal.moduleId === moduleId && (journal.profileId === undefined || journal.profileId === profileId) && (
-        <div className={cn(styles.status())}>
+        <Card><CardContent className={cn(styles.status())}>
           <p>{text(journal.reason)}</p>
           {journal.canRecheck === true && <Button variant="secondary" disabled={busy || !canDeploy} onClick={() => send('recheck-vivo')}>{copy.recheck}</Button>}
           {journal.phase === 'verification-required' && (
@@ -354,7 +353,7 @@ export function VivoEditor({ view, moduleId, profileId, disabled }: Props) {
             </>
           )}
           <ConfirmOperation label={copy.restoreVivo} explanation={operationCopy.restoreVivoScope} disabled={busy || !canDeploy || !['verification-required', 'recovery-required'].includes(text(journal.phase))} onConfirm={() => operation.mutateAsync({ operation: 'restore-vivo', confirm: true })} />
-        </div>
+        </CardContent></Card>
       )}
       {(operation.error || prepareCandidate.error || deviceStatus.error) && <p role="alert" className={cn(styles.error())}>{(operation.error ?? prepareCandidate.error ?? deviceStatus.error)?.message}</p>}
       {operation.data && <p role="status" className={cn(styles.note())}>{text(operation.data.warning ?? operation.data.status)}</p>}
